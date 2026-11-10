@@ -21,6 +21,8 @@
   --verde-fondo: #d8f3e6;
   --amarillo: #ffe45c;       /* attention: over official */
   --celeste-fondo: #e3e7fb;  /* neutral tag background */
+  --celeste: #aab8ff;        /* poster ink */
+  --menta: #7fe3b9;          /* poster ink */
 
   /* Radii: hierarchy, not one value for everything */
   --r-boleto: 6px;
@@ -54,6 +56,8 @@
   --color-verde-fondo: var(--verde-fondo);
   --color-amarillo: var(--amarillo);
   --color-celeste-fondo: var(--celeste-fondo);
+  --color-celeste: var(--celeste);
+  --color-menta: var(--menta);
 
   --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
   --font-sans: var(--font-cifras), var(--font-atkinson), system-ui, sans-serif;
@@ -132,8 +136,7 @@ body {
 .boleto {
   --muesca: 11px;
   position: relative;
-  background: var(--blanco);
-  color: var(--tinta);
+  /* background and text color come from utilities (bg-blanco, bg-amarillo…) */
   border-radius: var(--r-boleto);
   -webkit-mask:
     radial-gradient(circle var(--muesca) at 0 var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) left / 51% 100% no-repeat,
@@ -148,6 +151,7 @@ body {
   border-top: 2px dashed var(--linea);
   margin-inline: calc(var(--muesca, 11px) + 4px);
 }
+
 
 /* Stamp animation: the seal lands once when it appears */
 @keyframes sellar {
@@ -175,3 +179,57 @@ body {
 }
 .carril::-webkit-scrollbar { display: none; }
 .carril > * { scroll-snap-align: start; }
+
+/* ---------------------------------------------------------------------------
+ * Home motion: poster tape, ticker, headline reveal, floating tickets.
+ * Every loop honors the shared pause ([data-paused]) and prefers-reduced-motion.
+ * ------------------------------------------------------------------------ */
+@keyframes cinta { to { transform: translateX(-50%); } }
+@keyframes cinta-inversa { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+.cinta {
+  display: flex;
+  width: max-content;
+  animation: cinta var(--duracion, 70s) linear infinite;
+}
+.cinta-inversa { animation-name: cinta-inversa; }
+.cinta-marco:hover .cinta,
+.cinta-marco:focus-within .cinta,
+[data-paused="true"] .cinta,
+[data-paused="true"] .flotar { animation-play-state: paused; }
+
+@keyframes palabra {
+  from { transform: translateY(0.35em); filter: blur(10px); opacity: 0.15; }
+  to { transform: none; filter: none; opacity: 1; }
+}
+.palabra {
+  display: inline-block;
+  animation: palabra 700ms var(--ease-salida) both;
+}
+
+@keyframes entra {
+  from { transform: translateY(14px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.entra { animation: entra 420ms var(--ease-salida) both; }
+
+@keyframes flotar {
+  0%, 100% { transform: translateY(0) rotate(var(--giro, 0deg)); }
+  50% { transform: translateY(-10px) rotate(var(--giro, 0deg)); }
+}
+.flotar { animation: flotar var(--periodo, 6s) ease-in-out infinite; transform: rotate(var(--giro, 0deg)); }
+
+/* Floating header pill once the page scrolls */
+.barra[data-scrolled="true"] .barra-interior {
+  transform: translateY(8px); /* transform, not margin: the header must never change height */
+  border-radius: 999px;
+  background: rgb(26 31 122 / 0.86);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 10px 30px rgb(10 12 60 / 0.35);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  max-width: min(72rem, calc(100% - 24px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cinta, .flotar, .palabra, .entra { animation: none !important; }
+  .cinta-marco { overflow-x: auto; }
+}

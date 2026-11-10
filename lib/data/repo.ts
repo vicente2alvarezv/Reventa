@@ -136,3 +136,14 @@ export async function getSellerProfile(id: string): Promise<SellerProfile | null
   activeListings.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
   return { seller, stats: sellerStats(r, s), reviews: r, sales: s, activeListings };
 }
+
+export async function getRecentListings(limit = 12): Promise<{ listing: ListingView; event: EventSummary }[]> {
+  "use cache";
+  const recent = [...listings].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
+  const out = [];
+  for (const l of recent) {
+    const found = await getListing(l.id);
+    if (found) out.push(found);
+  }
+  return out;
+}

@@ -117,7 +117,7 @@ export function TicketStub({ listing, showSeller = true }: { listing: ListingVie
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
   return (
-    <article className="boleto" style={{ ["--pie" as string]: "80px" }} aria-label={`${t.name}, ${formatCLP(b.total)} en total`}>
+    <article className="boleto bg-blanco text-tinta" style={{ ["--pie" as string]: "80px" }} aria-label={`${t.name}, ${formatCLP(b.total)} en total`}>
       <div className="grid gap-3 p-4 pb-5 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

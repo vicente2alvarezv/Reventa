@@ -26,6 +26,9 @@ Passline, PuntoTicket y Ticketmaster quedan como **stubs documentados** del `Tic
 ### R3 — Ley 21.719: la fecha legal sigue siendo 1-dic-2026
 El proyecto de postergación (Boletín 18.623-07) avanzó: la Comisión de Constitución de la Cámara lo aprobó en general el 5-nov-2026 con nueva fecha propuesta **15-oct-2027** y pasó a Hacienda. **Aún no es ley.** Diseñamos cumpliendo desde ya (no cambia nada del plan).
 
+### R5 — Competencia directa: Early (byearly.com)
+Ticketera chilena con app social que ya ofrece reventa ("si no puedes ir, revende tu entrada de manera segura") dentro de sus propios eventos. Nuestra diferencia debe ser: reventa **multi-ticketera**, pago retenido hasta el ingreso, tope de precio y trazabilidad para el organizador. Revisar su flujo de reventa antes de M3.
+
 ### R4 — Mercado secundario con sobreprecio
 El tope (precio pagado + 10% por defecto) protege la reputación, pero la legalidad de revender sobre el precio original y la responsabilidad de la plataforma como intermediaria deben ir a **revisión de abogado** (Ley 19.496 y normativa de espectáculos).
 
@@ -176,6 +179,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 - **Tipografía:** Archivo con eje de ancho: **expandida** para títulos (afiche) y **condensada** para precios y fechas. **Atkinson Hyperlegible Next** para texto; los dígitos usan Archivo para evitar el cero tachado en precios.
 - **Firma visual:** el **boleto** (papel con muescas y perforación que separa la información del botón de compra) y el **sello** circular "Reemisión oficial / Pago protegido", único elemento con animación automática.
 - Sin etiquetas en mayúsculas, sin numeración decorativa (solo la línea de tiempo, que sí es secuencia), sin metadatos unidos con puntos.
+- **Home dinámica** (inspirada en el ritmo de byearly.com, con diseño propio): cinta infinita de afiches tipográficos en tintas de risografía, nombre del evento destacado que rota, cinta rosa de entradas recién publicadas, barra superior que flota al hacer scroll, y "Cómo funciona" con tarjetas que se apilan (pestañas Quiero comprar / Quiero vender). Todo el movimiento se puede pausar con un botón (WCAG 2.2.2) y se detiene con `prefers-reduced-motion`.
 - Documentación viva en `/design`. Lighthouse móvil M1: 98–99 rendimiento, 100 accesibilidad.
 
 ## 9. Opciones de marca (dominio .cl por verificar en NIC Chile)
