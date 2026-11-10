@@ -12,7 +12,8 @@ const colors = [
   { name: "Tinta", token: "--tinta", hex: "#12164F", use: "Texto sobre fondos claros." },
   { name: "Hielo", token: "--hielo", hex: "#F4F6FC", use: "Fondo del registro calma (pago y garantía)." },
   { name: "Verde", token: "--verde", hex: "#00744A", use: "Éxito y precio bajo el oficial. Apto para texto." },
-  { name: "Amarillo", token: "--amarillo", hex: "#FFE45C", use: "Atención: precio sobre el oficial, avisos." },
+  { name: "Rosa suave", token: "--rosa-suave", hex: "#FFE2EF", use: "Precio sobre el oficial. Nunca como fondo grande." },
+  { name: "Niebla", token: "--celeste-fondo", hex: "#E3E7FB", use: "Superficies suaves, afiches y avisos." },
 ];
 
 const scale = [
@@ -28,7 +29,7 @@ export default async function DesignPage() {
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <h1 className="display text-4xl text-ultramar sm:text-5xl">Sistema de diseño</h1>
         <p className="mt-4 max-w-[60ch] text-tinta-suave">
-          Dirección: afiche de tocata impreso en risografía. Dos registros: noche (descubrir, con energía) y calma (pagar y
+          Dirección: afiche de tocata impreso en risografía, con una paleta corta: azul ultramar, blanco y rosa. Dos registros: noche (descubrir, con energía) y calma (pagar y
           seguir la garantía, sin distracciones). El rosa nunca aparece en el registro calma.
         </p>
 
@@ -86,7 +87,7 @@ export default async function DesignPage() {
 
         <h2 className="display mt-12 text-2xl text-ultramar">Boleto y sello (registro noche)</h2>
         <div className="noche mt-4 grid gap-6 rounded-control p-5 sm:grid-cols-[1fr_auto] sm:p-8">
-          {sample && <TicketStub listing={sample} />}
+          {sample && <TicketStub listing={sample} eventSlug="joaquina-rios-fuego-lento" eventName="Joaquina Ríos: Fuego Lento" />}
           <Seal label="Reemisión oficial" className="size-36 text-rosa" />
         </div>
 

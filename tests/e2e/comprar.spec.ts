@@ -49,3 +49,32 @@ for (const path of ["/vendedor/s-javiera", "/vendedor/s-tomas"]) {
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 }
+
+test("ofrecer un monto: total en vivo, validación y aparece en Mis ofertas", async ({ page }) => {
+  await page.goto("/evento/joaquina-rios-fuego-lento");
+  await page.getByRole("button", { name: "Ofrecer" }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Ofrece tu monto" });
+  await expect(dialog).toBeVisible();
+
+  const input = dialog.getByLabel("Tu oferta por la entrada");
+  await input.fill("1000");
+  await input.blur();
+  await expect(dialog.getByText(/La oferta mínima es/)).toBeVisible();
+
+  await input.fill("35000");
+  await expect(dialog.getByText("$38.500")).toBeVisible(); // 35.000 + 3.500 fee
+  await dialog.getByRole("button", { name: "Enviar oferta de $35.000" }).click();
+  await expect(page.getByRole("dialog", { name: "Oferta enviada" })).toBeVisible();
+
+  await page.getByRole("link", { name: "Ver mis ofertas" }).click();
+  await expect(page.getByRole("heading", { name: "Mis ofertas" })).toBeVisible();
+  await expect(page.getByText("Esperando al vendedor")).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Pendientes (1)" })).toBeVisible();
+});
+
+test("perfil propio accesible", async ({ page }) => {
+  await page.goto("/mi-perfil");
+  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+  expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
+});

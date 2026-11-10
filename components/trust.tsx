@@ -8,7 +8,7 @@ import { diffVsOfficial, fairness, type FairnessLevel } from "@/lib/domain/prici
 const fairCopy: Record<FairnessLevel, { label: string; className: string }> = {
   bajo: { label: "Bajo el precio oficial", className: "bg-verde-fondo text-verde" },
   en_rango: { label: "Cerca del precio oficial", className: "bg-celeste-fondo text-tinta" },
-  sobre: { label: "Sobre el precio oficial", className: "bg-amarillo text-tinta" },
+  sobre: { label: "Sobre el precio oficial", className: "bg-rosa-suave text-tinta" },
 };
 
 export function FairTag({ price, official }: { price: number; official: number }) {
@@ -114,6 +114,30 @@ export function GuaranteeSteps({ allied, compact = false }: { allied: boolean; c
   );
 }
 
+/* Identity check (green = verified) ------------------------------------- */
+
+/** `bright` is for dark (ultramarine) backgrounds, where the text-safe green is too dark. */
+export function GreenCheck({ size = 16, bright = false }: { size?: number; bright?: boolean }) {
+  return (
+    <svg aria-hidden="true" width={size} height={size} viewBox="0 0 16 16" className="shrink-0">
+      <circle cx="8" cy="8" r="8" fill={bright ? "#35d07f" : "var(--verde)"} />
+      <path d="m4.6 8.2 2.3 2.2 4.5-4.6" fill="none" stroke="#fff" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+export function IdentityStatus({ verified, className = "", tone = "light" }: { verified: boolean; className?: string; tone?: "light" | "dark" }) {
+  if (verified) {
+    return (
+      <span className={`flex items-center gap-1.5 font-semibold ${tone === "light" ? "text-verde" : "text-blanco"} ${className}`}>
+        <GreenCheck bright={tone === "dark"} />
+        Identidad verificada
+      </span>
+    );
+  }
+  return <span className={`block ${tone === "light" ? "text-tinta-suave" : "text-bruma"} ${className}`}>Identidad sin verificar</span>;
+}
+
 /* Stars ------------------------------------------------------------------- */
 
 export function Stars({ value, size = 14 }: { value: number; size?: number }) {
@@ -169,10 +193,8 @@ export function SellerLine({ listing }: { listing: Pick<ListingView, "seller" | 
             </span>
           )}
         </span>
-        <span className="block text-tinta-suave">
-          {record}
-          {seller.identityVerified ? ", identidad verificada" : ", identidad sin verificar"}
-        </span>
+        <span className="block text-tinta-suave">{record}</span>
+        <IdentityStatus verified={seller.identityVerified} className="mt-0.5" />
       </span>
       <svg aria-hidden="true" className="ml-auto shrink-0 text-tinta-suave" width="16" height="16" viewBox="0 0 16 16" fill="none">
         <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

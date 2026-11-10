@@ -2,6 +2,7 @@ import Link from "next/link";
 import { priceBreakdown, formatCLP } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView, TicketType } from "@/lib/domain/types";
 import { categoryLabel, dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
+import { OfferButton } from "@/components/offer-sheet";
 import { FairTag, SellerLine, VerifiedBadge } from "@/components/trust";
 
 /* Search ------------------------------------------------------------------- */
@@ -113,7 +114,17 @@ export function EventRow({ event }: { event: EventSummary }) {
 
 /* Ticket stub (listing) ---------------------------------------------------- */
 
-export function TicketStub({ listing, showSeller = true }: { listing: ListingView; showSeller?: boolean }) {
+export function TicketStub({
+  listing,
+  eventSlug,
+  eventName,
+  showSeller = true,
+}: {
+  listing: ListingView;
+  eventSlug: string;
+  eventName: string;
+  showSeller?: boolean;
+}) {
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
   return (
@@ -142,13 +153,23 @@ export function TicketStub({ listing, showSeller = true }: { listing: ListingVie
         {showSeller && <SellerLine listing={listing} />}
       </div>
       <hr className="perforacion" />
-      <div className="flex h-[78px] items-center px-4 sm:px-5">
+      <div className="grid h-[78px] grid-cols-[1fr_auto] items-center gap-2 px-4 sm:px-5">
         <Link
           href={`/comprar/${listing.id}`}
-          className="grid h-12 w-full place-items-center rounded-control bg-ultramar font-bold text-blanco hover:bg-ultramar-claro"
+          className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco hover:bg-ultramar-claro"
         >
           Comprar por {formatCLP(b.total)}
         </Link>
+        <OfferButton
+          target={{
+            listingId: listing.id,
+            eventSlug: eventSlug,
+            eventName: eventName,
+            ticketType: t.name,
+            sellerName: listing.seller.displayName,
+            listingPrice: listing.price,
+          }}
+        />
       </div>
     </article>
   );

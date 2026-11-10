@@ -19,10 +19,8 @@
   --tinta-suave: #4a4f86;    /* secondary text on light */
   --verde: #00744a;          /* success / below official, text-safe on white */
   --verde-fondo: #d8f3e6;
-  --amarillo: #ffe45c;       /* attention: over official */
   --celeste-fondo: #e3e7fb;  /* neutral tag background */
-  --celeste: #aab8ff;        /* poster ink */
-  --menta: #7fe3b9;          /* poster ink */
+  --rosa-suave: #ffe2ef;     /* soft accent: over-official tag */
 
   /* Radii: hierarchy, not one value for everything */
   --r-boleto: 6px;
@@ -54,10 +52,8 @@
   --color-bruma: var(--bruma);
   --color-verde: var(--verde);
   --color-verde-fondo: var(--verde-fondo);
-  --color-amarillo: var(--amarillo);
   --color-celeste-fondo: var(--celeste-fondo);
-  --color-celeste: var(--celeste);
-  --color-menta: var(--menta);
+  --color-rosa-suave: var(--rosa-suave);
 
   --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
   --font-sans: var(--font-cifras), var(--font-atkinson), system-ui, sans-serif;
@@ -136,7 +132,7 @@ body {
 .boleto {
   --muesca: 11px;
   position: relative;
-  /* background and text color come from utilities (bg-blanco, bg-amarillo…) */
+  /* background and text color come from utilities (bg-blanco, bg-rosa…) */
   border-radius: var(--r-boleto);
   -webkit-mask:
     radial-gradient(circle var(--muesca) at 0 var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) left / 51% 100% no-repeat,

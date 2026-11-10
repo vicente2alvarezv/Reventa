@@ -4,7 +4,7 @@ import type { EventSummary, ListingView } from "@/lib/domain/types";
 import { categoryLabel, dayNumber, monthShort, shortDate } from "@/lib/format";
 
 /** Riso inks for typographic posters; text is always ultramarine. */
-const inks = ["bg-amarillo", "bg-rosa", "bg-celeste", "bg-blanco", "bg-menta"] as const;
+const inks = ["bg-blanco", "bg-rosa", "bg-celeste-fondo"] as const;
 export const inkFor = (i: number) => inks[i % inks.length];
 
 export function Poster({ event, ink, hidden = false }: { event: EventSummary; ink: string; hidden?: boolean }) {

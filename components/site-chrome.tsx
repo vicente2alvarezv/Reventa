@@ -14,7 +14,7 @@ export function SiteHeader() {
   return (
     <>
       {DEMO_MODE && (
-        <p className="bg-amarillo px-4 py-1.5 text-center text-xs font-semibold text-tinta">
+        <p className="bg-celeste-fondo px-4 py-1.5 text-center text-xs font-semibold text-tinta">
           Versión de demostración: los eventos y las entradas son ficticios y no se cobra nada.
         </p>
       )}
@@ -23,7 +23,7 @@ export function SiteHeader() {
           <Link href="/" className="rounded-sm" aria-label={`${BRAND.name}, ir al inicio`}>
             <Wordmark />
           </Link>
-          <nav aria-label="Principal">
+          <nav aria-label="Principal" className="flex items-center gap-2">
             <Link
               href="/buscar"
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/35 px-4 text-sm font-semibold hover:border-white"
@@ -32,7 +32,19 @@ export function SiteHeader() {
                 <circle cx="7" cy="7" r="5.25" stroke="currentColor" strokeWidth="1.8" />
                 <path d="m11 11 3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
-              Buscar eventos
+              <span>
+                Buscar<span className="hidden sm:inline"> eventos</span>
+              </span>
+            </Link>
+            <Link
+              href="/mi-perfil"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-blanco px-4 text-sm font-semibold text-ultramar hover:bg-celeste-fondo"
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="8" cy="5.5" r="3" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M2.5 14.5c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              Mi perfil
             </Link>
           </nav>
         </div>

@@ -146,7 +146,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 6. **Lista de espera:** evento agotado → "Avísame" con precio máximo opcional → alerta por correo (y push PWA) al publicarse una entrada que calce; ventana de prioridad de 10 min.
 7. **Perfil del vendedor** (`/vendedor/[id]`, hecho en M1 con datos semilla): calificación promedio y distribución, reseñas, ventas anteriores, reclamos, % de ventas al precio oficial o menos, y entradas a la venta. Se abre desde el nombre del vendedor en cada entrada. **Privacidad:** cada venta muestra evento, tipo de entrada, ciudad y mes; nunca la fecha exacta ni quién compró. Las reseñas muestran nombre e inicial del comprador. Nunca se muestran teléfono, correo ni redes (H7).
 7b. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
-8. **Ofertar:** en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
+8. **Ofertar** (demo hecha en M1: botón "Ofrecer" en cada entrada, hoja con total en vivo y `/mi-perfil` con ofertas pendientes, aceptadas y cerradas; guardado solo en el navegador y vendedor simulado): en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
 
 ---
 
@@ -175,7 +175,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 
 - **Registro noche (descubrir):** azul **ultramar** `#1A1F7A` como color dominante, con grano de risografía y un halo de luz azul. Acento **rosa flúor** `#FF62AE` solo para acciones y el sello.
 - **Registro calma (pagar, garantía):** fondo **hielo** `#F4F6FC`, tinta `#12164F`, el mismo ultramar como color de confianza. El rosa nunca aparece aquí.
-- **Estados:** verde `#00744A` (bajo el oficial, éxito), amarillo `#FFE45C` (sobre el oficial, avisos).
+- **Estados:** verde `#00744A` (bajo el oficial, éxito), rosa suave `#FFE2EF` (sobre el oficial); paleta corta: ultramar, blanco, niebla y rosa (sin amarillo ni lila, revisado 10-nov).
 - **Tipografía:** Archivo con eje de ancho: **expandida** para títulos (afiche) y **condensada** para precios y fechas. **Atkinson Hyperlegible Next** para texto; los dígitos usan Archivo para evitar el cero tachado en precios.
 - **Firma visual:** el **boleto** (papel con muescas y perforación que separa la información del botón de compra) y el **sello** circular "Reemisión oficial / Pago protegido", único elemento con animación automática.
 - Sin etiquetas en mayúsculas, sin numeración decorativa (solo la línea de tiempo, que sí es secuencia), sin metadatos unidos con puntos.
@@ -225,6 +225,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] OG image por publicación individual (hoy es por evento)
 - [ ] Reseñas reales (M4): pedir la reseña al comprador 24 h después del evento, solo con orden `released`; moderación de comentarios (filtro de datos de contacto, insultos) y derecho a respuesta del vendedor
 - [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
+- [ ] Ofertas de demo viven en localStorage (`lib/offers-store.ts`) con respuesta simulada del vendedor; M3 las pasa a la tabla `offers`, con avisos por correo y pago real
+- [ ] Panel del vendedor para responder ofertas (M3)
 - [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
 
 ## 13. Fuera de alcance

@@ -8,7 +8,7 @@ interface Step {
   visual: ReactNode;
 }
 
-const inks = ["bg-blanco", "bg-amarillo", "bg-rosa", "bg-celeste", "bg-menta"];
+const inks = ["bg-blanco", "bg-celeste-fondo", "bg-rosa"];
 
 /**
  * "Cómo funciona" with buyer/seller tabs. Each step is a sticky card that

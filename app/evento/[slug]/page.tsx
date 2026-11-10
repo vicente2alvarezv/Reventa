@@ -76,7 +76,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           {listings.length > 0 ? (
             <ListingFilter
               options={options}
-              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} /> }))}
+              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} /> }))}
             />
           ) : (
             <div className="rounded-control border border-white/25 p-5">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TicketStub } from "@/components/catalog";
-import { FairTag, Stars } from "@/components/trust";
+import { FairTag, GreenCheck, IdentityStatus, Stars } from "@/components/trust";
 import { getSellerIds, getSellerProfile } from "@/lib/data/repo";
 import { formatCLP } from "@/lib/domain/pricing";
 import { formatRating } from "@/lib/domain/reputation";
@@ -35,18 +35,20 @@ export default async function SellerPage({ params }: PageProps<"/vendedor/[id]">
       <section className="noche">
         <div className="mx-auto max-w-4xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
           <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="display grid size-16 shrink-0 place-items-center rounded-full bg-rosa text-3xl text-ultramar sm:size-20"
-            >
-              {seller.displayName.slice(0, 1)}
+            <span aria-hidden="true" className="relative shrink-0">
+              <span className="display grid size-16 place-items-center rounded-full bg-rosa text-3xl text-ultramar sm:size-20">
+                {seller.displayName.slice(0, 1)}
+              </span>
+              {seller.identityVerified && (
+                <span className="absolute -bottom-0.5 -right-0.5 rounded-full bg-ultramar p-0.5">
+                  <GreenCheck size={22} bright />
+                </span>
+              )}
             </span>
             <div>
               <h1 className="display text-[2rem] sm:text-5xl">{seller.displayName}</h1>
-              <p className="mt-1 text-bruma">
-                Vende desde {memberSince(seller.memberSince)}
-                {seller.identityVerified ? ". Identidad verificada" : ". Identidad sin verificar"}
-              </p>
+              <p className="mt-1 text-bruma">Vende desde {memberSince(seller.memberSince)}</p>
+              <IdentityStatus verified={seller.identityVerified} tone="dark" className="mt-1" />
             </div>
           </div>
 
@@ -150,7 +152,7 @@ export default async function SellerPage({ params }: PageProps<"/vendedor/[id]">
                       {event.name}
                     </Link>
                     <div className="rounded-boleto shadow-[0_0_0_1px_var(--linea)]">
-                      <TicketStub listing={listing} showSeller={false} />
+                      <TicketStub listing={listing} eventSlug={event.slug} eventName={event.name} showSeller={false} />
                     </div>
                   </li>
                 ))}
