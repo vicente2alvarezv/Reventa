@@ -1,0 +1,207 @@
+# PLAN.md — MVP plataforma de reventa segura de entradas (Chile)
+
+> Estado: **borrador para aprobación** · 10-nov-2026 · Nombre de marca en código: placeholder `PASE` (constante `BRAND`), se cambia en un solo lugar.
+
+---
+
+## 0. Antes de partir: 4 riesgos que cambian el diseño
+
+### R1 — Mercado Pago Split 1:1 **no es un escrow** (riesgo alto)
+Lo verifiqué en la documentación de Mercado Pago Chile:
+- En Split 1:1 el pago cae **directo en la cuenta MP del vendedor** (vía OAuth); la plataforma solo cobra `marketplace_fee` (Checkout Pro) o `application_fee` (Checkout API).
+- La comisión de MP se descuenta del monto del vendedor, y en reembolsos el marketplace **no puede devolver el total si el vendedor no tiene saldo**: la plataforma devuelve su parte y el resto queda a cargo del vendedor.
+- La liberación del dinero depende de la configuración de plazos de la cuenta del vendedor, no de una orden nuestra.
+
+**Consecuencia:** con Split 1:1 "puro" no podemos garantizar "el vendedor cobra recién cuando entraste". La promesa central del producto quedaría sin respaldo.
+
+**Propuesta (la más segura):**
+1. El dominio de escrow se modela igual (máquina de estados propia, ver §4) detrás de una interfaz `PaymentProvider` con `createCharge / hold / release / refund`, y en M1–M3 corre con **`MockPaymentProvider`** (sandbox completo, sin credenciales).
+2. **Antes de M3 real**: consulta comercial a Mercado Pago por *pagos con liberación diferida/controlada por el marketplace* (en otros países existe `money_release_date` en pagos avanzados; **no confirmé disponibilidad en Chile**) y en paralelo a otra pasarela con producto de custodia. No invento APIs: queda como contrato.
+3. Si ninguna pasarela permite retener hasta el evento, plan B honesto: **liberación al reemitir** (retención de horas/días, no meses) + garantía cubierta por la plataforma con un fondo de reserva sobre la tarifa. El microcopy se ajusta a lo que realmente podemos cumplir.
+4. Nunca recibimos fondos de terceros en cuentas propias: custodiar plata ajena en Chile puede caer bajo regulación CMF (Ley Fintec 21.521). → **revisión de abogado** antes de cualquier variante que no sea 100% de la pasarela.
+
+### R2 — No hay APIs públicas de reemisión en ticketeras
+Passline, PuntoTicket y Ticketmaster quedan como **stubs documentados** del `TicketIssuerAdapter`. Solo el `MockIssuerAdapter` funciona. Para eventos **no aliados** no podemos anular el QR original → el riesgo de QR duplicado no se elimina, solo se mitiga (huella única en plataforma + retención hasta después del ingreso + disputa). La UI distingue claramente **"Reemisión oficial"** (evento aliado) de **"Protegida por garantía"** (no aliado).
+
+### R3 — Ley 21.719: la fecha legal sigue siendo 1-dic-2026
+El proyecto de postergación (Boletín 18.623-07) avanzó: la Comisión de Constitución de la Cámara lo aprobó en general el 5-nov-2026 con nueva fecha propuesta **15-oct-2027** y pasó a Hacienda. **Aún no es ley.** Diseñamos cumpliendo desde ya (no cambia nada del plan).
+
+### R4 — Mercado secundario con sobreprecio
+El tope (precio pagado + 10% por defecto) protege la reputación, pero la legalidad de revender sobre el precio original y la responsabilidad de la plataforma como intermediaria deben ir a **revisión de abogado** (Ley 19.496 y normativa de espectáculos).
+
+---
+
+## 1. Arquitectura
+
+```
+                 ┌──────────── Vercel (Next.js App Router, TS estricto) ────────────┐
+ Móvil / PWA ──▶ │ RSC + Server Actions │ Route Handlers (/api/webhooks/*, /og/*)    │
+                 │  Zod en cada borde   │ Rate limiting (Upstash o Postgres)         │
+                 └───────┬───────────────────────┬───────────────────┬──────────────┘
+                         │                       │                   │
+                 ┌───────▼────────┐   ┌──────────▼─────────┐  ┌──────▼──────────────┐
+                 │ Supabase       │   │ Dominio (lib/)     │  │ Integraciones        │
+                 │ Postgres + RLS │   │ escrow/ (FSM)      │  │ PaymentProvider      │
+                 │ Auth (magic,   │   │ pricing/           │  │  ├ Mock (default)    │
+                 │  Google)       │   │ verification/      │  │  ├ MercadoPago       │
+                 │ Storage privado│   │ antibypass/        │  │  └ Webpay (stub)     │
+                 │  (URLs firmadas)│  │ analytics/         │  │ TicketIssuerAdapter  │
+                 │ pg_cron (jobs) │   └────────────────────┘  │  ├ Mock (funcional)  │
+                 └────────────────┘                           │  └ Passline/PuntoT/TM│
+                                                              │ Claude API (visión,  │
+                                                              │  soporte)            │
+                                                              └──────────────────────┘
+```
+
+**Decisiones:**
+- **Lógica de dominio pura en `lib/`** (sin Next ni Supabase dentro) → testeable con Vitest.
+- **Escrow = tabla de transiciones + función SQL `transition_escrow()`** que valida estado origen→destino, escribe en `audit_log` (append-only: sin UPDATE/DELETE por RLS y trigger) y es idempotente por `idempotency_key`.
+- **Webhooks**: tabla `webhook_events (provider, external_id UNIQUE)` → procesar una sola vez; responder 200 rápido y procesar en cola (pg_cron / job).
+- **Datos sensibles** (RUT, documentos de identidad): columnas cifradas con `pgsodium`/Vault, nunca en logs ni analítica.
+- **IA**: modelo por variable de entorno (`ANTHROPIC_MODEL_VISION`, `ANTHROPIC_MODEL_SUPPORT`); modo `mock` que devuelve resultados deterministas para tests.
+- **Analítica**: PostHog (o tabla propia `events` si prefieres cero terceros) + Sentry para errores.
+
+---
+
+## 2. Modelo de datos (resumen)
+
+| Tabla | Campos clave | Notas |
+|---|---|---|
+| `profiles` | user_id, nombre, teléfono_verificado, correo_verificado, nivel_kyc (0–3), rut_cifrado, reputación, ventas_ok | 1:1 con `auth.users` |
+| `organizers` | nombre, rut_empresa, revenue_share_opt_in, revenue_share_pct | revenue share **opcional** |
+| `organizer_members` | organizer_id, user_id, rol (owner/ops/puerta) | |
+| `events` | organizer_id?, nombre, artista, recinto, ciudad, inicio, fin, es_aliado, reventa_activa, tope_pct (default 10), reglas_nominacion (json), validacion_publico (flag) | |
+| `ticket_types` | event_id, nombre (General, VIP…), precio_oficial, nominada, cupo | |
+| `tickets` | event_id, ticket_type_id, owner_id, code_fingerprint (sha256), phash, archivo_path, titular_nombre, estado | **índice único parcial** sobre `code_fingerprint` donde estado activo |
+| `verifications` | ticket_id, pasos (json), puntaje_riesgo, decision (aprobado/rechazado/revision), motivo, duracion_ms, revisor_id, override | métricas H4 |
+| `listings` | ticket_id, seller_id, precio, precio_pagado_declarado, estado, publicada_en | estados §4 |
+| `orders` | listing_id, buyer_id, precio, tarifa, tarifa_modelo (pct/fija), total, estado_escrow, ab_variant | |
+| `escrow_transactions` | order_id, de, a, motivo, actor, provider_ref, idempotency_key UNIQUE | historial de la FSM |
+| `reissues` | order_id, adapter, ticket_original_id, ticket_nuevo_id, estado, payload | |
+| `disputes` | order_id, abierta_por, tipo, estado, resolución, evidencia_paths | |
+| `waitlist` | event_id, ticket_type_id?, user_id, precio_max?, notificado_en | |
+| `conversations` / `messages` | order_id o listing_id, texto_original (solo admin), texto_mostrado (enmascarado), flags | anti-bypass H7 |
+| `checkins` | ticket_id, event_id, escaneado_en, puerta | desde adaptador o export/import |
+| `fee_configs` | alcance (global/evento), modelo, pct, monto_fijo, vigente_desde | gestión de tarifas |
+| `webhook_events` | provider, external_id UNIQUE, payload, procesado_en | idempotencia |
+| `audit_log` | actor, acción, entidad, antes, después, hash_prev, hash | encadenado por hash = inmutable verificable |
+| `consents` / `data_requests` | tipo, versión, otorgado_en / acceso-rectificación-supresión-portabilidad | Ley 21.719 |
+
+**RLS en todas las tablas.** Regla base: cada usuario ve lo suyo; comprador y vendedor ven la orden compartida; organizador ve solo sus eventos; admin vía rol de servicio en Server Actions auditadas.
+
+---
+
+## 3. Precios (lógica en `lib/pricing`)
+
+- **Precio total = precio entrada + tarifa de servicio** — es el único número grande en toda la UI, desde el listado hasta el pago. Sin cargos que aparezcan después (lección Tixel).
+- Tarifa parametrizable: `pct` (10–12%) o `fija` (CLP), asignada por **A/B** (`ab_variant` por usuario, estable).
+- **Tope** = `precio_pagado × (1 + tope_pct)`; organizador lo edita por evento; el formulario no deja publicar sobre el tope.
+- **Indicador de precio justo** vs precio oficial: `bajo` (< 95%), `en rango` (95–110%), `sobre` (> 110%). Umbrales configurables.
+- **Sugerencia** = f(precio oficial, mediana de oferta activa, días al evento, agotado sí/no) → rango sugerido con explicación en una línea.
+- Vendedor ve **lo que recibe neto** (después de comisión de pasarela) antes de publicar.
+- Montos en **CLP enteros** (sin decimales), redondeo explícito y testeado.
+
+---
+
+## 4. Máquinas de estado
+
+**Publicación (vendedor):**
+`borrador → verificando → publicada → reservada (10 min en checkout) → vendida → reemitida → pagada`
+ramas: `verificando → rechazada | revision_manual`, `publicada → retirada`.
+
+**Escrow (orden):**
+```
+pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ reissued ──check-in──▶ checked_in ──▶ released
+       │                            │                        │                                    
+       └─expira/rechaza─▶ cancelled  └──────── disputa ───────┴──▶ disputed ──▶ refunded | released
+```
+- Evento **aliado**: `released` tras check-in (o fin del evento + 24 h sin disputa).
+- Evento **no aliado**: no hay `reissued` real → `held` pasa a `transferred` (vendedor confirmó transferencia nominativa) y libera **fin del evento + 24 h sin disputa**.
+- Jobs: expiración de reservas, liberación automática, recordatorios.
+- Cada transición: validada en SQL, idempotente, auditada, emite evento de analítica.
+
+---
+
+## 5. Flujos
+
+1. **Comprar (objetivo < 60 s):** link de WhatsApp → página de evento (precio total visible) → elegir entrada → login con correo mágico/Google (1 paso) → checkout con **línea de tiempo de la garantía** → pago → "Mis entradas" con estado en vivo.
+2. **Vender (objetivo < 2 min):** subir PDF/captura o "conectar ticketera" (simulado) → pipeline de verificación con progreso visible → confirmar datos extraídos → precio con sugerencia y tope → publicar → tarjeta OG lista para compartir.
+3. **Verificación:** pHash (dup en plataforma) → decodificación QR/código de barras → OCR → modelo de visión (consistencia tipográfica, señales de edición, evento/fecha) → reglas duras → puntaje + explicación legible. Duplicado = bloqueo; evento/fecha no coincide = rechazo; señales de edición = revisión manual.
+4. **Reemisión:** `held` → `TicketIssuerAdapter.invalidate(original)` → `reissue(comprador)` → nuevo QR a su nombre → momento de celebración.
+5. **Disputa:** botón en "Mis entradas" → asistente IA de primera línea (preguntas guiadas, evidencia) → traspaso a humano → resolución en admin → `refunded` o `released`.
+6. **Lista de espera:** evento agotado → "Avísame" con precio máximo opcional → alerta por correo (y push PWA) al publicarse una entrada que calce; ventana de prioridad de 10 min.
+7. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
+
+---
+
+## 6. H7 — que saltarse la plataforma no tenga sentido
+- Contacto del vendedor **oculto siempre**; no se necesita: la entrega es dentro de la plataforma.
+- Chat solo post-reserva, con **enmascaramiento** de teléfonos, @usuarios, correos, links y números escritos en palabras; se registra el intento (métrica, no castigo automático).
+- La garantía, la reemisión y la reputación **solo existen dentro**. Copy explícito: "Si pagas por fuera, no te podemos proteger".
+- Métricas: tasa de intentos de bypass por conversación, publicaciones retiradas sin venta tras chat, conversión publicación→venta.
+
+## 7. Instrumentación desde el día 1
+
+| Hipótesis | Eventos / métricas |
+|---|---|
+| H7 viabilidad | `checkout_viewed`, `fee_shown` (variante), `order_paid`, `chat_bypass_attempt`, `listing_withdrawn_after_chat`, conversión por variante de tarifa |
+| H3 B2B | `organizer_signup`, `resale_enabled`, `price_cap_edited`, `holders_exported`, uso semanal del panel |
+| H4 IA | decisión, duración, puntaje, override manual (→ falso positivo/negativo), tiempo en cola manual, % que abandona en verificación |
+| H8 adquisición | `og_card_shared`, visitas con `utm_source=whatsapp/instagram`, tiempo a primera compra |
+| Criterio de éxito | tiempo landing→pago (p50/p90), scroll/tiempo en bloque de garantía |
+
+---
+
+## 8. Dirección de diseño — "Talón de boletería"
+
+Concepto: **el talón físico de una entrada** (perforaciones, sellos, numeración, tipografía de afiche de tocata) llevado a móvil.
+
+- **Registro descubrimiento (vibrante):** fondo tinta noche `#0C0F14` con grano y halos de luz cálida; acento **bermellón señal** `#FF4A1C`; tipografía display **Archivo** en anchos expandido/condensado (energía de afiche).
+- **Registro garantía/checkout (banco):** fondo papel `#F3EFE6`, texto tinta, verde custodia `#17694F` solo para estados seguros; mucho aire, una sola acción por pantalla.
+- **Texto:** **Atkinson Hyperlegible** (diseñada para legibilidad, coherente con WCAG). **Códigos/QR/IDs:** JetBrains Mono.
+- **Firma visual:** borde perforado entre zonas de la tarjeta de entrada; sello "VERIFICADA" que se estampa con animación al terminar la verificación; contador de reemisiones exitosas.
+- Nada de gradiente morado, Inter por defecto ni grilla de tarjetas idénticas. Íconos mínimos y propios donde aporten.
+- Tokens en variables CSS (color, tipografía, espaciado 4-pt, radios, sombras, motion) y documentación viva en `/design`.
+- Movimiento: transiciones de estado, celebración en reemisión; todo desactivado con `prefers-reduced-motion`.
+- Mobile-first a 375 px, objetivo pulgar ≥ 44 px, LCP < 2,5 s en 4G, fuentes con `next/font` y subset latino.
+
+## 9. Opciones de marca (dominio .cl por verificar en NIC Chile)
+
+1. **Pasada** — "pasar la puerta" y "qué pasada"; pasada.cl
+2. **Altiro** — chilenismo de rapidez: "tu entrada, altiro"; altiro.cl
+3. **Traspaso** — describe exactamente la reemisión; traspaso.cl
+4. **Fila Cero** — sin filas ni rebotes en la puerta; filacero.cl
+5. **Sello** — la entrada sellada/verificada; sello.cl (probablemente ocupado → selloentradas.cl)
+
+## 10. Legal y seguridad (resumen operativo)
+- Ley 21.719: consentimiento granular versionado, minimización (RUT solo si el evento lo exige o KYC vendedor), derechos ARCO+portabilidad desde el perfil (`data_requests`), registro de tratamientos en `/legal`, cifrado de RUT/documentos.
+- Ley 19.496: precio total antes de pagar, términos de garantía y reembolso, canal de reclamos con número de seguimiento.
+- Antifraude: rate limiting por IP/usuario, verificación de correo + teléfono (OTP) para vender, KYC escalonado por volumen, señales de cuentas múltiples (dispositivo, teléfono, cuenta MP), audit log encadenado.
+- OWASP Top 10, CSP estricta, validación de MIME y tamaño, re-codificación de imágenes subidas, URLs firmadas de corta duración, secretos solo en servidor.
+- Todos los textos legales con banner **"Borrador — pendiente de revisión de abogado"**.
+
+---
+
+## 11. Milestones
+
+| # | Entregable | Criterio de aceptación |
+|---|---|---|
+| **M1** | Sistema de diseño + `/design`, home con buscador y tendencias, página de evento, listado con precio total e indicador justo; semillas de ~12 eventos chilenos ficticios | Lighthouse móvil ≥ 85; revisión visual 375/1440; tests de `pricing` |
+| **M2** | Auth (magic link + Google), perfil, publicar entrada, pipeline de verificación (mock + Claude real tras flag), cola de revisión manual | Publicación < 2 min en prueba; tests de reglas duras y duplicados |
+| **M3** | Checkout con línea de tiempo de garantía, `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar |
+| **M4** | `MockIssuerAdapter` + stubs, reemisión, "Mis entradas" con QR nuevo, lista de espera y alertas, PWA instalable | E2E comprar→reemitir; alerta de lista de espera dispara |
+| **M5** | Panel organizador, admin (disputas, reembolsos, cola, métricas H3/H4/H7, tarifas), chat enmascarado, asistente IA de soporte | E2E disputar; export CSV válido |
+| **M6** | Pulido, WCAG 2.2 AA, performance, SEO, OG images, E2E completos | Lighthouse móvil ≥ 90; axe sin errores serios |
+
+Integración real de Mercado Pago queda **fuera del camino crítico**: entra cuando R1 esté resuelto con la pasarela.
+
+## 12. TODOs explícitos (no silenciosos)
+- [ ] Respuesta comercial de Mercado Pago sobre liberación controlada en Chile (R1)
+- [ ] Revisión legal: custodia de fondos, reventa con sobreprecio, términos y privacidad
+- [ ] Contratos reales con ticketeras (los stubs no llaman a nada)
+- [ ] Fuente real de precios oficiales (en MVP se cargan manualmente por organizador/admin)
+- [ ] Validación de credencial universitaria: solo flag + mock en MVP
+- [ ] Verificación de dominio de la marca elegida
+
+## 13. Fuera de alcance
+App nativa (sí PWA), subastas, cripto, fútbol (Ley Estadio Seguro), integración real con ticketeras, pagos en cuotas.
