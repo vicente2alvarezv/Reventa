@@ -140,8 +140,8 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 4. **Reemisión:** `held` → `TicketIssuerAdapter.invalidate(original)` → `reissue(comprador)` → nuevo QR a su nombre → momento de celebración.
 5. **Disputa:** botón en "Mis entradas" → asistente IA de primera línea (preguntas guiadas, evidencia) → traspaso a humano → resolución en admin → `refunded` o `released`.
 6. **Lista de espera:** evento agotado → "Avísame" con precio máximo opcional → alerta por correo (y push PWA) al publicarse una entrada que calce; ventana de prioridad de 10 min.
-8. **Ofertar:** en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
 7. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
+8. **Ofertar:** en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
 
 ---
 
