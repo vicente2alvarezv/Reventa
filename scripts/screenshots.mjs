@@ -9,6 +9,7 @@ const pages = [
   ["buscar", "/buscar?q=concepcion"],
   ["comprar", "/comprar/l-05"],
   ["design", "/design"],
+  ["vendedor", "/vendedor/s-javiera"],
 ];
 const browser = await chromium.launch({ channel: "chrome" });
 for (const [w, h, tag] of [[375, 812, "375"], [1440, 900, "1440"]]) {

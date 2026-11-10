@@ -31,3 +31,21 @@ for (const path of ["/", "/evento/joaquina-rios-fuego-lento", "/comprar/l-05", "
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 }
+
+test("desde la entrada se abre el perfil del vendedor con reseñas y ventas", async ({ page }) => {
+  await page.goto("/evento/joaquina-rios-fuego-lento");
+  await page.getByRole("link", { name: /Vende Camila R\./ }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Camila R.");
+  await expect(page.getByRole("heading", { name: "Reseñas" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Ventas anteriores" })).toBeVisible();
+  await expect(page.getByText("Nunca quién compró.")).toBeVisible();
+});
+
+for (const path of ["/vendedor/s-javiera", "/vendedor/s-tomas"]) {
+  test(`perfil accesible ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
+  });
+}

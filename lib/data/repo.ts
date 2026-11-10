@@ -3,8 +3,15 @@
  * implementation behind the same functions.
  */
 import { completedReissues, events, listings, organizers, sellers } from "@/lib/data/seed";
+import { reviews, sales } from "@/lib/data/seed-history";
+import { sellerStats } from "@/lib/domain/reputation";
 import { normalize } from "@/lib/domain/search";
-import type { EventItem, EventSummary, ListingView, Organizer } from "@/lib/domain/types";
+import type { EventItem, EventSummary, ListingView, Organizer, Review, SaleRecord, Seller, SellerStats } from "@/lib/domain/types";
+
+function ratingFor(sellerId: string) {
+  const st = sellerStats(reviews.filter((r) => r.sellerId === sellerId), []);
+  return { avg: st.ratingAvg, count: st.reviewCount };
+}
 
 function summarize(e: EventItem): EventSummary {
   const active = listings.filter((l) => l.eventId === e.id);
@@ -56,6 +63,7 @@ export async function getListingsForEvent(eventId: string): Promise<ListingView[
       ...l,
       ticketType: ev.ticketTypes.find((t) => t.id === l.ticketTypeId)!,
       seller: sellers.find((s) => s.id === l.sellerId)!,
+      sellerRating: ratingFor(l.sellerId),
     }))
     .sort((a, b) => a.price - b.price);
 }
@@ -99,4 +107,32 @@ export async function getCities(): Promise<string[]> {
 export async function getReissueCount(): Promise<number> {
   "use cache";
   return completedReissues;
+}
+
+export interface SellerProfile {
+  seller: Seller;
+  stats: SellerStats;
+  reviews: Review[];
+  sales: SaleRecord[];
+  activeListings: { listing: ListingView; event: EventSummary }[];
+}
+
+export async function getSellerIds(): Promise<string[]> {
+  "use cache";
+  return sellers.map((s) => s.id);
+}
+
+export async function getSellerProfile(id: string): Promise<SellerProfile | null> {
+  "use cache";
+  const seller = sellers.find((s) => s.id === id);
+  if (!seller) return null;
+  const r = reviews.filter((x) => x.sellerId === id);
+  const s = sales.filter((x) => x.sellerId === id);
+  const activeListings = [];
+  for (const l of listings.filter((x) => x.sellerId === id)) {
+    const found = await getListing(l.id);
+    if (found) activeListings.push(found);
+  }
+  activeListings.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
+  return { seller, stats: sellerStats(r, s), reviews: r, sales: s, activeListings };
 }

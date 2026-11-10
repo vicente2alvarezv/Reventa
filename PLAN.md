@@ -79,6 +79,7 @@ El tope (precio pagado + 10% por defecto) protege la reputación, pero la legali
 | `escrow_transactions` | order_id, de, a, motivo, actor, provider_ref, idempotency_key UNIQUE | historial de la FSM |
 | `reissues` | order_id, adapter, ticket_original_id, ticket_nuevo_id, estado, payload | |
 | `offers` | listing_id, buyer_id, monto, tarifa, total, estado, expira_en, contraoferta_de (offer_id?), order_id? | ofertas del comprador (§5.8) |
+| `reviews` | order_id UNIQUE, seller_id, buyer_id, rating 1–5, comentario (≤ 500, moderado), creado_en | solo compradores con orden `released`; 1 por orden; lectura pública |
 | `disputes` | order_id, abierta_por, tipo, estado, resolución, evidencia_paths | |
 | `waitlist` | event_id, ticket_type_id?, user_id, precio_max?, notificado_en | |
 | `conversations` / `messages` | order_id o listing_id, texto_original (solo admin), texto_mostrado (enmascarado), flags | anti-bypass H7 |
@@ -140,7 +141,8 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 4. **Reemisión:** `held` → `TicketIssuerAdapter.invalidate(original)` → `reissue(comprador)` → nuevo QR a su nombre → momento de celebración.
 5. **Disputa:** botón en "Mis entradas" → asistente IA de primera línea (preguntas guiadas, evidencia) → traspaso a humano → resolución en admin → `refunded` o `released`.
 6. **Lista de espera:** evento agotado → "Avísame" con precio máximo opcional → alerta por correo (y push PWA) al publicarse una entrada que calce; ventana de prioridad de 10 min.
-7. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
+7. **Perfil del vendedor** (`/vendedor/[id]`, hecho en M1 con datos semilla): calificación promedio y distribución, reseñas, ventas anteriores, reclamos, % de ventas al precio oficial o menos, y entradas a la venta. Se abre desde el nombre del vendedor en cada entrada. **Privacidad:** cada venta muestra evento, tipo de entrada, ciudad y mes; nunca la fecha exacta ni quién compró. Las reseñas muestran nombre e inicial del comprador. Nunca se muestran teléfono, correo ni redes (H7).
+7b. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
 8. **Ofertar:** en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
 
 ---
@@ -217,6 +219,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Copy de garantía ("el vendedor cobra después de que entras") depende de R1; ajustar si la pasarela no permite retener hasta el evento
 - [ ] Lista de espera (M4): hoy el estado vacío solo lo anuncia
 - [ ] OG image por publicación individual (hoy es por evento)
+- [ ] Reseñas reales (M4): pedir la reseña al comprador 24 h después del evento, solo con orden `released`; moderación de comentarios (filtro de datos de contacto, insultos) y derecho a respuesta del vendedor
+- [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
 - [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
 
 ## 13. Fuera de alcance

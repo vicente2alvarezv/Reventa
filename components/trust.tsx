@@ -1,3 +1,6 @@
+import Link from "next/link";
+import { formatRating } from "@/lib/domain/reputation";
+import type { ListingView } from "@/lib/domain/types";
 import { diffVsOfficial, fairness, type FairnessLevel } from "@/lib/domain/pricing";
 
 /* Fair-price tag ----------------------------------------------------------- */
@@ -111,40 +114,69 @@ export function GuaranteeSteps({ allied, compact = false }: { allied: boolean; c
   );
 }
 
-/* Seller reputation -------------------------------------------------------- */
+/* Stars ------------------------------------------------------------------- */
 
-export function SellerLine({
-  name,
-  sales,
-  claims,
-  identityVerified,
-}: {
-  name: string;
-  sales: number;
-  claims: number;
-  identityVerified: boolean;
-}) {
+export function Stars({ value, size = 14 }: { value: number; size?: number }) {
+  const full = Math.round(value);
+  return (
+    <span className="inline-flex text-ultramar" role="img" aria-label={`${formatRating(value)} de 5`}>
+      {[1, 2, 3, 4, 5].map((i) => (
+        <svg key={i} aria-hidden="true" width={size} height={size} viewBox="0 0 16 16">
+          <path
+            d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.5l-4.2 2.3 1-4.6L1.3 6l4.7-.5z"
+            fill={i <= full ? "currentColor" : "none"}
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinejoin="round"
+          />
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/* Seller reputation (links to the public profile) ------------------------ */
+
+export function SellerLine({ listing }: { listing: Pick<ListingView, "seller" | "sellerRating"> }) {
+  const { seller, sellerRating } = listing;
+  const sales = seller.completedSales;
   const record =
     sales === 0
       ? "Vende por primera vez"
-      : claims === 0
+      : seller.claims === 0
         ? `${sales} ${sales === 1 ? "venta" : "ventas"} sin reclamos`
-        : `${sales} ventas, ${claims} ${claims === 1 ? "reclamo resuelto" : "reclamos resueltos"}`;
+        : `${sales} ventas, ${seller.claims} ${seller.claims === 1 ? "reclamo resuelto" : "reclamos resueltos"}`;
   return (
-    <div className="flex items-center gap-2.5 text-sm">
+    <Link
+      href={`/vendedor/${seller.id}`}
+      className="group -m-1.5 flex items-center gap-2.5 rounded-control p-1.5 text-sm hover:bg-celeste-fondo"
+    >
       <span
         aria-hidden="true"
-        className="display-condensada grid size-8 shrink-0 place-items-center rounded-full bg-celeste-fondo text-sm text-ultramar"
+        className="display-condensada grid size-8 shrink-0 place-items-center rounded-full bg-celeste-fondo text-sm text-ultramar group-hover:bg-blanco"
       >
-        {name.slice(0, 1)}
+        {seller.displayName.slice(0, 1)}
       </span>
-      <p className="leading-tight">
-        <span className="block font-semibold">Vende {name}</span>
+      <span className="min-w-0 leading-tight">
+        <span className="flex flex-wrap items-center gap-x-2 font-semibold">
+          <span className="underline decoration-linea underline-offset-4 group-hover:decoration-ultramar">
+            Vende {seller.displayName}
+          </span>
+          {sellerRating.avg !== null && (
+            <span className="inline-flex items-center gap-1 font-normal text-tinta-suave">
+              <Stars value={sellerRating.avg} size={12} />
+              {formatRating(sellerRating.avg)} ({sellerRating.count})
+            </span>
+          )}
+        </span>
         <span className="block text-tinta-suave">
           {record}
-          {identityVerified ? ", identidad verificada" : ", identidad sin verificar"}
+          {seller.identityVerified ? ", identidad verificada" : ", identidad sin verificar"}
         </span>
-      </p>
-    </div>
+      </span>
+      <svg aria-hidden="true" className="ml-auto shrink-0 text-tinta-suave" width="16" height="16" viewBox="0 0 16 16" fill="none">
+        <path d="m6 3 5 5-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
   );
 }

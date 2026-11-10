@@ -113,7 +113,7 @@ export function EventRow({ event }: { event: EventSummary }) {
 
 /* Ticket stub (listing) ---------------------------------------------------- */
 
-export function TicketStub({ listing }: { listing: ListingView }) {
+export function TicketStub({ listing, showSeller = true }: { listing: ListingView; showSeller?: boolean }) {
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
   return (
@@ -139,12 +139,7 @@ export function TicketStub({ listing }: { listing: ListingView }) {
         {t.nominated && (
           <p className="text-sm">Entrada nominada: se emite de nuevo con tu nombre.</p>
         )}
-        <SellerLine
-          name={listing.seller.displayName}
-          sales={listing.seller.completedSales}
-          claims={listing.seller.claims}
-          identityVerified={listing.seller.identityVerified}
-        />
+        {showSeller && <SellerLine listing={listing} />}
       </div>
       <hr className="perforacion" />
       <div className="flex h-[78px] items-center px-4 sm:px-5">

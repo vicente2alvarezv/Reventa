@@ -43,12 +43,7 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
             <VerifiedBadge />
           </div>
           <div className="mt-4 border-t border-linea pt-4">
-            <SellerLine
-              name={listing.seller.displayName}
-              sales={listing.seller.completedSales}
-              claims={listing.seller.claims}
-              identityVerified={listing.seller.identityVerified}
-            />
+            <SellerLine listing={listing} />
           </div>
         </section>
 

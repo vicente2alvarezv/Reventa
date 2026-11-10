@@ -46,6 +46,38 @@ export interface Seller {
   memberSince: string; // ISO date
 }
 
+/** A completed sale as shown publicly: no exact date, no buyer identity. */
+export interface SaleRecord {
+  id: string;
+  sellerId: string;
+  eventName: string;
+  ticketType: string;
+  city: string;
+  month: string; // YYYY-MM
+  price: number;
+  officialPrice: number;
+}
+
+/** Only buyers with a completed order can review (one per order). */
+export interface Review {
+  id: string;
+  sellerId: string;
+  saleId: string;
+  buyerName: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comment: string;
+  eventName: string;
+  month: string; // YYYY-MM
+}
+
+export interface SellerStats {
+  ratingAvg: number | null;
+  reviewCount: number;
+  ratingCounts: Record<1 | 2 | 3 | 4 | 5, number>;
+  /** Share of sales at or below the official price, 0..1. */
+  fairShare: number | null;
+}
+
 export type VerificationStatus = "verificada" | "verificando" | "revision";
 
 export interface Listing {
@@ -63,6 +95,7 @@ export interface Listing {
 export interface ListingView extends Listing {
   ticketType: TicketType;
   seller: Seller;
+  sellerRating: { avg: number | null; count: number };
 }
 
 export interface EventSummary extends EventItem {
