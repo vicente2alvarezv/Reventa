@@ -29,8 +29,15 @@ const atkinson = localFont({
   display: "swap",
 });
 
+/** Absolute base for OG/canonical URLs: explicit env, then Vercel's production domain, then localhost. */
+function siteUrl(): string {
+  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://localhost:3000";
+}
+
 export const metadata: Metadata = {
-  metadataBase: new URL(`https://${BRAND.domain}`),
+  metadataBase: new URL(siteUrl()),
   title: { default: `${BRAND.name}: ${BRAND.tagline}`, template: `%s | ${BRAND.name}` },
   description:
     "Compra y vende entradas de conciertos, fiestas y festivales en Chile. Tu pago queda retenido hasta que la entrada está a tu nombre.",
