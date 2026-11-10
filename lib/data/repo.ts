@@ -5,6 +5,7 @@
 import { completedReissues, events, listings, organizers, sellers } from "@/lib/data/seed";
 import { reviews, sales } from "@/lib/data/seed-history";
 import { sellerStats } from "@/lib/domain/reputation";
+import { CATEGORY_GROUPS, groupBySlug, groupOf } from "@/lib/domain/categories";
 import { normalize } from "@/lib/domain/search";
 import type { EventItem, EventSummary, ListingView, Organizer, Review, SaleRecord, Seller, SellerStats } from "@/lib/domain/types";
 
@@ -91,7 +92,7 @@ export async function searchEvents(query: string, city?: string): Promise<EventS
     .filter((e) => {
       if (terms.length === 0) return true;
       const haystack = normalize(
-        [e.name, e.headliner, e.venue, e.city, e.category, ...e.ticketTypes.map((t) => t.name)].join(" "),
+        [e.name, e.headliner, e.venue, e.city, e.category, e.sub, groupOf(e.category).name, ...e.ticketTypes.map((t) => t.name)].join(" "),
       );
       return terms.every((t) => haystack.includes(t));
     })
@@ -101,7 +102,9 @@ export async function searchEvents(query: string, city?: string): Promise<EventS
 
 export async function getCities(): Promise<string[]> {
   "use cache";
-  return [...new Set(events.map((e) => e.city))].sort((a, b) => a.localeCompare(b, "es"));
+  const counts = new Map<string, number>();
+  for (const e of events) counts.set(e.city, (counts.get(e.city) ?? 0) + 1);
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "es")).map(([c]) => c);
 }
 
 export async function getReissueCount(): Promise<number> {
@@ -146,4 +149,34 @@ export async function getRecentListings(limit = 12): Promise<{ listing: ListingV
     if (found) out.push(found);
   }
   return out;
+}
+
+export interface CategorySummary {
+  slug: string;
+  name: string;
+  blurb: string;
+  eventCount: number;
+  listingCount: number;
+}
+
+export async function getCategorySummaries(): Promise<CategorySummary[]> {
+  "use cache";
+  return CATEGORY_GROUPS.map((g) => {
+    const evs = events.filter((e) => g.categories.includes(e.category));
+    const ids = new Set(evs.map((e) => e.id));
+    return {
+      slug: g.slug,
+      name: g.name,
+      blurb: g.blurb,
+      eventCount: evs.length,
+      listingCount: listings.filter((l) => ids.has(l.eventId)).length,
+    };
+  });
+}
+
+export async function getCategoryEvents(slug: string): Promise<EventSummary[] | null> {
+  "use cache";
+  const g = groupBySlug(slug);
+  if (!g) return null;
+  return [...events].filter((e) => g.categories.includes(e.category)).sort(byDate).map(summarize);
 }

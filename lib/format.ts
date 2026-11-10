@@ -35,4 +35,5 @@ export const categoryLabel: Record<string, string> = {
   electronica: "Electrónica",
   comedia: "Comedia",
   clasica: "Música clásica",
+  deporte: "Deportes",
 };

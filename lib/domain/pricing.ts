@@ -58,6 +58,15 @@ export function priceCap(paidPrice: number, capPct: number = DEFAULT_CAP_PCT): n
   return Math.floor(Math.round(raw) / 10) * 10;
 }
 
+/**
+ * Cap that actually applies to a listing. Regulated events (professional football,
+ * Ley 19.327) can never be resold above the official price, whatever was paid.
+ */
+export function effectiveCap(paidPrice: number, capPct: number, officialPrice: number, regulated = false): number {
+  const cap = priceCap(paidPrice, capPct);
+  return regulated ? Math.min(cap, officialPrice) : cap;
+}
+
 export function isWithinCap(price: number, paidPrice: number, capPct = DEFAULT_CAP_PCT): boolean {
   return price <= priceCap(paidPrice, capPct);
 }

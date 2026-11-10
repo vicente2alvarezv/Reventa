@@ -9,7 +9,15 @@ interface Option {
 }
 
 /** Filters server-rendered ticket stubs by ticket type without a round trip. */
-export function ListingFilter({ options, items }: { options: Option[]; items: { typeId: string; node: ReactNode }[] }) {
+export function ListingFilter({
+  options,
+  items,
+  gap = "normal",
+}: {
+  options: Option[];
+  items: { typeId: string; node: ReactNode }[];
+  gap?: "normal" | "none";
+}) {
   const [active, setActive] = useState<string | null>(null);
   const visible = active ? items.filter((i) => i.typeId === active) : items;
 
@@ -28,9 +36,9 @@ export function ListingFilter({ options, items }: { options: Option[]; items: { 
         </div>
       )}
       <p className="sr-only" aria-live="polite">
-        {visible.length} {visible.length === 1 ? "entrada" : "entradas"} visibles
+        {visible.length} {visible.length === 1 ? "resultado visible" : "resultados visibles"}
       </p>
-      <ul className="mt-5 grid gap-4">
+      <ul className={`mt-5 grid ${gap === "none" ? "gap-0" : "gap-4"}`}>
         {visible.map((i, idx) => (
           <li key={idx}>{i.node}</li>
         ))}

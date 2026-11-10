@@ -5,7 +5,8 @@ import { HowItWorks } from "@/components/home/how-it-works";
 import { MotionProvider, MotionToggle } from "@/components/home/motion";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
-import { getAllEvents, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { categoryIcons } from "@/lib/category-icons";
+import { getAllEvents, getCategorySummaries, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary } from "@/lib/domain/types";
 import { monthKey, shortDate } from "@/lib/format";
@@ -22,13 +23,15 @@ function groupByMonth(list: EventSummary[]) {
 const HEADLINE = "Entradas de reventa sin miedo a quedar afuera";
 
 export default async function Home() {
-  const [trending, all, cities, reissues, recent] = await Promise.all([
+  const [trending, all, cities, reissues, recent, categories] = await Promise.all([
     getTrendingEvents(),
     getAllEvents(),
     getCities(),
     getReissueCount(),
     getRecentListings(),
+    getCategorySummaries(),
   ]);
+  const upcoming = all.slice(0, 12);
 
   const tape = [...trending, ...all.filter((e) => !e.trending && e.listingCount > 0)];
   const featured: FeaturedItem[] = trending.map((e) => ({
@@ -58,7 +61,7 @@ export default async function Home() {
               <SearchForm />
             </div>
             <ul className="carril -mx-4 mt-4 flex scroll-px-4 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Buscar por ciudad">
-              {cities.map((c) => (
+              {cities.slice(0, 6).map((c) => (
                 <li key={c}>
                   <Link
                     href={`/buscar?ciudad=${encodeURIComponent(c)}`}
@@ -96,6 +99,34 @@ export default async function Home() {
 
       <ListingTicker items={recent} />
 
+      <section className="calma" aria-labelledby="categorias">
+        <div className="mx-auto max-w-6xl px-4 pt-14 sm:px-6 sm:pt-20">
+          <h2 id="categorias" className="display text-[2rem] text-ultramar sm:text-5xl">
+            Explora por categoría
+          </h2>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {categories.map((c, i) => (
+              <li key={c.slug}>
+                <Link
+                  href={`/categoria/${c.slug}`}
+                  className={`group flex h-full min-h-[11rem] flex-col rounded-[18px] p-5 transition-transform duration-(--t-media) ease-(--ease-salida) hover:-translate-y-1 ${
+                    i === 3 ? "bg-ultramar text-blanco" : "bg-blanco text-ultramar"
+                  }`}
+                >
+                  <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={categoryIcons[c.slug]} />
+                  </svg>
+                  <span className="display mt-auto pt-6 text-xl leading-none">{c.name}</span>
+                  <span className={`mt-2 text-sm ${i === 3 ? "text-bruma" : "text-tinta-suave"}`}>
+                    {c.eventCount} eventos, {c.listingCount} entradas
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="calma" aria-labelledby="como-funciona">
         <div className="mx-auto max-w-4xl px-4 pt-14 sm:px-6 sm:pt-20">
           <h2 id="como-funciona" className="display text-[2rem] text-ultramar sm:text-5xl">
@@ -132,7 +163,7 @@ export default async function Home() {
           <h2 id="proximas" className="display text-2xl sm:text-3xl">
             Próximas fechas
           </h2>
-          {groupByMonth(all).map(([month, list]) => (
+          {groupByMonth(upcoming).map(([month, list]) => (
             <div key={month} className="mt-8">
               <h3 className="text-sm font-semibold text-bruma first-letter:uppercase">{month}</h3>
               <ul className="mt-1">
@@ -142,6 +173,9 @@ export default async function Home() {
               </ul>
             </div>
           ))}
+          <Link href="/buscar" className="mt-8 inline-grid h-12 place-items-center rounded-control bg-rosa px-5 font-bold text-ultramar">
+            Ver las {all.length} fechas
+          </Link>
         </div>
       </section>
     </MotionProvider>

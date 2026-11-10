@@ -88,3 +88,12 @@ describe("formatCLP", () => {
     expect(formatCLP(46200).replace(/\s/g, "")).toBe("$46.200");
   });
 });
+
+import { effectiveCap } from "@/lib/domain/pricing";
+
+describe("effectiveCap", () => {
+  it("regulated events (Ley 19.327) are capped at the official price", () => {
+    expect(effectiveCap(28000, 10, 25000, true)).toBe(25000);
+    expect(effectiveCap(28000, 10, 25000, false)).toBe(30800);
+  });
+});

@@ -9,7 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:check": "node scripts/check-sql.mjs supabase/migrations/0001_catalog.sql",
+    "db:check": "node scripts/check-sql.mjs supabase/migrations/0001_catalog.sql supabase/migrations/0002_categories_regulated.sql",
     "e2e": "playwright test"
   },
   "dependencies": {

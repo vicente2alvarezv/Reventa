@@ -5,8 +5,9 @@ import { EventMeta, TicketStub } from "@/components/catalog";
 import { ListingFilter } from "@/components/listing-filter";
 import { GuaranteeSteps, Seal } from "@/components/trust";
 import { getEventBySlug, getEventSlugs, getListingsForEvent } from "@/lib/data/repo";
+import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
-import { categoryLabel, longDate, plural } from "@/lib/format";
+import { longDate, plural } from "@/lib/format";
 
 export async function generateStaticParams() {
   const slugs = await getEventSlugs();
@@ -42,7 +43,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
         </Link>
         <div className="relative mt-4">
           <p className="pr-24 text-sm font-semibold text-rosa sm:pr-0">
-            {categoryLabel[event.category]} en {event.city}
+            {eventLabel(event)} en {event.city}
             {event.soldOut ? ", agotado en boletería" : ""}
           </p>
           <h1 className="display mt-2 max-w-[16ch] pr-20 text-[2.4rem] [overflow-wrap:anywhere] sm:pr-0 sm:text-6xl">
@@ -100,7 +101,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           <div className="mt-5">
             <GuaranteeSteps allied={event.allied} />
           </div>
-          {(event.nominationRule !== "ninguna" || event.audienceValidation) && (
+          {(event.nominationRule !== "ninguna" || event.audienceValidation || event.regulated) && (
             <div className="mt-5 border-t border-linea pt-4 text-sm">
               <h3 className="font-bold">Reglas de la productora</h3>
               <ul className="mt-1 list-disc space-y-1 pl-5 text-tinta-suave">
@@ -109,7 +110,14 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
                 {event.audienceValidation === "credencial_universitaria" && (
                   <li>Para comprar te pediremos tu credencial universitaria vigente.</li>
                 )}
-                {event.capPct === 0 && <li>Solo se puede revender al precio pagado.</li>}
+                {event.regulated === "ley_19327" ? (
+                  <li>
+                    Fútbol profesional: por la Ley 19.327 ninguna entrada se puede revender sobre el precio oficial. Aquí
+                    nunca vas a ver una más cara.
+                  </li>
+                ) : (
+                  event.capPct === 0 && <li>Solo se puede revender al precio pagado.</li>
+                )}
               </ul>
             </div>
           )}

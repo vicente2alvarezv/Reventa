@@ -78,3 +78,29 @@ test("perfil propio accesible", async ({ page }) => {
   const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
   expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
 });
+
+test("menú Explorar lleva a una categoría y se filtra por subcategoría", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Explorar" }).click();
+  await page.getByRole("link", { name: /^Deportes Fútbol/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deportes");
+  await page.getByRole("button", { name: /^Fútbol/ }).click();
+  const list = page.getByRole("region", { name: "Todas las fechas" });
+  await expect(list.getByRole("link", { name: /Deportes Cordillera vs\. Unión Pacífico/ })).toBeVisible();
+  await expect(list.getByRole("link", { name: /Leyendas del Sur/ })).toHaveCount(0);
+});
+
+test("fútbol profesional nunca supera el precio oficial", async ({ page }) => {
+  await page.goto("/evento/deportes-cordillera-vs-union-pacifico");
+  await expect(page.getByText(/Ley 19\.327/)).toBeVisible();
+  await expect(page.getByText(/Sobre el precio oficial/)).toHaveCount(0);
+});
+
+for (const path of ["/categoria/deportes", "/categoria/discotecas-y-fiestas"]) {
+  test(`categoría accesible ${path}`, async ({ page }) => {
+    await page.goto(path);
+    const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+    const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
+    expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
+  });
+}

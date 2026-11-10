@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { eventLabel } from "@/lib/domain/categories";
 import { priceBreakdown, formatCLP } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView, TicketType } from "@/lib/domain/types";
-import { categoryLabel, dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
+import { dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
 import { OfferButton } from "@/components/offer-sheet";
 import { FairTag, SellerLine, VerifiedBadge } from "@/components/trust";
 
@@ -94,7 +95,7 @@ export function EventRow({ event }: { event: EventSummary }) {
         <div className="min-w-0">
           <p className="font-bold leading-snug">{event.name}</p>
           <p className="truncate text-sm text-bruma">
-            {categoryLabel[event.category]} en {event.venue}, {event.city}
+            {eventLabel(event)} en {event.venue}, {event.city}
           </p>
         </div>
         <p className="text-right text-sm">

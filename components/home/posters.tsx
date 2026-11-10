@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView } from "@/lib/domain/types";
-import { categoryLabel, dayNumber, monthShort, shortDate } from "@/lib/format";
+import { dayNumber, monthShort, shortDate } from "@/lib/format";
 
 /** Riso inks for typographic posters; text is always ultramarine. */
 const inks = ["bg-blanco", "bg-rosa", "bg-celeste-fondo"] as const;
@@ -24,7 +25,7 @@ export function Poster({ event, ink, hidden = false }: { event: EventSummary; in
             <span className="block text-lg">{monthShort(event.startsAt)}</span>
           </p>
           <span className="pt-1 text-right text-xs font-bold leading-tight">
-            {categoryLabel[event.category]}
+            {eventLabel(event)}
             <br />
             {event.city}
           </span>

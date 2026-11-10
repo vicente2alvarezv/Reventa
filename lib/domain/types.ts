@@ -1,4 +1,4 @@
-export type EventCategory = "festival" | "concierto" | "fiesta" | "electronica" | "comedia" | "clasica";
+export type EventCategory = "festival" | "concierto" | "fiesta" | "electronica" | "comedia" | "clasica" | "deporte";
 
 export interface Organizer {
   id: string;
@@ -21,6 +21,13 @@ export interface EventItem {
   /** Artist or headline act, if different from the event name. */
   headliner?: string;
   category: EventCategory;
+  /** Finer label inside the category (e.g. "Fútbol", "Universitarias"). */
+  sub?: string;
+  /**
+   * Legal regime that changes resale rules. "ley_19327": professional football —
+   * resale above the organizer's price is an infraction, so the cap is the official price.
+   */
+  regulated?: "ley_19327";
   venue: string;
   city: string;
   /** ISO 8601 with Chile offset. */

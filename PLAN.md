@@ -227,7 +227,11 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
 - [ ] Ofertas de demo viven en localStorage (`lib/offers-store.ts`) con respuesta simulada del vendedor; M3 las pasa a la tabla `offers`, con avisos por correo y pago real
 - [ ] Panel del vendedor para responder ofertas (M3)
+- [ ] **Revisión legal fútbol:** confirmar si la tarifa de servicio cuenta como "precio superior" bajo la Ley 19.327; si cuenta, en fútbol la tarifa debe cobrarse al vendedor o ser 0. Además, las entradas de fútbol son nominativas con RUT: el cambio de titular requiere acuerdo con el club o la ticketera
+- [ ] Catálogo: 35 eventos, 22 vendedores y 91 entradas de demostración en 5 categorías (`lib/domain/categories.ts`); migración 0002 agrega `deporte`, subcategoría y regla de fútbol
 - [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
 
 ## 13. Fuera de alcance
-App nativa (sí PWA), subastas, cripto, fútbol (Ley Estadio Seguro), integración real con ticketeras, pagos en cuotas.
+App nativa (sí PWA), subastas, cripto, integración real con ticketeras, pagos en cuotas.
+
+**Fútbol (cambio de alcance, 10-nov):** se incluye en la categoría Deportes. La Ley 19.327 (art. 27 a) sanciona revender entradas de fútbol profesional a un precio superior al del organizador, por eso esos eventos tienen `regulated = 'ley_19327'` y el tope es el precio oficial (en el dominio y en la base de datos).
