@@ -78,6 +78,7 @@ El tope (precio pagado + 10% por defecto) protege la reputación, pero la legali
 | `orders` | listing_id, buyer_id, precio, tarifa, tarifa_modelo (pct/fija), total, estado_escrow, ab_variant | |
 | `escrow_transactions` | order_id, de, a, motivo, actor, provider_ref, idempotency_key UNIQUE | historial de la FSM |
 | `reissues` | order_id, adapter, ticket_original_id, ticket_nuevo_id, estado, payload | |
+| `offers` | listing_id, buyer_id, monto, tarifa, total, estado, expira_en, contraoferta_de (offer_id?), order_id? | ofertas del comprador (§5.8) |
 | `disputes` | order_id, abierta_por, tipo, estado, resolución, evidencia_paths | |
 | `waitlist` | event_id, ticket_type_id?, user_id, precio_max?, notificado_en | |
 | `conversations` / `messages` | order_id o listing_id, texto_original (solo admin), texto_mostrado (enmascarado), flags | anti-bypass H7 |
@@ -99,6 +100,7 @@ El tope (precio pagado + 10% por defecto) protege la reputación, pero la legali
 - **Indicador de precio justo** vs precio oficial: `bajo` (< 95%), `en rango` (95–110%), `sobre` (> 110%). Umbrales configurables.
 - **Sugerencia** = f(precio oficial, mediana de oferta activa, días al evento, agotado sí/no) → rango sugerido con explicación en una línea.
 - Vendedor ve **lo que recibe neto** (después de comisión de pasarela) antes de publicar.
+- **Ofertas:** el total de una oferta se calcula con la misma función (`oferta + tarifa`) y se muestra en vivo mientras se escribe. Validación: entero CLP, ≤ precio publicado, ≤ tope del evento, ≥ mínimo configurable (por defecto 50% del precio publicado, para evitar ofertas basura).
 - Montos en **CLP enteros** (sin decimales), redondeo explícito y testeado.
 
 ---
@@ -108,6 +110,14 @@ El tope (precio pagado + 10% por defecto) protege la reputación, pero la legali
 **Publicación (vendedor):**
 `borrador → verificando → publicada → reservada (10 min en checkout) → vendida → reemitida → pagada`
 ramas: `verificando → rechazada | revision_manual`, `publicada → retirada`.
+
+**Oferta:**
+`enviada → aceptada | rechazada | contraofertada | vencida | retirada`; `aceptada → pagada | vencida_pago`.
+- El vendedor tiene **2 h** para responder (o hasta 3 h antes del evento, lo que ocurra primero); el comprador tiene **15 min** para pagar una oferta aceptada.
+- Una contraoferta crea una nueva oferta enlazada (`contraoferta_de`), con los mismos plazos. Máximo 2 rondas.
+- **No se cobra al ofertar.** Al aceptar, la publicación queda `reservada` para ese comprador y la oferta pasa al checkout normal (misma FSM de escrow).
+- Un comprador puede tener solo 1 oferta activa por publicación y 3 activas en total; rate limit por usuario.
+- Si alguien compra al precio publicado mientras hay ofertas abiertas, las ofertas vencen y se avisa a quienes ofertaron.
 
 **Escrow (orden):**
 ```
@@ -130,6 +140,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 4. **Reemisión:** `held` → `TicketIssuerAdapter.invalidate(original)` → `reissue(comprador)` → nuevo QR a su nombre → momento de celebración.
 5. **Disputa:** botón en "Mis entradas" → asistente IA de primera línea (preguntas guiadas, evidencia) → traspaso a humano → resolución en admin → `refunded` o `released`.
 6. **Lista de espera:** evento agotado → "Avísame" con precio máximo opcional → alerta por correo (y push PWA) al publicarse una entrada que calce; ventana de prioridad de 10 min.
+8. **Ofertar:** en el boleto, botón secundario "Ofrecer otro monto" junto a "Comprar por $X" → el comprador digita su monto y ve "Tu oferta $X + tarifa $Y = total $Z" → envía (requiere sesión) → el vendedor recibe aviso y acepta, rechaza o contraoferta → si se acepta, el comprador recibe aviso y paga en 15 min por el checkout normal.
 7. **Organizador:** activar reventa, tope, reglas de nominación (nombre/RUT/género), validación de público (feature flag, ej. credencial universitaria), lista de titulares actualizada con contacto de emergencia, export CSV para control de acceso.
 
 ---
@@ -138,13 +149,14 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 - Contacto del vendedor **oculto siempre**; no se necesita: la entrega es dentro de la plataforma.
 - Chat solo post-reserva, con **enmascaramiento** de teléfonos, @usuarios, correos, links y números escritos en palabras; se registra el intento (métrica, no castigo automático).
 - La garantía, la reemisión y la reputación **solo existen dentro**. Copy explícito: "Si pagas por fuera, no te podemos proteger".
+- **Ofertas dentro de la plataforma:** quien quiere negociar no necesita irse a WhatsApp; la negociación queda registrada y protegida.
 - Métricas: tasa de intentos de bypass por conversación, publicaciones retiradas sin venta tras chat, conversión publicación→venta.
 
 ## 7. Instrumentación desde el día 1
 
 | Hipótesis | Eventos / métricas |
 |---|---|
-| H7 viabilidad | `checkout_viewed`, `fee_shown` (variante), `order_paid`, `chat_bypass_attempt`, `listing_withdrawn_after_chat`, conversión por variante de tarifa |
+| H7 viabilidad | `offer_sent`, `offer_accepted`, `offer_countered`, `offer_expired`, `offer_paid`, descuento promedio aceptado vs precio publicado, `checkout_viewed`, `fee_shown` (variante), `order_paid`, `chat_bypass_attempt`, `listing_withdrawn_after_chat`, conversión por variante de tarifa |
 | H3 B2B | `organizer_signup`, `resale_enabled`, `price_cap_edited`, `holders_exported`, uso semanal del panel |
 | H4 IA | decisión, duración, puntaje, override manual (→ falso positivo/negativo), tiempo en cola manual, % que abandona en verificación |
 | H8 adquisición | `og_card_shared`, visitas con `utm_source=whatsapp/instagram`, tiempo a primera compra |
@@ -187,7 +199,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 |---|---|---|
 | **M1** | Sistema de diseño + `/design`, home con buscador y tendencias, página de evento, listado con precio total e indicador justo; semillas de ~12 eventos chilenos ficticios | Lighthouse móvil ≥ 85; revisión visual 375/1440; tests de `pricing` |
 | **M2** | Auth (magic link + Google), perfil, publicar entrada, pipeline de verificación (mock + Claude real tras flag), cola de revisión manual | Publicación < 2 min en prueba; tests de reglas duras y duplicados |
-| **M3** | Checkout con línea de tiempo de garantía, `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar |
+| **M3** | Checkout con línea de tiempo de garantía, **ofertas** (enviar, aceptar/rechazar/contraofertar, vencimientos, aviso por correo), `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar y E2E ofertar→aceptar→pagar; tests de validación y vencimiento de ofertas |
 | **M4** | `MockIssuerAdapter` + stubs, reemisión, "Mis entradas" con QR nuevo, lista de espera y alertas, PWA instalable | E2E comprar→reemitir; alerta de lista de espera dispara |
 | **M5** | Panel organizador, admin (disputas, reembolsos, cola, métricas H3/H4/H7, tarifas), chat enmascarado, asistente IA de soporte | E2E disputar; export CSV válido |
 | **M6** | Pulido, WCAG 2.2 AA, performance, SEO, OG images, E2E completos | Lighthouse móvil ≥ 90; axe sin errores serios |
