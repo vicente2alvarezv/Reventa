@@ -1,0 +1,120 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { EventMeta, TicketStub } from "@/components/catalog";
+import { ListingFilter } from "@/components/listing-filter";
+import { GuaranteeSteps, Seal } from "@/components/trust";
+import { getEventBySlug, getEventSlugs, getListingsForEvent } from "@/lib/data/repo";
+import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
+import { categoryLabel, longDate, plural } from "@/lib/format";
+
+export async function generateStaticParams() {
+  const slugs = await getEventSlugs();
+  return slugs.map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: PageProps<"/evento/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const event = await getEventBySlug(slug);
+  if (!event) return {};
+  const from = event.fromPrice ? priceBreakdown(event.fromPrice).total : null;
+  const description = from
+    ? `${plural(event.listingCount, "entrada verificada", "entradas verificadas")} desde ${formatCLP(from)} en total. ${event.venue}, ${longDate(event.startsAt)}.`
+    : `${event.venue}, ${longDate(event.startsAt)}.`;
+  return { title: event.name, description, openGraph: { title: event.name, description } };
+}
+
+export default async function EventPage({ params }: PageProps<"/evento/[slug]">) {
+  const { slug } = await params;
+  const event = await getEventBySlug(slug);
+  if (!event) notFound();
+  const listings = await getListingsForEvent(event.id);
+
+  const options = event.ticketTypes
+    .map((t) => ({ id: t.id, label: t.name, count: listings.filter((l) => l.ticketTypeId === t.id).length }))
+    .filter((o) => o.count > 0);
+
+  return (
+    <div className="noche">
+      <section className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
+        <Link href="/" className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+          Volver al inicio
+        </Link>
+        <div className="relative mt-4">
+          <p className="pr-24 text-sm font-semibold text-rosa sm:pr-0">
+            {categoryLabel[event.category]} en {event.city}
+            {event.soldOut ? ", agotado en boletería" : ""}
+          </p>
+          <h1 className="display mt-2 max-w-[16ch] pr-20 text-[2.4rem] [overflow-wrap:anywhere] sm:pr-0 sm:text-6xl">
+            {event.name}
+          </h1>
+          <div className="mt-4">
+            <EventMeta event={event} />
+          </div>
+          <Seal
+            label={event.allied ? "Reemisión oficial" : "Pago protegido"}
+            className="absolute right-0 top-9 size-[5.5rem] text-rosa sm:right-4 sm:top-4 sm:size-36"
+          />
+        </div>
+
+        <dl className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+          {event.ticketTypes.map((t) => (
+            <div key={t.id}>
+              <dt className="inline text-bruma">Oficial {t.name}: </dt>
+              <dd className="inline font-semibold">{formatCLP(t.officialPrice)}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
+        <section aria-labelledby="disponibles">
+          <h2 id="disponibles" className="display mb-4 text-2xl">
+            {listings.length > 0 ? plural(listings.length, "entrada disponible", "entradas disponibles") : "Sin entradas por ahora"}
+          </h2>
+
+          {listings.length > 0 ? (
+            <ListingFilter
+              options={options}
+              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} /> }))}
+            />
+          ) : (
+            <div className="rounded-control border border-white/25 p-5">
+              <p className="font-bold">Nadie ha publicado entradas para este evento todavía.</p>
+              <p className="mt-1 text-bruma">
+                Vuelve a revisar más cerca de la fecha. Pronto podrás anotarte en la lista de espera y te avisaremos al tiro.
+              </p>
+            </div>
+          )}
+        </section>
+
+        <aside className="calma h-fit rounded-control p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="garantia">
+          <h2 id="garantia" className="display text-xl text-ultramar">
+            {event.allied ? "Reemisión oficial" : "Pago protegido"}
+          </h2>
+          <p className="mt-2 text-sm text-tinta-suave">
+            {event.allied
+              ? "Este evento trabaja con nosotros: la entrada se emite de nuevo a tu nombre y la anterior deja de servir."
+              : "La productora de este evento no está asociada. Tu pago queda retenido hasta 24 horas después del evento."}
+          </p>
+          <div className="mt-5">
+            <GuaranteeSteps allied={event.allied} />
+          </div>
+          {(event.nominationRule !== "ninguna" || event.audienceValidation) && (
+            <div className="mt-5 border-t border-linea pt-4 text-sm">
+              <h3 className="font-bold">Reglas de la productora</h3>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-tinta-suave">
+                {event.nominationRule === "nombre" && <li>La entrada queda a tu nombre.</li>}
+                {event.nominationRule === "nombre_rut" && <li>La entrada queda a tu nombre y RUT.</li>}
+                {event.audienceValidation === "credencial_universitaria" && (
+                  <li>Para comprar te pediremos tu credencial universitaria vigente.</li>
+                )}
+                {event.capPct === 0 && <li>Solo se puede revender al precio pagado.</li>}
+              </ul>
+            </div>
+          )}
+        </aside>
+      </div>
+    </div>
+  );
+}

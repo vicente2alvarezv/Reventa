@@ -1,69 +1,109 @@
-import Image from "next/image";
+import Link from "next/link";
+import { EventPoster, EventRow, SearchForm } from "@/components/catalog";
+import { GuaranteeSteps } from "@/components/trust";
+import { getAllEvents, getCities, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { monthKey } from "@/lib/format";
+import type { EventSummary } from "@/lib/domain/types";
 
-export default function Home() {
+function groupByMonth(list: EventSummary[]) {
+  const groups = new Map<string, EventSummary[]>();
+  for (const e of list) {
+    const k = monthKey(e.startsAt);
+    groups.set(k, [...(groups.get(k) ?? []), e]);
+  }
+  return [...groups.entries()];
+}
+
+export default async function Home() {
+  const [trending, all, cities, reissues] = await Promise.all([
+    getTrendingEvents(),
+    getAllEvents(),
+    getCities(),
+    getReissueCount(),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
+    <>
+      <section className="noche">
+        <div className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-14">
+          <h1 className="display max-w-[14ch] text-[2.6rem] sm:text-6xl lg:text-[5.25rem]">
+            Entradas de reventa sin miedo a quedar afuera
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+          <p className="mt-5 max-w-[34rem] text-lg text-bruma">
+            Pagas aquí y tu plata queda retenida. El vendedor recibe el pago recién después de que entras al evento.
           </p>
+          <div className="mt-7 max-w-xl">
+            <SearchForm />
+          </div>
+          <ul className="mt-4 flex flex-wrap gap-2" aria-label="Buscar por ciudad">
+            {cities.map((c) => (
+              <li key={c}>
+                <Link
+                  href={`/buscar?ciudad=${encodeURIComponent(c)}`}
+                  className="inline-flex min-h-10 items-center rounded-full border border-white/30 px-3.5 text-sm hover:border-white"
+                >
+                  {c}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="mx-auto max-w-6xl pb-14 sm:px-6">
+          <div className="flex items-baseline justify-between px-4 sm:px-0">
+            <h2 className="display text-2xl sm:text-3xl">En tendencia</h2>
+            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
+              Ver todos
+            </Link>
+          </div>
+          <ul className="carril mt-5 flex scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3">
+            {trending.map((e) => (
+              <li key={e.id} className="flex min-w-0">
+                <EventPoster event={e} />
+              </li>
+            ))}
+          </ul>
         </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="calma" aria-labelledby="como-funciona">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1fr_1.1fr] md:gap-16">
+          <div>
+            <h2 id="como-funciona" className="display text-[2rem] text-ultramar sm:text-4xl">
+              Así te protegemos
+            </h2>
+            <p className="mt-4 max-w-[32rem] text-tinta-suave">
+              En un grupo de WhatsApp alguien tiene que confiar primero. Aquí no: el pago queda retenido por una pasarela
+              regulada y solo se libera cuando la entrada funciona.
+            </p>
+            <p className="mt-6 inline-flex items-baseline gap-3 rounded-control bg-blanco px-4 py-3">
+              <span className="display-condensada text-3xl text-ultramar">{reissues.toLocaleString("es-CL")}</span>
+              <span className="text-sm">entradas emitidas de nuevo a nombre de quien las compró</span>
+            </p>
+          </div>
+          <div className="rounded-control bg-blanco p-5 sm:p-7">
+            <GuaranteeSteps allied />
+          </div>
+        </div>
+      </section>
+
+      <section className="noche" aria-labelledby="proximas">
+        <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+          <h2 id="proximas" className="display text-2xl sm:text-3xl">
+            Próximas fechas
+          </h2>
+          {groupByMonth(all).map(([month, list]) => (
+            <div key={month} className="mt-8">
+              <h3 className="text-sm font-semibold text-bruma first-letter:uppercase">{month}</h3>
+              <ul className="mt-1">
+                {list.map((e) => (
+                  <EventRow key={e.id} event={e} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }

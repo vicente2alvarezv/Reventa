@@ -152,18 +152,17 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 
 ---
 
-## 8. Dirección de diseño — "Talón de boletería"
+## 8. Dirección de diseño — "Afiche de tocata" (risografía)
 
-Concepto: **el talón físico de una entrada** (perforaciones, sellos, numeración, tipografía de afiche de tocata) llevado a móvil.
+> Revisada en M1: la primera versión (tinta casi negra + bermellón, papel crema) caía en los clichés de páginas generadas por IA. Se reemplazó por una dirección propia del mundo de las tocatas y fiestas en Chile.
 
-- **Registro descubrimiento (vibrante):** fondo tinta noche `#0C0F14` con grano y halos de luz cálida; acento **bermellón señal** `#FF4A1C`; tipografía display **Archivo** en anchos expandido/condensado (energía de afiche).
-- **Registro garantía/checkout (banco):** fondo papel `#F3EFE6`, texto tinta, verde custodia `#17694F` solo para estados seguros; mucho aire, una sola acción por pantalla.
-- **Texto:** **Atkinson Hyperlegible** (diseñada para legibilidad, coherente con WCAG). **Códigos/QR/IDs:** JetBrains Mono.
-- **Firma visual:** borde perforado entre zonas de la tarjeta de entrada; sello "VERIFICADA" que se estampa con animación al terminar la verificación; contador de reemisiones exitosas.
-- Nada de gradiente morado, Inter por defecto ni grilla de tarjetas idénticas. Íconos mínimos y propios donde aporten.
-- Tokens en variables CSS (color, tipografía, espaciado 4-pt, radios, sombras, motion) y documentación viva en `/design`.
-- Movimiento: transiciones de estado, celebración en reemisión; todo desactivado con `prefers-reduced-motion`.
-- Mobile-first a 375 px, objetivo pulgar ≥ 44 px, LCP < 2,5 s en 4G, fuentes con `next/font` y subset latino.
+- **Registro noche (descubrir):** azul **ultramar** `#1A1F7A` como color dominante, con grano de risografía y un halo de luz azul. Acento **rosa flúor** `#FF62AE` solo para acciones y el sello.
+- **Registro calma (pagar, garantía):** fondo **hielo** `#F4F6FC`, tinta `#12164F`, el mismo ultramar como color de confianza. El rosa nunca aparece aquí.
+- **Estados:** verde `#00744A` (bajo el oficial, éxito), amarillo `#FFE45C` (sobre el oficial, avisos).
+- **Tipografía:** Archivo con eje de ancho: **expandida** para títulos (afiche) y **condensada** para precios y fechas. **Atkinson Hyperlegible Next** para texto; los dígitos usan Archivo para evitar el cero tachado en precios.
+- **Firma visual:** el **boleto** (papel con muescas y perforación que separa la información del botón de compra) y el **sello** circular "Reemisión oficial / Pago protegido", único elemento con animación automática.
+- Sin etiquetas en mayúsculas, sin numeración decorativa (solo la línea de tiempo, que sí es secuencia), sin metadatos unidos con puntos.
+- Documentación viva en `/design`. Lighthouse móvil M1: 98–99 rendimiento, 100 accesibilidad.
 
 ## 9. Opciones de marca (dominio .cl por verificar en NIC Chile)
 
@@ -202,6 +201,11 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Fuente real de precios oficiales (en MVP se cargan manualmente por organizador/admin)
 - [ ] Validación de credencial universitaria: solo flag + mock en MVP
 - [ ] Verificación de dominio de la marca elegida
+- [ ] Contador "entradas reemitidas" usa un número semilla (1.284); en producción debe ser un COUNT real
+- [ ] Copy de garantía ("el vendedor cobra después de que entras") depende de R1; ajustar si la pasarela no permite retener hasta el evento
+- [ ] Lista de espera (M4): hoy el estado vacío solo lo anuncia
+- [ ] OG image por publicación individual (hoy es por evento)
+- [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
 
 ## 13. Fuera de alcance
 App nativa (sí PWA), subastas, cripto, fútbol (Ley Estadio Seguro), integración real con ticketeras, pagos en cuotas.

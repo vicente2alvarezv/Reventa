@@ -1,26 +1,177 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens — "Afiche de tocata" (risograph gig poster).
+ * Two registers: noche (discovery, ultramarine + fluoro pink, grain)
+ * and calma (checkout & guarantee, cool white + ultramarine ink, no pink).
+ * Documented in /design.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Color */
+  --ultramar: #1a1f7a;       /* dominant: night, trust ink */
+  --ultramar-claro: #2a32a8; /* surfaces on ultramar */
+  --tinta: #12164f;          /* body text on light */
+  --rosa: #ff62ae;           /* accent: action and emphasis on noche only */
+  --hielo: #f4f6fc;          /* calma background */
+  --blanco: #ffffff;
+  --linea: #d6dbef;          /* hairlines on light */
+  --bruma: rgb(255 255 255 / 0.74); /* secondary text on ultramar */
+  --tinta-suave: #4a4f86;    /* secondary text on light */
+  --verde: #00744a;          /* success / below official, text-safe on white */
+  --verde-fondo: #d8f3e6;
+  --amarillo: #ffe45c;       /* attention: over official */
+  --celeste-fondo: #e3e7fb;  /* neutral tag background */
+
+  /* Radii: hierarchy, not one value for everything */
+  --r-boleto: 6px;
+  --r-control: 12px;
+  --r-pastilla: 999px;
+
+  /* Spacing (4-pt) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px;
+
+  /* Motion */
+  --ease-salida: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --t-rapida: 160ms;
+  --t-media: 320ms;
+
+  /* Grain texture (SVG turbulence), used on noche surfaces */
+  --grano: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ultramar: var(--ultramar);
+  --color-ultramar-claro: var(--ultramar-claro);
+  --color-tinta: var(--tinta);
+  --color-tinta-suave: var(--tinta-suave);
+  --color-rosa: var(--rosa);
+  --color-hielo: var(--hielo);
+  --color-blanco: var(--blanco);
+  --color-linea: var(--linea);
+  --color-bruma: var(--bruma);
+  --color-verde: var(--verde);
+  --color-verde-fondo: var(--verde-fondo);
+  --color-amarillo: var(--amarillo);
+  --color-celeste-fondo: var(--celeste-fondo);
+
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-cifras), var(--font-atkinson), system-ui, sans-serif;
+
+  /* Type scale (modular, ~1.25): 13 15 17 20 24 30 38 48 60 76 */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.875rem;
+  --text-3xl: 2.375rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+  --text-6xl: 4.75rem;
+
+  --radius-boleto: var(--r-boleto);
+  --radius-control: var(--r-control);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--hielo);
+  color: var(--tinta);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
 }
+
+/* Display type: Archivo with width axis. Expanded for posters, condensed for dense data. */
+.display {
+  font-family: var(--font-display);
+  font-stretch: 125%;
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.012em;
+}
+.display-condensada {
+  font-family: var(--font-display);
+  font-stretch: 72%;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Registers */
+.noche {
+  background-color: var(--ultramar);
+  background-image:
+    var(--grano),
+    radial-gradient(110% 60% at 90% -10%, rgb(92 110 255 / 0.35), transparent 65%);
+  background-blend-mode: soft-light, normal;
+  color: var(--blanco);
+}
+.calma {
+  background: var(--hielo);
+  color: var(--tinta);
+}
+
+/* Focus: always visible, high contrast on both registers */
+:focus-visible {
+  outline: 3px solid var(--rosa);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.calma :focus-visible,
+.boleto :focus-visible {
+  outline-color: var(--ultramar);
+}
+
+/* Ticket stub: paper with notches cut where the perforation runs */
+.boleto {
+  --muesca: 11px;
+  position: relative;
+  background: var(--blanco);
+  color: var(--tinta);
+  border-radius: var(--r-boleto);
+  -webkit-mask:
+    radial-gradient(circle var(--muesca) at 0 var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--muesca) at 0 var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--muesca) at 100% var(--perforacion, calc(100% - var(--pie, 76px))), transparent 98%, #000) right / 51% 100% no-repeat;
+}
+.perforacion {
+  border: 0;
+  height: 0;
+  border-top: 2px dashed var(--linea);
+  margin-inline: calc(var(--muesca, 11px) + 4px);
+}
+
+/* Stamp animation: the seal lands once when it appears */
+@keyframes sellar {
+  0% { transform: rotate(-14deg) scale(1.6); opacity: 0; }
+  60% { transform: rotate(-9deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-10deg) scale(1); opacity: 1; }
+}
+.sello-animado {
+  animation: sellar 520ms var(--ease-salida) 300ms both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Horizontal scroller for trending on mobile */
+.carril {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.carril::-webkit-scrollbar { display: none; }
+.carril > * { scroll-snap-align: start; }

@@ -1,5 +1,7 @@
 # CLAUDE.md — convenciones del proyecto
 
+@AGENTS.md
+
 ## Producto
 Marketplace P2P de reventa segura de entradas en Chile. Fuente de verdad del alcance: `PLAN.md`. Marca en código: constante `BRAND` en `lib/brand.ts` (placeholder `PASE`).
 
