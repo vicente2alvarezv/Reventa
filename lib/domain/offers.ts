@@ -4,7 +4,7 @@
  */
 import { priceBreakdown, type FeeConfig, DEFAULT_FEE } from "@/lib/domain/pricing";
 
-export const OFFER_MIN_RATIO = 0.5;
+export const OFFER_MIN_RATIO = 0.3;
 export const SELLER_RESPONSE_MS = 2 * 60 * 60 * 1000; // 2 h to answer
 export const PAY_WINDOW_MS = 15 * 60 * 1000; // 15 min to pay an accepted offer
 export const MAX_ROUNDS = 2;
@@ -35,7 +35,8 @@ export interface Offer {
   rounds: number;
 }
 
-export type OfferError = "no_entero" | "muy_bajo" | "sobre_precio";
+/** No maximum: a buyer may offer above the listing price if they want to. */
+export type OfferError = "no_entero" | "muy_bajo";
 
 export function minOffer(listingPrice: number): number {
   return Math.ceil((listingPrice * OFFER_MIN_RATIO) / 100) * 100;
@@ -44,7 +45,6 @@ export function minOffer(listingPrice: number): number {
 export function validateOffer(amount: number, listingPrice: number): OfferError | null {
   if (!Number.isInteger(amount) || amount <= 0) return "no_entero";
   if (amount < minOffer(listingPrice)) return "muy_bajo";
-  if (amount >= listingPrice) return "sobre_precio";
   return null;
 }
 
@@ -54,8 +54,6 @@ export function offerErrorMessage(error: OfferError, listingPrice: number, fmt: 
       return "Escribe un monto en pesos, sin puntos ni decimales.";
     case "muy_bajo":
       return `La oferta mínima es ${fmt(minOffer(listingPrice))}.`;
-    case "sobre_precio":
-      return `Para pagar ${fmt(listingPrice)} o más, usa Comprar: no necesitas ofertar.`;
   }
 }
 

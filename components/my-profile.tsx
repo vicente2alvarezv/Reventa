@@ -1,34 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useState } from "react";
 import { GreenCheck } from "@/components/trust";
+import { accountStore, DEMO_VERIFY_MS, ownListingsStore, type Account, type OwnListing } from "@/lib/local-store";
 import { acceptCounter, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
 import { formatCLP } from "@/lib/domain/pricing";
 import { updateOffer, useOffers } from "@/lib/offers-store";
 
-const NAME_KEY = "pase.perfil.nombre";
-
-const nameListeners = new Set<() => void>();
-function subscribeName(cb: () => void) {
-  nameListeners.add(cb);
-  return () => nameListeners.delete(cb);
-}
-function readName(): string {
-  try {
-    return window.localStorage.getItem(NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-function writeName(v: string) {
-  try {
-    window.localStorage.setItem(NAME_KEY, v);
-  } catch {
-    /* storage unavailable */
-  }
-  nameListeners.forEach((l) => l());
-}
 
 type Tab = "pendientes" | "aceptadas" | "cerradas";
 
@@ -61,8 +40,8 @@ function timeLeft(ms: number) {
 export function MyProfile() {
   const offers = useOffers();
   const [tab, setTab] = useState<Tab>("pendientes");
-  const name = useSyncExternalStore(subscribeName, readName, () => "");
-  const [editing, setEditing] = useState(false);
+  const account = accountStore.use();
+  const own = ownListingsStore.use();
   const id = useId();
 
   const groups: Record<Tab, Offer[]> = { pendientes: [], aceptadas: [], cerradas: [] };
@@ -76,61 +55,28 @@ export function MyProfile() {
   return (
     <>
       <section className="noche">
-        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
-          <div className="flex items-center gap-4">
-            <span aria-hidden="true" className="display grid size-16 shrink-0 place-items-center rounded-full bg-rosa text-3xl text-ultramar">
-              {(name || "T").slice(0, 1).toUpperCase()}
-            </span>
-            <div className="min-w-0 flex-1">
-              {editing ? (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setEditing(false);
-                  }}
-                  className="flex gap-2"
-                >
-                  <label htmlFor={`${id}-nombre`} className="sr-only">
-                    Tu nombre
-                  </label>
-                  <input
-                    id={`${id}-nombre`}
-                    autoFocus
-                    value={name}
-                    maxLength={40}
-                    onChange={(e) => writeName(e.target.value)}
-                    placeholder="Tu nombre"
-                    className="h-12 min-w-0 flex-1 rounded-control bg-blanco px-4 text-tinta"
-                  />
-                  <button type="submit" className="h-12 rounded-control bg-rosa px-4 font-bold text-ultramar">
-                    Guardar
-                  </button>
-                </form>
-              ) : (
-                <>
-                  <h1 className="display text-[2rem] sm:text-5xl">{name || "Tu perfil"}</h1>
-                  <button type="button" onClick={() => setEditing(true)} className="mt-1 text-sm font-semibold underline underline-offset-4">
-                    {name ? "Cambiar nombre" : "Escribe tu nombre"}
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
+        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">{account ? <AccountHeader account={account} /> : <CreateAccount />}</div>
+      </section>
 
-          <ul className="mt-6 grid gap-2 sm:grid-cols-3" aria-label="Verificación de tu cuenta">
-            {["Correo", "Teléfono", "Identidad"].map((v) => (
-              <li key={v} className="flex items-center gap-2 rounded-control border border-white/20 px-3 py-2.5 text-sm">
-                <span aria-hidden="true" className="size-4 rounded-full border-2 border-white/50" />
-                <span>
-                  <span className="font-semibold">{v}</span>
-                  <span className="block text-bruma">Por verificar</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="mt-3 flex items-center gap-2 text-sm text-bruma">
-            <GreenCheck bright /> Cuando verifiques tu identidad, los vendedores verán este check junto a tu nombre.
-          </p>
+      <section className="calma" aria-labelledby={`${id}-publicaciones`}>
+        <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <h2 id={`${id}-publicaciones`} className="display text-2xl text-ultramar sm:text-3xl">
+              Mis publicaciones
+            </h2>
+            <Link href="/vender" className="inline-grid h-11 place-items-center rounded-control bg-ultramar px-4 font-bold text-blanco">
+              Publicar una entrada
+            </Link>
+          </div>
+          {own.length === 0 ? (
+            <p className="mt-5 rounded-control bg-blanco p-5">¿Tienes una entrada que no vas a usar? Publícala en menos de 2 minutos y cobra cuando el comprador entre.</p>
+          ) : (
+            <ul className="mt-5 grid gap-3">
+              {own.map((l) => (
+                <OwnListingCard key={l.id} listing={l} />
+              ))}
+            </ul>
+          )}
         </div>
       </section>
 
@@ -273,5 +219,113 @@ function OfferCard({ offer }: { offer: Offer }) {
         )}
       </div>
     </article>
+  );
+}
+
+function CreateAccount() {
+  const id = useId();
+  const [error, setError] = useState("");
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const name = String(f.get("nombre") ?? "").trim();
+    const email = String(f.get("correo") ?? "").trim();
+    const phone = String(f.get("telefono") ?? "").replace(/\s/g, "");
+    if (name.length < 2) return setError("Escribe tu nombre.");
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setError("Revisa tu correo: falta algo.");
+    if (!/^\+?56?9\d{8}$/.test(phone)) return setError("Escribe tu celular chileno, por ejemplo +56 9 1234 5678.");
+    accountStore.write({ name, email, phone, createdAt: 0 });
+  };
+  const field = "mt-1 h-12 w-full rounded-control bg-blanco px-4 text-tinta";
+  return (
+    <div>
+      <h1 className="display text-[2rem] sm:text-5xl">Crea tu cuenta</h1>
+      <p className="mt-2 text-bruma">La necesitas para comprar, ofertar y publicar entradas.</p>
+      <form onSubmit={submit} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">
+        <label className="font-semibold sm:col-span-2" htmlFor={`${id}-n`}>
+          Nombre
+          <input id={`${id}-n`} name="nombre" autoComplete="name" className={field} />
+        </label>
+        <label className="font-semibold" htmlFor={`${id}-c`}>
+          Correo
+          <input id={`${id}-c`} name="correo" type="email" autoComplete="email" className={field} />
+        </label>
+        <label className="font-semibold" htmlFor={`${id}-t`}>
+          Celular
+          <input id={`${id}-t`} name="telefono" type="tel" autoComplete="tel" placeholder="+56 9 1234 5678" className={field} />
+        </label>
+        {error && (
+          <p role="alert" className="rounded-control bg-rosa-suave px-4 py-2 font-semibold text-tinta sm:col-span-2">
+            {error}
+          </p>
+        )}
+        <button type="submit" className="h-12 rounded-control bg-rosa font-bold text-ultramar sm:col-span-2">
+          Crear cuenta
+        </button>
+        <p className="text-sm text-bruma sm:col-span-2">
+          Tus datos nunca se muestran a otros usuarios. En esta demo quedan guardados solo en este navegador.
+        </p>
+      </form>
+    </div>
+  );
+}
+
+function AccountHeader({ account }: { account: Account }) {
+  const checks = [
+    { label: "Correo", state: "Te enviamos un enlace para confirmarlo" },
+    { label: "Celular", state: "Por verificar con un código SMS" },
+    { label: "Identidad", state: "Necesaria para publicar entradas" },
+  ];
+  return (
+    <>
+      <div className="flex items-center gap-4">
+        <span aria-hidden="true" className="display grid size-16 shrink-0 place-items-center rounded-full bg-rosa text-3xl text-ultramar">
+          {account.name.slice(0, 1).toUpperCase()}
+        </span>
+        <div className="min-w-0">
+          <h1 className="display text-[2rem] sm:text-5xl">{account.name}</h1>
+          <p className="truncate text-bruma">{account.email}</p>
+        </div>
+      </div>
+      <ul className="mt-6 grid gap-2 sm:grid-cols-3" aria-label="Verificación de tu cuenta">
+        {checks.map((c) => (
+          <li key={c.label} className="flex items-start gap-2 rounded-control border border-white/20 px-3 py-2.5 text-sm">
+            <span aria-hidden="true" className="mt-0.5 size-4 shrink-0 rounded-full border-2 border-white/50" />
+            <span>
+              <span className="font-semibold">{c.label}</span>
+              <span className="block text-bruma">{c.state}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 flex items-center gap-2 text-sm text-bruma">
+        <GreenCheck bright /> Cuando verifiques tu identidad, aparecerá este check junto a tu nombre.
+      </p>
+      <button type="button" onClick={() => accountStore.write(null)} className="mt-4 text-sm font-semibold underline underline-offset-4">
+        Cerrar sesión
+      </button>
+    </>
+  );
+}
+
+function OwnListingCard({ listing }: { listing: OwnListing }) {
+  const now = useNow();
+  const verified = now - listing.createdAt >= DEMO_VERIFY_MS;
+  return (
+    <li className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-blanco p-5">
+      <div className="min-w-0">
+        <p className="font-bold">{listing.eventName}</p>
+        <p className="text-sm text-tinta-suave">
+          {listing.ticketType}, a {formatCLP(listing.price)}
+        </p>
+      </div>
+      {verified ? (
+        <span className="flex items-center gap-1.5 rounded-full bg-verde-fondo px-2.5 py-1 text-xs font-bold text-verde">
+          <GreenCheck size={14} /> Verificada y publicada
+        </span>
+      ) : (
+        <span className="rounded-full bg-celeste-fondo px-2.5 py-1 text-xs font-bold text-ultramar">Verificando con IA…</span>
+      )}
+    </li>
   );
 }

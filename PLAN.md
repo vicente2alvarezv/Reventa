@@ -1,6 +1,6 @@
 # PLAN.md — MVP plataforma de reventa segura de entradas (Chile)
 
-> Estado: **borrador para aprobación** · 10-nov-2026 · Nombre de marca en código: placeholder `PASE` (constante `BRAND`), se cambia en un solo lugar.
+> Estado: M1 en curso · 10-nov-2026 · Nombre de marca provisorio: **Revende** (constante `BRAND` en `lib/brand.ts`, se cambia en un solo lugar).
 
 ---
 
@@ -104,7 +104,7 @@ El tope (precio pagado + 10% por defecto) protege la reputación, pero la legali
 - **Indicador de precio justo** vs precio oficial: `bajo` (< 95%), `en rango` (95–110%), `sobre` (> 110%). Umbrales configurables.
 - **Sugerencia** = f(precio oficial, mediana de oferta activa, días al evento, agotado sí/no) → rango sugerido con explicación en una línea.
 - Vendedor ve **lo que recibe neto** (después de comisión de pasarela) antes de publicar.
-- **Ofertas:** el total de una oferta se calcula con la misma función (`oferta + tarifa`) y se muestra en vivo mientras se escribe. Validación: entero CLP, ≤ precio publicado, ≤ tope del evento, ≥ mínimo configurable (por defecto 50% del precio publicado, para evitar ofertas basura).
+- **Ofertas:** el total de una oferta se calcula con la misma función (`oferta + tarifa`) y se muestra en vivo mientras se escribe. Validación: entero CLP, ≥ 30% del precio publicado; sin máximo (decisión 10-nov). La UI separa "recibe el vendedor" de "pagas en total".
 - Montos en **CLP enteros** (sin decimales), redondeo explícito y testeado.
 
 ---
@@ -227,6 +227,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
 - [ ] Ofertas de demo viven en localStorage (`lib/offers-store.ts`) con respuesta simulada del vendedor; M3 las pasa a la tabla `offers`, con avisos por correo y pago real
 - [ ] Panel del vendedor para responder ofertas (M3)
+- [ ] Cuenta y "Mis publicaciones" de demo viven en localStorage (`lib/local-store.ts`); M2 las reemplaza por Supabase Auth, verificación real (correo, SMS, identidad) y el pipeline de verificación con IA
+- [ ] "Quiénes somos" en el pie: revisar el texto con el equipo
 - [ ] **Revisión legal fútbol:** confirmar si la tarifa de servicio cuenta como "precio superior" bajo la Ley 19.327; si cuenta, en fútbol la tarifa debe cobrarse al vendedor o ser 0. Además, las entradas de fútbol son nominativas con RUT: el cambio de titular requiere acuerdo con el club o la ticketera
 - [ ] Catálogo: 35 eventos, 22 vendedores y 91 entradas de demostración en 5 categorías (`lib/domain/categories.ts`); migración 0002 agrega `deporte`, subcategoría y regla de fútbol
 - [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)

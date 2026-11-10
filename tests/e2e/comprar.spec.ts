@@ -57,13 +57,13 @@ test("ofrecer un monto: total en vivo, validación y aparece en Mis ofertas", as
   await expect(dialog).toBeVisible();
 
   const input = dialog.getByLabel("Tu oferta por la entrada");
-  await input.fill("1000");
+  await input.fill("500");
   await input.blur();
   await expect(dialog.getByText(/La oferta mínima es/)).toBeVisible();
 
   await input.fill("35000");
-  await expect(dialog.getByText("$38.500")).toBeVisible(); // 35.000 + 3.500 fee
-  await dialog.getByRole("button", { name: "Enviar oferta de $35.000" }).click();
+  await expect(dialog.getByText("$38.500", { exact: true })).toBeVisible(); // 35.000 + 3.500 fee
+  await dialog.getByRole("button", { name: "Ofrecer $35.000 (pagas $38.500)" }).click();
   await expect(page.getByRole("dialog", { name: "Oferta enviada" })).toBeVisible();
 
   await page.getByRole("link", { name: "Ver mis ofertas" }).click();
@@ -104,3 +104,24 @@ for (const path of ["/categoria/deportes", "/categoria/discotecas-y-fiestas"]) {
     expect(serious.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).slice(0, 3).join(", ")}`)).toEqual([]);
   });
 }
+
+test("crear cuenta y publicar una entrada aparece en Mis publicaciones", async ({ page }) => {
+  await page.goto("/mi-perfil");
+  await page.getByLabel("Nombre").fill("Macarena");
+  await page.getByLabel("Correo").fill("demo@ejemplo.cl");
+  await page.getByLabel("Celular").fill("+56 9 1234 5678");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Macarena");
+
+  await page.getByRole("link", { name: "Publicar una entrada" }).click();
+  await page.getByRole("combobox", { name: /^Evento/ }).selectOption({ label: "Los Picaflores: 20 años" });
+  await page.getByRole("combobox", { name: /^Tipo de entrada/ }).selectOption({ index: 1 });
+  await page.getByLabel("¿Cuánto pagaste?").fill("53800");
+  await page.getByLabel("¿A cuánto la vendes?").fill("90000");
+  await expect(page.getByText(/El máximo para esta entrada es/)).toBeVisible();
+  await page.getByLabel("¿A cuánto la vendes?").fill("50000");
+  await page.getByLabel("Tu entrada (PDF o captura)").setInputFiles({ name: "entrada.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await page.getByRole("button", { name: "Publicar entrada" }).click();
+  await page.getByRole("link", { name: "Ver mis publicaciones" }).click();
+  await expect(page.getByText("Los Picaflores: 20 años")).toBeVisible();
+});

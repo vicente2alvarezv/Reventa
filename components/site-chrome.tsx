@@ -6,7 +6,7 @@ import { BRAND, DEMO_MODE } from "@/lib/brand";
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`display text-[1.6rem] tracking-[-0.02em] ${className}`} aria-label={BRAND.name}>
+    <span className={`display text-[1.2rem] tracking-[-0.02em] sm:text-[1.6rem] ${className}`} aria-label={BRAND.name}>
       {BRAND.name}
     </span>
   );
@@ -62,16 +62,24 @@ export async function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="noche mt-auto">
-      <div className="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-[1fr_auto] sm:px-6">
-        <div className="max-w-md">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr]">
+        <section aria-labelledby="quienes-somos">
           <Wordmark />
-          <p className="mt-3 text-sm text-bruma">
-            Reventa de entradas entre personas, con el pago retenido hasta que la entrada es tuya. Hecho en Chile.
+          <h2 id="quienes-somos" className="display mt-6 text-2xl">
+            Quiénes somos
+          </h2>
+          <p className="mt-3 max-w-[36rem] text-bruma">
+            En Chile se revenden cientos de miles de entradas al año por WhatsApp e Instagram, y casi siempre alguien tiene que confiar
+            primero. Después de entrevistar a compradores, vendedores y productoras, creamos {BRAND.name}: un lugar donde el pago queda
+            retenido hasta que la entrada funciona, el precio total se ve desde el principio y la productora sabe quién entra a su evento.
           </p>
-        </div>
-        <p className="self-end text-sm text-bruma">
-          Términos, garantía y privacidad: borradores pendientes de revisión legal.
-        </p>
+        </section>
+        <nav aria-label="Pie de página" className="grid content-start gap-2 text-sm">
+          <Link href="/vender" className="font-semibold underline-offset-4 hover:underline">Vender una entrada</Link>
+          <Link href="/mi-perfil" className="font-semibold underline-offset-4 hover:underline">Mi perfil y mis ofertas</Link>
+          <Link href="/buscar" className="font-semibold underline-offset-4 hover:underline">Todos los eventos</Link>
+          <p className="mt-4 text-bruma">Términos, garantía y privacidad: borradores pendientes de revisión legal.</p>
+        </nav>
       </div>
     </footer>
   );

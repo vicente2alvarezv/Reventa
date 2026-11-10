@@ -116,20 +116,20 @@ export function OfferButton({ target }: { target: OfferTarget }) {
               <p id={`${titleId}-ayuda`} className={`mt-2 text-sm ${touched && error ? "font-semibold text-tinta" : "text-tinta-suave"}`} aria-live="polite">
                 {touched && error
                   ? offerErrorMessage(error, target.listingPrice, formatCLP)
-                  : `Entre ${formatCLP(minOffer(target.listingPrice))} y ${formatCLP(target.listingPrice - 100)}.`}
+                  : `Desde ${formatCLP(minOffer(target.listingPrice))}. Es lo que recibe el vendedor; tú pagas esto más la tarifa de servicio.`}
               </p>
 
               <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1.5 rounded-control bg-hielo p-4 text-sm">
-                <dt>Tu oferta</dt>
+                <dt>Recibe el vendedor</dt>
                 <dd className="text-right">{b ? formatCLP(b.price) : "—"}</dd>
-                <dt>Tarifa de servicio</dt>
+                <dt>Tarifa de servicio (incluye la garantía)</dt>
                 <dd className="text-right">{b ? formatCLP(b.fee) : "—"}</dd>
-                <dt className="border-t border-linea pt-2 font-bold">Total si la aceptan</dt>
+                <dt className="border-t border-linea pt-2 font-bold">Pagas en total si la aceptan</dt>
                 <dd className="display-condensada border-t border-linea pt-1 text-right text-2xl text-ultramar">{b ? formatCLP(b.total) : "—"}</dd>
               </dl>
 
               <button type="submit" className="mt-5 h-14 w-full rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60" disabled={!valid}>
-                {b ? `Enviar oferta de ${formatCLP(b.price)}` : "Enviar oferta"}
+                {b ? `Ofrecer ${formatCLP(b.price)} (pagas ${formatCLP(b.total)})` : "Enviar oferta"}
               </button>
               <p className="mt-2 text-center text-sm text-tinta-suave">No se cobra nada al ofertar.</p>
             </form>

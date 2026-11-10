@@ -27,16 +27,16 @@ const base = {
 describe("validateOffer", () => {
   it("accepts integer amounts between the minimum and the listing price", () => {
     expect(validateOffer(18000, 20000)).toBeNull();
-    expect(validateOffer(10000, 20000)).toBeNull(); // exactly 50%
+    expect(validateOffer(6000, 20000)).toBeNull(); // exactly 30%
+    expect(validateOffer(25000, 20000)).toBeNull(); // no maximum
   });
-  it("rejects too low, too high and non-integers", () => {
-    expect(validateOffer(9900, 20000)).toBe("muy_bajo");
-    expect(validateOffer(20000, 20000)).toBe("sobre_precio");
+  it("rejects too low and non-integers", () => {
+    expect(validateOffer(5900, 20000)).toBe("muy_bajo");
     expect(validateOffer(15000.5, 20000)).toBe("no_entero");
     expect(validateOffer(NaN, 20000)).toBe("no_entero");
   });
   it("minimum rounds up to $100", () => {
-    expect(minOffer(16500)).toBe(8300);
+    expect(minOffer(16500)).toBe(5000);
   });
 });
 

@@ -7,7 +7,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { applySellerAnswer, createOffer, expire, type Offer } from "@/lib/domain/offers";
 
-const KEY = "pase.ofertas.v1";
+const KEY = "revende.ofertas.v1";
 /** In the demo the "seller" answers on their own after a few seconds. */
 export const DEMO_ANSWER_MS = 12_000;
 

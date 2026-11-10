@@ -1,4 +1,4 @@
-# PASE (nombre provisorio): reventa segura de entradas
+# Revende (nombre provisorio): reventa segura de entradas
 
 MVP de un marketplace P2P de reventa de entradas en Chile. Ver `PLAN.md` (alcance, riesgos, milestones) y `CLAUDE.md` (convenciones).
 
