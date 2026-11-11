@@ -3,7 +3,7 @@
 @AGENTS.md
 
 ## Producto
-Marketplace P2P de reventa segura de entradas en Chile. Fuente de verdad del alcance: `PLAN.md`. Marca en código: constante `BRAND` en `lib/brand.ts` (placeholder `Revende`).
+Marketplace P2P de reventa segura de entradas en Chile. Fuente de verdad del alcance: `PLAN.md`. Marca en código: constante `BRAND` en `lib/brand.ts` (`Revent`).
 
 ## Idioma
 - UI y microcopy: español de Chile, tuteo, cercano y claro. Sin anglicismos innecesarios ("entrada", no "ticket", en la UI).

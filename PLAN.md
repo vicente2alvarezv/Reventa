@@ -1,6 +1,6 @@
 # PLAN.md — MVP plataforma de reventa segura de entradas (Chile)
 
-> Estado: M1 en curso · 10-nov-2026 · Nombre de marca provisorio: **Revende** (constante `BRAND` en `lib/brand.ts`, se cambia en un solo lugar).
+> Estado: M1 en curso · 10-nov-2026 · Nombre de marca: **Revent** (constante `BRAND` en `lib/brand.ts`, se cambia en un solo lugar).
 
 ---
 
@@ -218,7 +218,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Contratos reales con ticketeras (los stubs no llaman a nada)
 - [ ] Fuente real de precios oficiales (en MVP se cargan manualmente por organizador/admin)
 - [ ] Validación de credencial universitaria: solo flag + mock en MVP
-- [ ] Verificación de dominio de la marca elegida
+- [ ] Verificación de dominio de la marca elegida (revent.cl)
+- [ ] Videos del hero: hoy se enlazan clips gratuitos de Mixkit; reemplazar por videos propios alojados en el proyecto
 - [ ] Contador "entradas reemitidas" usa un número semilla (1.284); en producción debe ser un COUNT real
 - [ ] Copy de garantía ("el vendedor cobra después de que entras") depende de R1; ajustar si la pasarela no permite retener hasta el evento
 - [ ] Lista de espera (M4): hoy el estado vacío solo lo anuncia

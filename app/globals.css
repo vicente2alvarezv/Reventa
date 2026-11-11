@@ -218,6 +218,22 @@ body {
 }
 .flotar { animation: flotar var(--periodo, 6s) ease-in-out infinite; transform: rotate(var(--giro, 0deg)); }
 
+/* Opening screen: brand on black, then fade into the hero */
+@keyframes telon {
+  0%, 78% { opacity: 1; visibility: visible; }
+  100% { opacity: 0; visibility: hidden; }
+}
+@keyframes telon-marca {
+  from { opacity: 0; transform: scale(0.92); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.telon { animation: telon 2300ms var(--ease-salida) both; }
+.telon-marca { animation: telon-marca 700ms var(--ease-salida) 150ms both; }
+
+/* Hero progress ring around the active dot */
+@keyframes anillo { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.anillo { animation: anillo var(--dur, 7s) linear both; }
+
 /* Floating header pill once the page scrolls */
 .barra[data-scrolled="true"] .barra-interior {
   transform: translateY(8px); /* transform, not margin: the header must never change height */

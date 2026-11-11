@@ -3,8 +3,11 @@ import { EventRow, SearchForm } from "@/components/catalog";
 import { FeaturedRotator, type FeaturedItem } from "@/components/home/featured";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { MotionProvider } from "@/components/home/motion";
+import { Splash } from "@/components/home/splash";
+import { VideoHero, type HeroSlide } from "@/components/home/video-hero";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
+import { BRAND } from "@/lib/brand";
 import { categoryIcons } from "@/lib/category-icons";
 import { getAllEvents, getCategorySummaries, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
@@ -21,6 +24,15 @@ function groupByMonth(list: EventSummary[]) {
 }
 
 const HEADLINE = "Entradas de reventa sin miedo a quedar afuera";
+
+/** Free stock clips (Mixkit License), hotlinked while this is a prototype. */
+const mixkit = (id: number) => `https://assets.mixkit.co/videos/${id}/${id}-720.mp4`;
+
+const HERO: HeroSlide[] = [
+  { label: "Conciertos", title: "Vívelo desde adelante", cta: { text: "Ver conciertos", href: "/categoria/conciertos" }, video: mixkit(14088) },
+  { label: "Discotecas y fiestas", title: "La noche empieza aquí", cta: { text: "Ver fiestas", href: "/categoria/discotecas-y-fiestas" }, video: mixkit(46893) },
+  { label: "Vende tu entrada", title: "¿No puedes ir? Revéndela segura", cta: { text: "Publicar entrada", href: "/vender" }, video: mixkit(14116) },
+];
 
 export default async function Home() {
   const [trending, all, cities, reissues, recent, categories] = await Promise.all([
@@ -44,16 +56,36 @@ export default async function Home() {
 
   return (
     <MotionProvider>
+      <Splash />
+      <h1 className="sr-only">{`${BRAND.name}: ${HEADLINE}`}</h1>
+      <VideoHero slides={HERO} />
+
       <section className="noche">
+        <div className="pb-4 pt-12 sm:pt-16" aria-labelledby="tendencia">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+            <h2 id="tendencia" className="display text-2xl sm:text-3xl">
+              En tendencia
+            </h2>
+            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
+              Ver todos
+            </Link>
+          </div>
+          <div className="mt-5">
+            <PosterTape events={tape} />
+          </div>
+          <div className="mt-8">
+            <FeaturedRotator items={featured} />
+          </div>
+        </div>
         <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] items-center gap-8 px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_auto]">
           <div>
-            <h1 className="display max-w-[14ch] text-[2.35rem] sm:text-6xl lg:text-[5rem]" aria-label={HEADLINE}>
+            <h2 className="display max-w-[14ch] text-[2.35rem] sm:text-6xl lg:text-[5rem]" aria-label={HEADLINE}>
               {HEADLINE.split(" ").map((w, i) => (
                 <span key={i} aria-hidden="true" className="palabra mr-[0.25em]" style={{ animationDelay: `${120 + i * 70}ms` }}>
                   {w}
                 </span>
               ))}
-            </h1>
+            </h2>
             <p className="mt-5 max-w-[34rem] text-lg text-bruma">
               Pagas aquí y tu plata queda retenida. El vendedor recibe el pago recién después de que entras al evento.
             </p>
@@ -74,23 +106,6 @@ export default async function Home() {
             </ul>
           </div>
           <HeroTickets items={recent} />
-        </div>
-
-        <div className="pb-12" aria-labelledby="tendencia">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
-            <h2 id="tendencia" className="display text-2xl sm:text-3xl">
-              En tendencia
-            </h2>
-            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
-              Ver todos
-            </Link>
-          </div>
-          <div className="mt-5">
-            <PosterTape events={tape} />
-          </div>
-          <div className="mt-8">
-            <FeaturedRotator items={featured} />
-          </div>
         </div>
       </section>
 
