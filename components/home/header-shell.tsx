@@ -14,7 +14,7 @@ export function HeaderShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header ref={ref} className="barra sticky top-0 z-40 bg-ultramar text-blanco data-[scrolled=true]:bg-transparent">
+    <header ref={ref} className="barra metal-quieto sticky top-0 z-40 text-blanco data-[scrolled=true]:bg-none data-[scrolled=true]:bg-transparent">
       <div className="barra-interior mx-auto max-w-6xl transition-all duration-(--t-media) ease-(--ease-salida)">{children}</div>
     </header>
   );

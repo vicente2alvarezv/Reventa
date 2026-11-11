@@ -15,7 +15,8 @@ export type OfferStatus =
   | "aceptada" // buyer must pay within PAY_WINDOW_MS
   | "rechazada"
   | "vencida"
-  | "retirada";
+  | "retirada"
+  | "pagada"; // buyer paid the accepted amount: now a purchase in Mis entradas
 
 export interface Offer {
   id: string;
@@ -114,5 +115,9 @@ export function withdraw(offer: Offer, now: number): Offer {
   return offer.status === "pendiente" || offer.status === "contraoferta" ? { ...offer, status: "retirada", updatedAt: now } : offer;
 }
 
+export function markPaid(offer: Offer, now: number): Offer {
+  return offer.status === "aceptada" ? { ...offer, status: "pagada", updatedAt: now } : offer;
+}
+
 export const offerGroup = (s: OfferStatus): "pendientes" | "aceptadas" | "cerradas" =>
-  s === "pendiente" || s === "contraoferta" ? "pendientes" : s === "aceptada" ? "aceptadas" : "cerradas";
+  s === "pendiente" || s === "contraoferta" ? "pendientes" : s === "aceptada" || s === "pagada" ? "aceptadas" : "cerradas";

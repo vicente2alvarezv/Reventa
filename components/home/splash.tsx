@@ -7,7 +7,7 @@ import { Logo } from "@/components/logo";
 let splashShown = false;
 
 /**
- * Opening screen, like a car-maker landing: the brand alone on black for ~2 s,
+ * Opening screen: the chrome logo alone on liquid metal for ~2.5 s,
  * then it fades into the video hero. Server-rendered so nothing flashes before it,
  * shown once per page load, and skipped instantly with prefers-reduced-motion.
  */
@@ -20,13 +20,13 @@ export function Splash() {
   return (
     <div
       aria-hidden="true"
-      className="telon pointer-events-none fixed inset-0 z-[60] grid place-items-center bg-[#05061a]"
+      className="telon metal pointer-events-none fixed inset-0 z-[60] grid place-items-center"
       onAnimationEnd={(e) => {
         if (e.target === e.currentTarget) setVisible(false);
       }}
     >
       <div className="telon-marca">
-        <Logo className="text-[2.6rem] sm:text-[3.6rem]" />
+        <Logo shine className="text-[3.2rem] sm:text-[4.6rem]" />
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PayButton } from "@/components/pay-button";
 import { GuaranteeSteps, SellerLine, VerifiedBadge } from "@/components/trust";
 import { getListing, getListingIds } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
@@ -14,8 +15,8 @@ export async function generateStaticParams() {
 }
 
 /**
- * M1 preview of the calm register. Payment is wired in M3 (mock provider);
- * the button stays disabled until then.
+ * Calm register checkout. In the demo the payment is simulated (PayButton);
+ * the real provider is wired in M3.
  */
 export default async function CheckoutPreview({ params }: PageProps<"/comprar/[listingId]">) {
   const { listingId } = await params;
@@ -68,17 +69,17 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
         </section>
 
         <div className="sticky bottom-0 -mx-4 mt-6 bg-hielo/95 px-4 pb-5 pt-3 backdrop-blur">
-          <button
-            type="button"
-            disabled
-            aria-describedby="pago-nota"
-            className="h-14 w-full rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60"
-          >
-            Pagar {formatCLP(b.total)}
-          </button>
-          <p id="pago-nota" className="mt-2 text-center text-sm text-tinta-suave">
-            En esta demo todavía no se puede pagar.
-          </p>
+          <PayButton
+            total={b.total}
+            purchase={{
+              listingId: listing.id,
+              eventSlug: event.slug,
+              eventName: event.name,
+              ticketType: listing.ticketType.name,
+              sellerName: listing.seller.displayName,
+              price: listing.price,
+            }}
+          />
         </div>
       </div>
     </div>

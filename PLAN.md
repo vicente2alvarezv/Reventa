@@ -224,6 +224,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Copy de garantía ("el vendedor cobra después de que entras") depende de R1; ajustar si la pasarela no permite retener hasta el evento
 - [ ] Lista de espera (M4): hoy el estado vacío solo lo anuncia
 - [ ] OG image por publicación individual (hoy es por evento)
+- [ ] Compra y Mis entradas en demo: el pago es simulado (localStorage), la reemisión "termina" a los 8 s y ~1 de cada 5 compras se rechaza para mostrar el reembolso; los QR son reales pero de demostración. Reemplazar por `orders` + `escrow_transactions` + reemisión vía `TicketIssuerAdapter` (M3/M4)
+- [ ] Billetera: saldo, retenido y movimientos se calculan de las compras del navegador; en producción salen del libro del escrow y la transferencia al banco va por la pasarela
 - [ ] Reseñas reales (M4): pedir la reseña al comprador 24 h después del evento, solo con orden `released`; moderación de comentarios (filtro de datos de contacto, insultos) y derecho a respuesta del vendedor
 - [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
 - [ ] Ofertas de demo viven en localStorage (`lib/offers-store.ts`) con respuesta simulada del vendedor; M3 las pasa a la tabla `offers`, con avisos por correo y pago real

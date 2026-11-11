@@ -13,7 +13,34 @@ test("desde WhatsApp: evento → entrada → revisar compra con el total final",
   await buy.click();
   await expect(page.getByRole("heading", { name: "Revisa tu compra" })).toBeVisible();
   await expect(page.getByText("Total a pagar")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Pagar $70.400" })).toBeDisabled();
+  // Without an account the buyer is sent to create one first.
+  await expect(page.getByRole("link", { name: "Crea tu cuenta para comprar" })).toBeVisible();
+});
+
+test("comprar en la demo: la entrada queda en Mis entradas con QR, y se ven las rechazadas y la billetera", async ({ page }) => {
+  await page.goto("/mi-perfil");
+  await page.getByLabel("Nombre").fill("Macarena V.");
+  await page.getByLabel("Correo").fill("demo@revent.cl");
+  await page.getByLabel("Celular").fill("+56912345678");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+
+  await page.goto("/comprar/l-05");
+  await page.getByRole("button", { name: /^Pagar / }).click();
+  await page.waitForURL("**/mis-entradas");
+  await expect(page.getByRole("heading", { name: "Mis entradas", level: 1 })).toBeVisible();
+
+  // Re-issue finishes after a few seconds: the ticket shows a QR in the buyer's name.
+  await expect(page.getByRole("tab", { name: /^En proceso \(0\)/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole("img", { name: /Código QR de tu entrada/ }).first()).toBeVisible();
+  await expect(page.getByText("Macarena V.").first()).toBeVisible();
+
+  await page.getByRole("tab", { name: /^Rechazadas/ }).click();
+  await expect(page.getByText(/Te devolvimos/).first()).toBeVisible();
+
+  await page.goto("/mi-perfil#billetera");
+  await expect(page.getByRole("heading", { name: "Billetera" })).toBeVisible();
+  await expect(page.getByText("Saldo disponible")).toBeVisible();
+  await expect(page.getByText("Retenido en garantía")).toBeVisible();
 });
 
 test("buscar sin tildes encuentra eventos con tildes", async ({ page }) => {
@@ -23,7 +50,7 @@ test("buscar sin tildes encuentra eventos con tildes", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Kumbra en Concepción/ })).toBeVisible();
 });
 
-for (const path of ["/", "/evento/joaquina-rios-fuego-lento", "/comprar/l-05", "/buscar?q=fiesta", "/evento/hermanas-ferrada-club-chocolate"]) {
+for (const path of ["/", "/evento/joaquina-rios-fuego-lento", "/comprar/l-05", "/buscar?q=fiesta", "/evento/hermanas-ferrada-club-chocolate", "/mis-entradas", "/mi-perfil"]) {
   test(`sin errores de accesibilidad graves en ${path}`, async ({ page }) => {
     await page.goto(path);
     const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();

@@ -8,7 +8,12 @@ export const metadata: Metadata = { title: "Sistema de diseño", robots: { index
 const colors = [
   { name: "Ultramar", token: "--ultramar", hex: "#1A1F7A", use: "Color dominante. Fondo de descubrimiento y tinta de confianza." },
   { name: "Ultramar claro", token: "--ultramar-claro", hex: "#2A32A8", use: "Superficies sobre ultramar." },
-  { name: "Rosa flúor", token: "--rosa", hex: "#FF62AE", use: "Acento. Solo sobre ultramar: acciones y el sello." },
+  { name: "Plata (cromo)", token: "--rosa", hex: "#ECEEF8", use: "Acento sobre metal: botones con degradado cromo (.cromo), el sello y el logo." },
+  { name: "Metal cobalto", token: "--metal-cobalto", hex: "#1F3BD6", use: "Inicio del metal líquido (.metal / .noche)." },
+  { name: "Metal índigo", token: "--metal-indigo", hex: "#3B2FB8", use: "Tramo medio del metal." },
+  { name: "Metal morado", token: "--metal-morado", hex: "#6424A6", use: "Tramo medio del metal." },
+  { name: "Metal granate", token: "--metal-granate", hex: "#8A1552", use: "Final del metal." },
+  { name: "Noche profunda", token: "--metal-noche", hex: "#0A0B24", use: "Fondo de Mis entradas; las tarjetas metálicas resaltan encima." },
   { name: "Tinta", token: "--tinta", hex: "#12164F", use: "Texto sobre fondos claros." },
   { name: "Hielo", token: "--hielo", hex: "#F4F6FC", use: "Fondo del registro calma (pago y garantía)." },
   { name: "Verde", token: "--verde", hex: "#00744A", use: "Éxito y precio bajo el oficial. Apto para texto." },
@@ -29,8 +34,8 @@ export default async function DesignPage() {
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
         <h1 className="display text-4xl text-ultramar sm:text-5xl">Sistema de diseño</h1>
         <p className="mt-4 max-w-[60ch] text-tinta-suave">
-          Dirección: afiche de tocata impreso en risografía, con una paleta corta: azul ultramar, blanco y rosa. Dos registros: noche (descubrir, con energía) y calma (pagar y
-          seguir la garantía, sin distracciones). El rosa nunca aparece en el registro calma.
+          Dirección: metal nocturno. Un metal líquido que fluye de azul cobalto a morado y granate, con un destello que lo cruza, y botones de cromo. Dos registros:
+          noche (descubrir, con energía y metal) y calma (pagar y seguir la garantía, fondo claro sin distracciones).
         </p>
 
         <h2 className="display mt-12 text-2xl text-ultramar">Color</h2>
@@ -52,16 +57,16 @@ export default async function DesignPage() {
         <h2 className="display mt-12 text-2xl text-ultramar">Tipografía</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-control bg-blanco p-5">
-            <p className="display text-3xl">Archivo expandida</p>
-            <p className="mt-2 text-sm text-tinta-suave">Títulos y nombres de eventos. Ancho 125%, peso 800. Clase <code>.display</code>.</p>
+            <p className="display text-3xl">Plus Jakarta Sans</p>
+            <p className="mt-2 text-sm text-tinta-suave">Títulos y nombres de eventos. Peso 800, interletra -0,02em. Clase <code>.display</code>.</p>
             <p className="display-condensada mt-5 text-3xl">$70.400 · 12 dic</p>
-            <p className="mt-2 text-sm text-tinta-suave">Archivo condensada para precios y fechas. Ancho 72%, peso 700. Clase <code>.display-condensada</code>.</p>
+            <p className="mt-2 text-sm text-tinta-suave">Precios y fechas, peso 700 con cifras tabulares. Clase <code>.display-condensada</code>.</p>
           </div>
           <div className="rounded-control bg-blanco p-5">
-            <p className="text-xl font-bold">Atkinson Hyperlegible Next</p>
+            <p className="text-xl font-bold">Una sola familia</p>
             <p className="mt-2">
-              Texto corrido, formularios y avisos. Diseñada para distinguir letras parecidas (I, l, 1), útil cuando alguien lee
-              un código de entrada apurado en la fila.
+              Texto corrido, formularios y avisos también van en Plus Jakarta Sans (400 a 600). El contraste entre títulos y texto
+              lo da el peso, no una segunda tipografía.
             </p>
           </div>
         </div>
@@ -108,7 +113,7 @@ export default async function DesignPage() {
           <li>El precio grande siempre es el total final. Nunca aparecen cargos después.</li>
           <li>Una sola acción principal por pantalla en el registro calma.</li>
           <li>El único movimiento automático es el sello al aparecer. Todo lo demás responde a lo que hace la persona.</li>
-          <li>Foco visible en rosa sobre ultramar y en ultramar sobre claro. Contraste AA en todo el texto.</li>
+          <li>Foco visible en plata sobre metal y en ultramar sobre claro. Contraste AA en todo el texto.</li>
           <li>Copy en tuteo, frases cortas, sin promesas que la garantía no cubra.</li>
         </ul>
       </div>

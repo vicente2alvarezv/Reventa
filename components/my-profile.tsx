@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { GreenCheck } from "@/components/trust";
 import { accountStore, DEMO_VERIFY_MS, ownListingsStore, type Account, type OwnListing } from "@/lib/local-store";
-import { acceptCounter, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
+import { acceptCounter, markPaid, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
+import { buy } from "@/lib/purchases-store";
+import { Wallet } from "@/components/wallet";
 import { formatCLP } from "@/lib/domain/pricing";
 import { updateOffer, useOffers } from "@/lib/offers-store";
 
@@ -18,6 +20,7 @@ const statusCopy: Record<OfferStatus, { label: string; cls: string }> = {
   rechazada: { label: "Rechazada", cls: "bg-hielo text-tinta-suave" },
   vencida: { label: "Vencida", cls: "bg-hielo text-tinta-suave" },
   retirada: { label: "Retirada por ti", cls: "bg-hielo text-tinta-suave" },
+  pagada: { label: "Pagada", cls: "bg-verde-fondo text-verde" },
 };
 
 function useNow(ms = 1000) {
@@ -57,6 +60,8 @@ export function MyProfile() {
       <section className="noche">
         <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">{account ? <AccountHeader account={account} /> : <CreateAccount />}</div>
       </section>
+
+      <Wallet />
 
       <section className="calma" aria-labelledby={`${id}-publicaciones`}>
         <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
@@ -126,7 +131,7 @@ export function MyProfile() {
 function EmptyState({ tab }: { tab: Tab }) {
   const copy: Record<Tab, string> = {
     pendientes: "No tienes ofertas esperando respuesta. En cualquier entrada, toca Ofrecer y escribe tu monto.",
-    aceptadas: "Cuando un vendedor acepte tu oferta, aparecerá aquí para que la pagues.",
+    aceptadas: "Cuando un vendedor acepte tu oferta, aparecerá aquí para que la pagues. Las que pagues quedan en Mis entradas.",
     cerradas: "Aquí quedan las ofertas rechazadas, vencidas o que retiraste.",
   };
   return (
@@ -209,13 +214,34 @@ function OfferCard({ offer }: { offer: Offer }) {
         )}
         {offer.status === "aceptada" && (
           <>
-            <button type="button" disabled className="h-11 rounded-control bg-ultramar px-4 font-bold text-blanco opacity-60" aria-describedby={`${offer.id}-nota`}>
+            <button
+              type="button"
+              onClick={() => {
+                buy({
+                  listingId: offer.listingId,
+                  eventSlug: offer.eventSlug,
+                  eventName: offer.eventName,
+                  ticketType: offer.ticketType,
+                  sellerName: offer.sellerName,
+                  price: offer.amount,
+                  holder: accountStore.read()?.name ?? "Tu nombre",
+                });
+                updateOffer(offer.id, (o) => markPaid(o, Date.now()));
+              }}
+              className="h-11 rounded-control bg-ultramar px-4 font-bold text-blanco"
+              aria-describedby={`${offer.id}-nota`}
+            >
               Pagar {formatCLP(b.total)}
             </button>
             <p id={`${offer.id}-nota`} className="self-center text-sm text-tinta-suave">
-              En esta demo todavía no se puede pagar.
+              Demostración: no se cobra nada.
             </p>
           </>
+        )}
+        {offer.status === "pagada" && (
+          <Link href="/mis-entradas" className="inline-grid h-11 place-items-center rounded-control bg-ultramar px-4 font-bold text-blanco">
+            Ver en Mis entradas
+          </Link>
         )}
       </div>
     </article>
