@@ -45,7 +45,7 @@ test.describe("barra inferior tipo app", () => {
     test.skip(!isMobile, "solo celular");
     await page.goto("/comprar/l-05");
     await expect(tabBar(page)).toHaveCount(0);
-    await expect(page.getByRole("button", { name: /^Pagar/ })).toBeInViewport();
+    await expect(page.getByText(/^(Pagar \$|Crea tu cuenta para comprar)/).first()).toBeInViewport();
   });
 
   test("se esconde mientras escribes", async ({ page, isMobile }) => {

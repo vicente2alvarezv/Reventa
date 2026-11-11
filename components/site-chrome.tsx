@@ -37,7 +37,7 @@ export async function SiteHeader() {
             <Link
               href="/mis-entradas"
               aria-label="Mis entradas"
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/35 px-3 text-sm font-semibold hover:border-white sm:px-4"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-white/35 px-3 text-sm font-semibold hover:border-white max-md:hidden sm:px-4"
             >
               <svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none">
                 <path d="M1.5 4.5a1.5 1.5 0 0 1 1.5-1.5h12a1.5 1.5 0 0 1 1.5 1.5v1.75a1.75 1.75 0 0 0 0 3.5v1.75a1.5 1.5 0 0 1-1.5 1.5H3a1.5 1.5 0 0 1-1.5-1.5V9.75a1.75 1.75 0 0 0 0-3.5V4.5Z" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -65,7 +65,7 @@ export async function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="noche mt-auto">
+    <footer className="noche mt-auto max-md:pb-[var(--barra-movil)]">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="quienes-somos">
           <Logo id="marca-pie" className="text-[1.3rem]" />
