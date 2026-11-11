@@ -55,8 +55,8 @@
   --color-celeste-fondo: var(--celeste-fondo);
   --color-rosa-suave: var(--rosa-suave);
 
-  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-cifras), var(--font-atkinson), system-ui, sans-serif;
+  --font-display: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
 
   /* Type scale (modular, ~1.25): 13 15 17 20 24 30 38 48 60 76 */
   --text-xs: 0.8125rem;
@@ -88,19 +88,18 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* Display type: Archivo with width axis. Expanded for posters, condensed for dense data. */
+/* Display type: Plus Jakarta Sans ExtraBold, tight tracking. Compact variant for dense data. */
 .display {
   font-family: var(--font-display);
-  font-stretch: 125%;
   font-weight: 800;
-  line-height: 0.95;
-  letter-spacing: -0.012em;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
 }
 .display-condensada {
   font-family: var(--font-display);
-  font-stretch: 72%;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
 }
 
 /* Registers */

@@ -14,8 +14,8 @@ export async function generateStaticParams() {
   return (await getEventSlugs()).map((slug) => ({ slug }));
 }
 
-const bold = readFile(join(process.cwd(), "assets/archivo-800.woff"));
-const medium = readFile(join(process.cwd(), "assets/archivo-500.woff"));
+const bold = readFile(join(process.cwd(), "assets/plus-jakarta-sans-800.woff"));
+const medium = readFile(join(process.cwd(), "assets/plus-jakarta-sans-500.woff"));
 
 /** Share card for WhatsApp/Instagram: event, total-from price and the guarantee in one line. */
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
@@ -25,7 +25,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#1a1f7a", color: "#fff", padding: "64px 72px", fontFamily: "Archivo" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#1a1f7a", color: "#fff", padding: "64px 72px", fontFamily: "Plus Jakarta Sans" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1 }}>{BRAND.name}</div>
           <div style={{ display: "flex", background: "#ff62ae", color: "#1a1f7a", borderRadius: 999, padding: "10px 24px", fontSize: 28, fontWeight: 800 }}>
@@ -49,8 +49,8 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     {
       ...size,
       fonts: [
-        { name: "Archivo", data: await bold, weight: 800, style: "normal" },
-        { name: "Archivo", data: await medium, weight: 500, style: "normal" },
+        { name: "Plus Jakarta Sans", data: await bold, weight: 800, style: "normal" },
+        { name: "Plus Jakarta Sans", data: await medium, weight: 500, style: "normal" },
       ],
     },
   );

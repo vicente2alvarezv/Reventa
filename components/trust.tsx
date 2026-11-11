@@ -63,7 +63,7 @@ export function Seal({ label, className = "" }: { label: string; className?: str
       </defs>
       <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" strokeWidth="3" />
       <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" strokeWidth="2" />
-      <text fill="currentColor" style={{ fontFamily: "var(--font-display)", fontStretch: "100%", fontWeight: 800, fontSize: 12.5, letterSpacing: "0.04em" }}>
+      <text fill="currentColor" style={{ fontFamily: "var(--font-display)", fontWeight: 800, fontSize: 12.5, letterSpacing: "0.04em" }}>
         <textPath href="#aro" textLength="270">{text}</textPath>
       </text>
       <path d="m45 61 10 10 21-22" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />

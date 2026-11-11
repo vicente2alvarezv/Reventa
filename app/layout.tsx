@@ -4,27 +4,10 @@ import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
-const archivo = localFont({
-  src: "./fonts/archivo.woff2",
-  variable: "--font-archivo",
-  weight: "100 900",
-  display: "swap",
-  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
-});
-
-/** Archivo digits only, so prices in body text avoid Atkinson's slashed zero. */
-const cifras = localFont({
-  src: "./fonts/archivo.woff2",
-  variable: "--font-cifras",
-  weight: "100 900",
-  display: "swap",
-  preload: false,
-  declarations: [{ prop: "unicode-range", value: "U+0030-0039" }],
-});
-
-const atkinson = localFont({
-  src: "./fonts/atkinson.woff2",
-  variable: "--font-atkinson",
+/** Single type family for display and body; contrast comes from weight. */
+const jakarta = localFont({
+  src: "./fonts/plus-jakarta-sans.woff2",
+  variable: "--font-jakarta",
   weight: "200 800",
   display: "swap",
 });
@@ -52,7 +35,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es-CL" className={`${archivo.variable} ${cifras.variable} ${atkinson.variable}`}>
+    <html lang="es-CL" className={jakarta.variable}>
       <body className="min-h-dvh flex flex-col">
         <a
           href="#contenido"
