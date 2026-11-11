@@ -148,7 +148,7 @@ export default async function SellerPage({ params }: PageProps<"/vendedor/[id]">
               <ul className="mt-5 grid gap-4">
                 {activeListings.map(({ listing, event }) => (
                   <li key={listing.id}>
-                    <Link href={`/evento/${event.slug}`} className="mb-2 inline-block font-bold underline underline-offset-4">
+                    <Link href={`/evento/${event.slug}`} className="mb-2 inline-block font-bold underline underline-offset-4 max-md:-mt-2.5 max-md:mb-0 max-md:py-2.5">
                       {event.name}
                     </Link>
                     <div className="rounded-boleto shadow-[0_0_0_1px_var(--linea)]">

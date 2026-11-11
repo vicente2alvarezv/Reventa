@@ -55,7 +55,7 @@ export default async function Home() {
             <h2 id="tendencia" className="display text-2xl sm:text-3xl">
               En tendencia
             </h2>
-            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
+            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4 max-md:inline-flex max-md:min-h-11 max-md:items-center">
               Ver todos
             </Link>
           </div>
@@ -86,7 +86,7 @@ export default async function Home() {
                 <li key={c}>
                   <Link
                     href={`/buscar?ciudad=${encodeURIComponent(c)}`}
-                    className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-white/30 px-3.5 text-sm hover:border-white"
+                    className="inline-flex min-h-10 max-md:min-h-11 items-center whitespace-nowrap rounded-full border border-white/30 px-3.5 text-sm hover:border-white"
                   >
                     {c}
                   </Link>

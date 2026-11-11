@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventMeta, TicketStub } from "@/components/catalog";
 import { ListingFilter } from "@/components/listing-filter";
+import { ShareButton } from "@/components/mobile/share-button";
 import { GuaranteeSteps, Seal } from "@/components/trust";
 import { getEventBySlug, getEventSlugs, getListingsForEvent } from "@/lib/data/repo";
 import { eventLabel } from "@/lib/domain/categories";
@@ -37,8 +38,9 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
 
   return (
     <div className="noche">
-      <section className="mx-auto max-w-6xl px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
-        <Link href="/" className="inline-flex min-h-10 items-center text-sm font-semibold underline underline-offset-4">
+      {/* overflow-x-clip: the stamp's landing animation (scale 1.6) otherwise leaves a sideways scroll on narrow screens. */}
+      <section className="mx-auto max-w-6xl overflow-x-clip px-4 pb-10 pt-6 sm:px-6 sm:pt-10">
+        <Link href="/" className="inline-flex min-h-10 max-md:min-h-11 items-center text-sm font-semibold underline underline-offset-4">
           Volver al inicio
         </Link>
         <div className="relative mt-4">
@@ -51,6 +53,9 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           </h1>
           <div className="mt-4">
             <EventMeta event={event} />
+          </div>
+          <div className="mt-4 md:hidden">
+            <ShareButton title={event.name} text={`Entradas para ${event.name} con pago protegido`} />
           </div>
           <Seal
             label={event.allied ? "Reemisión oficial" : "Pago protegido"}

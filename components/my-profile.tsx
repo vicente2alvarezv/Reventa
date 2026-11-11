@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useId, useState } from "react";
+import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
 import { accountStore, DEMO_VERIFY_MS, ownListingsStore, type Account, type OwnListing } from "@/lib/local-store";
 import { acceptCounter, markPaid, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
@@ -58,7 +59,9 @@ export function MyProfile() {
   return (
     <>
       <section className="noche">
-        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">{account ? <AccountHeader account={account} /> : <CreateAccount />}</div>
+        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">{account ? <AccountHeader account={account} /> : <CreateAccount />}
+          <InstallHint />
+        </div>
       </section>
 
       <Wallet />
@@ -92,7 +95,7 @@ export function MyProfile() {
           </h2>
           <p className="mt-1 text-sm text-tinta-suave">En esta demo, el vendedor responde solo a los pocos segundos.</p>
 
-          <div role="tablist" aria-label="Estado de tus ofertas" className="mt-5 inline-flex rounded-full bg-ultramar p-1">
+          <div role="tablist" aria-label="Estado de tus ofertas" className="mt-5 inline-flex rounded-full bg-ultramar p-1 max-sm:flex max-sm:w-full">
             {tabs.map(([key, label]) => (
               <button
                 key={key}
@@ -102,7 +105,7 @@ export function MyProfile() {
                 aria-selected={tab === key}
                 aria-controls={`${id}-panel`}
                 onClick={() => setTab(key)}
-                className={`min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-bold sm:px-5 ${tab === key ? "bg-blanco text-ultramar" : "text-blanco hover:bg-white/10"}`}
+                className={`min-h-11 whitespace-nowrap rounded-full px-3.5 text-sm font-bold max-sm:flex-1 max-sm:px-1.5 max-sm:text-[0.8125rem] sm:px-5 ${tab === key ? "bg-blanco text-ultramar" : "text-blanco hover:bg-white/10"}`}
               >
                 {label} ({groups[key].length})
               </button>

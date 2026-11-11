@@ -53,7 +53,7 @@ function FilterChip({ pressed, onClick, children }: { pressed: boolean; onClick:
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`min-h-10 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition-colors duration-(--t-rapida) ${
+      className={`min-h-10 max-md:min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold transition-colors duration-(--t-rapida) ${
         pressed ? "border-blanco bg-blanco text-ultramar" : "border-white/35 text-blanco hover:border-white"
       }`}
     >

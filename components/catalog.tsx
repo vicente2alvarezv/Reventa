@@ -29,7 +29,7 @@ export function SearchForm({ defaultValue = "", size = "lg" }: { defaultValue?: 
       <button
         type="submit"
         className={`absolute right-1.5 top-1/2 -translate-y-1/2 rounded-[9px] bg-rosa px-4 font-bold text-ultramar hover:brightness-105 ${
-          size === "lg" ? "h-11" : "h-9"
+          size === "lg" ? "h-11" : "h-9 max-md:h-11"
         }`}
       >
         Buscar

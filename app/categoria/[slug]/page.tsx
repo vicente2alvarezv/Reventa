@@ -38,7 +38,7 @@ export default async function CategoryPage({ params }: PageProps<"/categoria/[sl
               key={c.slug}
               href={`/categoria/${c.slug}`}
               aria-current={c.slug === slug ? "page" : undefined}
-              className={`inline-flex min-h-10 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold ${
+              className={`inline-flex min-h-10 max-md:min-h-11 shrink-0 items-center whitespace-nowrap rounded-full border px-3.5 text-sm font-semibold ${
                 c.slug === slug ? "border-blanco bg-blanco text-ultramar" : "border-white/35 hover:border-white"
               }`}
             >
