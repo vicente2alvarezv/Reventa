@@ -126,7 +126,7 @@ export function DragTape({ children, label }: { children: ReactNode; label: stri
       ref={viewport}
       role="region"
       aria-label={label}
-      className="cursor-grab touch-pan-y select-none overflow-hidden py-3 active:cursor-grabbing [&_a]:[-webkit-user-drag:none]"
+      className="cursor-grab touch-pan-y select-none overflow-hidden pb-7 pt-3 active:cursor-grabbing [&_a]:[-webkit-user-drag:none]"
     >
       <div ref={track} className="flex w-max will-change-transform">
         {children}

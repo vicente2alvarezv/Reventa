@@ -4,48 +4,86 @@ import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView } from "@/lib/domain/types";
 import { dayNumber, monthShort, shortDate } from "@/lib/format";
+import { TICKET_H, TICKET_W, framePath, tearLines, ticketMask } from "@/components/home/ticket-shape";
 
 /** Riso inks for typographic posters; text is always ultramarine. */
 const inks = ["bg-blanco", "bg-rosa", "bg-celeste-fondo"] as const;
 export const inkFor = (i: number) => inks[i % inks.length];
 
+function Star({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className={`shrink-0 fill-current ${className}`}>
+      <path d="m12 2.5 2.8 6.1 6.7.7-5 4.5 1.4 6.6L12 17l-5.9 3.4 1.4-6.6-5-4.5 6.7-.7z" />
+    </svg>
+  );
+}
+
+/** Rule with three stars, like the bands on a classic admission ticket. */
+function StarRule() {
+  return (
+    <div aria-hidden="true" className="flex items-center gap-1.5 opacity-80">
+      <span className="h-px flex-1 bg-current opacity-50" />
+      <Star className="size-2.5" />
+      <Star className="size-3.5" />
+      <Star className="size-2.5" />
+      <span className="h-px flex-1 bg-current opacity-50" />
+    </div>
+  );
+}
+
+/** Vertical admission ticket: concave corners, framed body, perforated stubs top and bottom. */
 export function Poster({ event, ink, hidden = false }: { event: EventSummary; ink: string; hidden?: boolean }) {
   const from = event.fromPrice ? priceBreakdown(event.fromPrice).total : null;
   return (
-    <Link
-      href={`/evento/${event.slug}`}
-      tabIndex={hidden ? -1 : undefined}
-      aria-hidden={hidden || undefined}
-      className={`boleto ${ink} flex aspect-[3/4] w-[12.5rem] shrink-0 flex-col text-ultramar transition-transform duration-(--t-media) ease-(--ease-salida) hover:-translate-y-1.5 hover:-rotate-1 sm:w-[15rem]`}
-      style={{ ["--pie" as string]: "56px" }}
-    >
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <p className="display-condensada leading-[0.82]">
-            <span className="block text-[2.8rem] sm:text-[3.4rem]">{dayNumber(event.startsAt)}</span>
-            <span className="block text-lg">{monthShort(event.startsAt)}</span>
-          </p>
-          <span className="pt-1 text-right text-xs font-bold leading-tight">
-            {eventLabel(event)}
-            <br />
-            {event.city}
+    <div className="group relative w-[12.5rem] shrink-0 sm:w-[15rem]">
+      {/* Soft floor shadow, outside the mask */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-5 -bottom-3 h-6 rounded-[50%] bg-[radial-gradient(closest-side,rgb(5_8_40/0.55),transparent)] transition-transform duration-(--t-media) ease-(--ease-salida) group-hover:scale-x-90"
+      />
+      <Link
+        href={`/evento/${event.slug}`}
+        tabIndex={hidden ? -1 : undefined}
+        aria-hidden={hidden || undefined}
+        className={`${ink} relative grid aspect-[2/3] grid-rows-[1fr_4fr_1fr] text-ultramar transition-transform duration-(--t-media) ease-(--ease-salida) group-hover:-translate-y-1.5 group-hover:-rotate-1`}
+        style={{ maskImage: ticketMask, WebkitMaskImage: ticketMask, maskSize: "100% 100%", WebkitMaskSize: "100% 100%" }}
+      >
+        <svg aria-hidden="true" viewBox={`0 0 ${TICKET_W} ${TICKET_H}`} preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full">
+          <path d={framePath} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
+          <path d={tearLines} fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0 6" vectorEffect="non-scaling-stroke" />
+        </svg>
+
+        <div className="flex items-center justify-center gap-2 px-6">
+          <Star className="size-2.5 opacity-70" />
+          <span className="display-condensada text-lg uppercase tracking-[0.08em] sm:text-xl">
+            {dayNumber(event.startsAt)} {monthShort(event.startsAt)}
           </span>
+          <Star className="size-2.5 opacity-70" />
         </div>
-        <p className="display mt-auto text-[1.35rem] leading-[0.95] [overflow-wrap:anywhere] sm:text-[1.6rem]">{event.name}</p>
-        {event.soldOut && <p className="mt-2 text-xs font-bold">Agotado en boletería</p>}
-      </div>
-      <hr className="perforacion !border-ultramar/30" />
-      <div className="flex h-[54px] items-center justify-between px-4 text-sm sm:px-5">
-        {from ? (
-          <>
-            <span>Desde</span>
-            <span className="display-condensada text-xl">{formatCLP(from)}</span>
-          </>
-        ) : (
-          <span>Sin entradas aún</span>
-        )}
-      </div>
-    </Link>
+
+        <div className="flex min-h-0 flex-col justify-center gap-2.5 px-5 text-center sm:px-6">
+          <StarRule />
+          <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em]">{eventLabel(event)}</p>
+          <p className="display line-clamp-4 text-[1.15rem] leading-[0.98] [overflow-wrap:anywhere] sm:text-[1.4rem]">{event.name}</p>
+          <p className="text-xs font-semibold opacity-80">
+            {event.city}
+            {event.soldOut && <span className="mt-0.5 block text-[0.7rem] uppercase tracking-[0.12em]">Agotado en boletería</span>}
+          </p>
+          <StarRule />
+        </div>
+
+        <div className="flex items-center justify-center gap-2 px-6 text-sm">
+          {from ? (
+            <>
+              <span>Desde</span>
+              <span className="display-condensada text-xl sm:text-2xl">{formatCLP(from)}</span>
+            </>
+          ) : (
+            <span className="font-semibold">Sin entradas aún</span>
+          )}
+        </div>
+      </Link>
+    </div>
   );
 }
 
