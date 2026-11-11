@@ -17,7 +17,7 @@ export async function SiteHeader() {
       <HeaderShell>
         <div className="relative flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-3 sm:gap-5">
-            <Link href="/" className="rounded-sm" aria-label={`${BRAND.name}, ir al inicio`}>
+            <Link href="/" className="rounded-sm max-md:py-2.5" aria-label={`${BRAND.name}, ir al inicio`}>
               <Logo id="marca-cabecera" animated className="text-[1.2rem] sm:text-[1.45rem]" />
             </Link>
             <ExploreMenu categories={categories} />
@@ -48,7 +48,7 @@ export async function SiteHeader() {
             <Link
               href="/mi-perfil"
               aria-label="Mi perfil"
-              className="cromo inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ultramar sm:px-4"
+              className="cromo inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full px-3 text-sm font-semibold text-ultramar max-md:hidden sm:px-4"
             >
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <circle cx="8" cy="5.5" r="3" stroke="currentColor" strokeWidth="1.8" />
@@ -79,10 +79,10 @@ export function SiteFooter() {
           </p>
         </section>
         <nav aria-label="Pie de página" className="grid content-start gap-2 text-sm">
-          <Link href="/vender" className="font-semibold underline-offset-4 hover:underline">Vender una entrada</Link>
-          <Link href="/mis-entradas" className="font-semibold underline-offset-4 hover:underline">Mis entradas</Link>
-          <Link href="/mi-perfil" className="font-semibold underline-offset-4 hover:underline">Mi perfil, billetera y ofertas</Link>
-          <Link href="/buscar" className="font-semibold underline-offset-4 hover:underline">Todos los eventos</Link>
+          <Link href="/vender" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Vender una entrada</Link>
+          <Link href="/mis-entradas" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Mis entradas</Link>
+          <Link href="/mi-perfil" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Mi perfil, billetera y ofertas</Link>
+          <Link href="/buscar" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Todos los eventos</Link>
           <p className="mt-4 text-bruma">Términos, garantía y privacidad: borradores pendientes de revisión legal.</p>
         </nav>
       </div>

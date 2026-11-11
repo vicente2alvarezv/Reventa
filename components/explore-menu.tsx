@@ -58,7 +58,7 @@ export function ExploreMenu({ categories }: { categories: MenuCategory[] }) {
       <div
         id={panelId}
         hidden={!open}
-        className="entra absolute inset-x-3 top-full z-50 mt-2 rounded-[18px] bg-blanco p-3 text-tinta shadow-[0_20px_60px_rgb(10_12_60_/_0.35)] sm:inset-x-auto sm:left-0 sm:w-[34rem]"
+        className="entra absolute inset-x-3 top-full z-50 mt-2 rounded-[18px] bg-blanco p-3 max-md:max-h-[calc(100dvh-9.5rem-var(--barra-movil))] max-md:overflow-y-auto max-md:overscroll-contain text-tinta shadow-[0_20px_60px_rgb(10_12_60_/_0.35)] sm:inset-x-auto sm:left-0 sm:w-[34rem]"
       >
         <ul className="grid gap-1 sm:grid-cols-2">
           {categories.map((c) => (

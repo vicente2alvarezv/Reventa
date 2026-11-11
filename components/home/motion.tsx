@@ -36,7 +36,7 @@ export function MotionToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-pressed={paused}
-      className={`inline-flex min-h-10 items-center gap-2 rounded-full border border-white/35 px-3.5 text-sm font-semibold hover:border-white ${className}`}
+      className={`inline-flex min-h-10 max-md:min-h-11 items-center gap-2 rounded-full border border-white/35 px-3.5 text-sm font-semibold hover:border-white ${className}`}
     >
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">
         {paused ? <path d="M3 1.5v11l9-5.5z" /> : <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" />}

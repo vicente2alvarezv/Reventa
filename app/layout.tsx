@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { InAppBrowserNotice } from "@/components/mobile/in-app-notice";
+import { MobileTabBar } from "@/components/mobile/tab-bar";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { BRAND } from "@/lib/brand";
 import "./globals.css";
@@ -25,12 +27,16 @@ export const metadata: Metadata = {
   description:
     "Compra y vende entradas de conciertos, fiestas y festivales en Chile. Tu pago queda retenido hasta que la entrada está a tu nombre.",
   applicationName: BRAND.name,
+  appleWebApp: { capable: true, title: BRAND.name, statusBarStyle: "default" },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {
   themeColor: "#2b2399",
   width: "device-width",
   initialScale: 1,
+  /* Lets the layout reach under the iPhone home indicator; fixed bars pad themselves with env(safe-area-inset-*). */
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -43,11 +49,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         >
           Saltar al contenido
         </a>
+        <InAppBrowserNotice />
         <SiteHeader />
         <main id="contenido" className="flex-1">
           {children}
         </main>
         <SiteFooter />
+        <MobileTabBar />
       </body>
     </html>
   );

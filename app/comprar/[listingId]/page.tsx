@@ -28,7 +28,7 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
   return (
     <div className="calma">
       <div className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-        <Link href={`/evento/${event.slug}`} className="inline-flex min-h-10 items-center text-sm font-semibold text-ultramar underline underline-offset-4">
+        <Link href={`/evento/${event.slug}`} className="inline-flex min-h-10 max-md:min-h-11 items-center text-sm font-semibold text-ultramar underline underline-offset-4">
           Volver a {event.name}
         </Link>
         <h1 className="display mt-3 text-[2rem] text-ultramar">Revisa tu compra</h1>
@@ -68,7 +68,7 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
           </div>
         </section>
 
-        <div className="sticky bottom-0 -mx-4 mt-6 bg-hielo/95 px-4 pb-5 pt-3 backdrop-blur">
+        <div className="sticky bottom-0 -mx-4 mt-6 bg-hielo/95 px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
           <PayButton
             total={b.total}
             purchase={{

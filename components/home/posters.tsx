@@ -133,7 +133,7 @@ export function ListingTicker({ items }: { items: { listing: ListingView; event:
   const row = (hidden: boolean) =>
     items.map(({ listing, event }) => (
       <li key={`${hidden ? "b" : "a"}-${listing.id}`} className="flex items-center" aria-hidden={hidden || undefined}>
-        <Link href={`/evento/${event.slug}`} tabIndex={hidden ? -1 : undefined} className="whitespace-nowrap px-5 font-semibold hover:underline">
+        <Link href={`/evento/${event.slug}`} tabIndex={hidden ? -1 : undefined} className="whitespace-nowrap px-5 font-semibold hover:underline max-md:inline-block max-md:py-3">
           {listing.ticketType.name} para {event.name}
           <span className="display-condensada ml-2 text-lg">{formatCLP(priceBreakdown(listing.price).total)}</span>
         </Link>
@@ -144,7 +144,7 @@ export function ListingTicker({ items }: { items: { listing: ListingView; event:
     ));
   return (
     <section aria-label="Entradas recién publicadas" className="bg-rosa text-ultramar">
-      <div className="cinta-marco overflow-hidden py-3">
+      <div className="cinta-marco overflow-hidden py-3 max-md:py-0">
         <ul className="cinta cinta-inversa" style={{ ["--duracion" as string]: `${items.length * 5}s` }}>
           {row(false)}
           {row(true)}

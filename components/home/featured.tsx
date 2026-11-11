@@ -75,7 +75,7 @@ export function FeaturedRotator({ items }: { items: FeaturedItem[] }) {
         </Link>
       </div>
       </div>
-      <div className="mt-4 flex gap-1.5" role="group" aria-label="Elegir evento destacado">
+      <div className="mt-4 flex gap-1.5 max-md:-ml-0.5 max-md:mt-1 max-md:gap-0" role="group" aria-label="Elegir evento destacado">
         {items.map((it, i) => (
           <button
             key={it.slug}
@@ -86,7 +86,7 @@ export function FeaturedRotator({ items }: { items: FeaturedItem[] }) {
             }}
             aria-label={it.name}
             aria-current={i === index ? "true" : undefined}
-            className="grid size-6 place-items-center"
+            className="grid size-6 place-items-center max-md:h-11 max-md:w-7"
           >
             <span className={`block h-1.5 rounded-full transition-all duration-(--t-media) ${i === index ? "w-6 bg-rosa" : "w-1.5 bg-white/45"}`} />
           </button>

@@ -51,7 +51,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carrusel"
       aria-label="Destacados"
-      className="relative h-[calc(100svh-6.5rem)] min-h-[30rem] touch-pan-y select-none overflow-hidden bg-[#05061a] text-blanco sm:h-[calc(100svh-7rem)]"
+      className="hero-fondo relative h-[calc(100svh-6.5rem-var(--barra-movil))] min-h-[30rem] touch-pan-y select-none overflow-hidden bg-[#05061a] text-blanco sm:h-[calc(100svh-7rem-var(--barra-movil))]"
       onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
         const s = start.current;
@@ -114,7 +114,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
       ))}
 
       {/* Dots: the active one is a ring that fills while the slide plays. */}
-      <div className="absolute inset-x-0 bottom-7 flex justify-center gap-1" role="group" aria-label="Elegir video">
+      <div className="absolute inset-x-0 bottom-7 flex justify-center gap-1 max-md:bottom-5 max-md:gap-0" role="group" aria-label="Elegir video">
         {slides.map((s, i) => (
           <button
             key={s.video}
@@ -122,7 +122,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
             onClick={() => setIndex(i)}
             aria-label={s.label}
             aria-current={i === index ? "true" : undefined}
-            className="grid size-8 place-items-center"
+            className="grid size-8 place-items-center max-md:size-11"
           >
             {i === index ? (
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" className="-rotate-90">
@@ -153,7 +153,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
         onClick={toggle}
         aria-pressed={paused}
         aria-label={paused ? "Reanudar videos" : "Pausar videos"}
-        className="absolute bottom-6 right-4 grid size-10 place-items-center rounded-full border border-white/60 hover:border-white sm:right-6"
+        className="absolute bottom-6 right-4 grid size-10 place-items-center rounded-full border border-white/60 hover:border-white max-md:bottom-5 max-md:size-11 sm:right-6"
       >
         <svg aria-hidden="true" width="12" height="12" viewBox="0 0 14 14" fill="currentColor">
           {paused ? <path d="M3 1.5v11l9-5.5z" /> : <path d="M3 1.5h3v11H3zM8 1.5h3v11H8z" />}

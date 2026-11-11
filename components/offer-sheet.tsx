@@ -58,7 +58,7 @@ export function OfferButton({ target }: { target: OfferTarget }) {
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        className="m-0 mt-auto w-full max-w-none rounded-t-[22px] bg-blanco p-0 text-tinta backdrop:bg-ultramar/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md sm:rounded-[22px]"
+        className="m-0 mt-auto w-full max-w-none rounded-t-[22px] bg-blanco p-0 pb-[env(safe-area-inset-bottom)] text-tinta backdrop:bg-ultramar/60 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-md sm:rounded-[22px]"
         onClick={(e) => e.target === dialog.current && close()}
       >
         <div className="p-5 sm:p-6">
