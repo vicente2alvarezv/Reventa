@@ -152,7 +152,7 @@ function TicketCard({ purchase: p, event, now }: { purchase: Purchase; event?: E
       className="metal rounded-[26px] p-5 shadow-[0_0_0_1px_rgb(255_255_255/0.14)_inset,0_22px_50px_rgb(106_36_144/0.45)]"
     >
       <div className="flex items-center justify-between gap-2">
-        <Logo className="text-[0.95rem]" />
+        <Logo id={`marca-entrada-${p.id}`} className="text-[0.95rem]" />
         <div className="flex items-center gap-1.5">
           {ready ? (
             <span className="flex items-center gap-1.5 rounded-full bg-white/16 px-2.5 py-1 text-xs font-bold">

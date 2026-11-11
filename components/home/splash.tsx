@@ -26,7 +26,7 @@ export function Splash() {
       }}
     >
       <div className="telon-marca">
-        <Logo shine className="text-[3.2rem] sm:text-[4.6rem]" />
+        <Logo id="marca-telon" animated className="text-[3.2rem] sm:text-[4.6rem]" />
       </div>
     </div>
   );

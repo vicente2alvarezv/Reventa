@@ -18,7 +18,7 @@ export async function SiteHeader() {
         <div className="relative flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-3 sm:gap-5">
             <Link href="/" className="rounded-sm" aria-label={`${BRAND.name}, ir al inicio`}>
-              <Logo shine className="text-[1.2rem] sm:text-[1.45rem]" />
+              <Logo id="marca-cabecera" animated className="text-[1.2rem] sm:text-[1.45rem]" />
             </Link>
             <ExploreMenu categories={categories} />
           </div>
@@ -68,7 +68,7 @@ export function SiteFooter() {
     <footer className="noche mt-auto">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="quienes-somos">
-          <Logo className="text-[1.3rem]" />
+          <Logo id="marca-pie" className="text-[1.3rem]" />
           <h2 id="quienes-somos" className="display mt-6 text-2xl">
             Quiénes somos
           </h2>

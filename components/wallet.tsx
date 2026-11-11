@@ -36,7 +36,7 @@ export function Wallet() {
         <div className="mt-5 grid gap-3 md:grid-cols-[1.25fr_1fr]">
           <div className="metal flex min-h-[13rem] flex-col justify-between rounded-[24px] p-5 shadow-[0_0_0_1px_rgb(255_255_255/0.14)_inset,0_18px_40px_rgb(106_36_144/0.35)]">
             <div className="flex items-center justify-between">
-              <Logo className="text-[0.95rem]" />
+              <Logo id="marca-cartera" className="text-[0.95rem]" />
               <span className="text-sm font-semibold text-white/90">Billetera</span>
             </div>
             <div>
