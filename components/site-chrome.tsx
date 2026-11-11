@@ -2,15 +2,8 @@ import Link from "next/link";
 import { ExploreMenu } from "@/components/explore-menu";
 import { HeaderShell } from "@/components/home/header-shell";
 import { getCategorySummaries } from "@/lib/data/repo";
+import { Logo } from "@/components/logo";
 import { BRAND, DEMO_MODE } from "@/lib/brand";
-
-export function Wordmark({ className = "" }: { className?: string }) {
-  return (
-    <span className={`display text-[1.2rem] tracking-[-0.02em] sm:text-[1.6rem] ${className}`} aria-label={BRAND.name}>
-      {BRAND.name}
-    </span>
-  );
-}
 
 export async function SiteHeader() {
   const categories = await getCategorySummaries();
@@ -25,7 +18,7 @@ export async function SiteHeader() {
         <div className="relative flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-3 sm:gap-5">
             <Link href="/" className="rounded-sm" aria-label={`${BRAND.name}, ir al inicio`}>
-              <Wordmark />
+              <Logo className="text-[1.05rem] sm:text-[1.3rem]" />
             </Link>
             <ExploreMenu categories={categories} />
           </div>
@@ -64,7 +57,7 @@ export function SiteFooter() {
     <footer className="noche mt-auto">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr]">
         <section aria-labelledby="quienes-somos">
-          <Wordmark />
+          <Logo className="text-[1.3rem]" />
           <h2 id="quienes-somos" className="display mt-6 text-2xl">
             Quiénes somos
           </h2>

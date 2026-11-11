@@ -27,7 +27,13 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "#1a1f7a", color: "#fff", padding: "64px 72px", fontFamily: "Plus Jakarta Sans" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 44, fontWeight: 800, letterSpacing: -1 }}>{BRAND.name}</div>
+          {/* Logo "Perforación" (same shape as components/logo.tsx, drawn with boxes for the OG renderer) */}
+          <div aria-label={BRAND.name} style={{ position: "relative", display: "flex", height: 66, borderRadius: 10, background: "#fff", color: "#1a1f7a", fontSize: 44, fontWeight: 800, letterSpacing: -1.5 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 72 }}>re</div>
+            <div style={{ display: "flex", alignItems: "center", padding: "0 18px 0 16px", borderLeft: "3px dashed rgba(26,31,122,0.42)", margin: "12px 0", lineHeight: 1 }}>vent</div>
+            <div style={{ position: "absolute", left: 63, top: -9, width: 18, height: 18, borderRadius: 9, background: "#1a1f7a" }} />
+            <div style={{ position: "absolute", left: 63, bottom: -9, width: 18, height: 18, borderRadius: 9, background: "#1a1f7a" }} />
+          </div>
           <div style={{ display: "flex", background: "#ff62ae", color: "#1a1f7a", borderRadius: 999, padding: "10px 24px", fontSize: 28, fontWeight: 800 }}>
             {event?.allied ? "Reemisión oficial" : "Pago protegido"}
           </div>

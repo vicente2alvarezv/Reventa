@@ -3,7 +3,7 @@ import { DragTape } from "@/components/home/drag-tape";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView } from "@/lib/domain/types";
-import { dayNumber, monthShort, shortDate } from "@/lib/format";
+import { dayNumber, monthShort } from "@/lib/format";
 import { TICKET_H, TICKET_W, framePath, tearLines, ticketMask } from "@/components/home/ticket-shape";
 
 /** Riso inks for typographic posters; text is always ultramarine. */
@@ -31,11 +31,28 @@ function StarRule() {
   );
 }
 
-/** Vertical admission ticket: concave corners, framed body, perforated stubs top and bottom. */
-export function Poster({ event, ink, hidden = false }: { event: EventSummary; ink: string; hidden?: boolean }) {
+/**
+ * Vertical admission ticket: concave corners, framed body, perforated stubs top and bottom.
+ * With `listing`, it shows that ticket (type and total price) instead of the event's lowest price.
+ */
+export function Poster({
+  event,
+  ink,
+  hidden = false,
+  size = "md",
+  listing,
+}: {
+  event: EventSummary;
+  ink: string;
+  hidden?: boolean;
+  size?: "sm" | "md";
+  listing?: ListingView;
+}) {
   const from = event.fromPrice ? priceBreakdown(event.fromPrice).total : null;
+  const total = listing ? priceBreakdown(listing.price).total : null;
+  const sm = size === "sm";
   return (
-    <div className="group relative w-[12.5rem] shrink-0 sm:w-[15rem]">
+    <div className={`group relative shrink-0 ${sm ? "w-[11.5rem]" : "w-[12.5rem] sm:w-[15rem]"}`}>
       {/* Soft floor shadow, outside the mask */}
       <div
         aria-hidden="true"
@@ -64,16 +81,25 @@ export function Poster({ event, ink, hidden = false }: { event: EventSummary; in
         <div className="flex min-h-0 flex-col justify-center gap-2.5 px-5 text-center sm:px-6">
           <StarRule />
           <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em]">{eventLabel(event)}</p>
-          <p className="display line-clamp-4 text-[1.15rem] leading-[0.98] [overflow-wrap:anywhere] sm:text-[1.4rem]">{event.name}</p>
+          <p className={`display line-clamp-4 leading-[0.98] [overflow-wrap:anywhere] ${sm ? "text-[1.1rem]" : "text-[1.15rem] sm:text-[1.4rem]"}`}>{event.name}</p>
           <p className="text-xs font-semibold opacity-80">
-            {event.city}
-            {event.soldOut && <span className="mt-0.5 block text-[0.7rem] uppercase tracking-[0.12em]">Agotado en boletería</span>}
+            {listing ? listing.ticketType.name : event.city}
+            {listing ? (
+              <span className="mt-0.5 block text-[0.7rem] uppercase tracking-[0.12em]">Entrada verificada</span>
+            ) : (
+              event.soldOut && <span className="mt-0.5 block text-[0.7rem] uppercase tracking-[0.12em]">Agotado en boletería</span>
+            )}
           </p>
           <StarRule />
         </div>
 
         <div className="flex items-center justify-center gap-2 px-6 text-sm">
-          {from ? (
+          {total ? (
+            <>
+              <span>Total</span>
+              <span className="display-condensada text-xl">{formatCLP(total)}</span>
+            </>
+          ) : from ? (
             <>
               <span>Desde</span>
               <span className="display-condensada text-xl sm:text-2xl">{formatCLP(from)}</span>
@@ -128,31 +154,22 @@ export function ListingTicker({ items }: { items: { listing: ListingView; event:
   );
 }
 
-/** Three tilted tickets for the desktop hero, filled with real listings. */
+/** Three tilted admission tickets (same model as the trending tape) for the desktop hero, filled with real listings. */
 export function HeroTickets({ items }: { items: { listing: ListingView; event: EventSummary }[] }) {
   const layout = [
-    { giro: "-8deg", cls: "left-0 top-4", periodo: "6.5s" },
-    { giro: "7deg", cls: "left-[14.5rem] top-0", periodo: "7.2s" },
-    { giro: "-2deg", cls: "left-[6.5rem] top-[12.5rem]", periodo: "5.8s" },
+    { giro: "-9deg", cls: "left-0 top-12", periodo: "6.5s" },
+    { giro: "2deg", cls: "left-[9.75rem] top-0 z-10", periodo: "7.2s" },
+    { giro: "9deg", cls: "left-[19.5rem] top-14", periodo: "5.8s" },
   ];
   return (
-    <div aria-hidden="true" className="relative hidden h-[24rem] w-[30rem] lg:block">
+    <div aria-hidden="true" className="relative hidden h-[22rem] w-[31rem] lg:block">
       {items.slice(0, 3).map(({ listing, event }, i) => (
         <div
           key={listing.id}
-          className={`flotar absolute w-60 ${layout[i].cls}`}
+          className={`flotar absolute ${layout[i].cls}`}
           style={{ ["--giro" as string]: layout[i].giro, ["--periodo" as string]: layout[i].periodo }}
         >
-          <div className={`boleto ${inkFor(i)} p-4 text-ultramar shadow-2xl`} style={{ ["--pie" as string]: "48px" }}>
-            <p className="text-xs font-bold">{shortDate(event.startsAt)}</p>
-            <p className="display mt-1 text-lg leading-none">{event.name}</p>
-            <p className="mt-1 text-sm">{listing.ticketType.name}</p>
-            <hr className="perforacion my-3 !border-ultramar/30" />
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold">Verificada</span>
-              <span className="display-condensada text-2xl">{formatCLP(priceBreakdown(listing.price).total)}</span>
-            </div>
-          </div>
+          <Poster event={event} listing={listing} ink={inkFor(i)} size="sm" hidden />
         </div>
       ))}
     </div>

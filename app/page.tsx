@@ -1,26 +1,17 @@
 import Link from "next/link";
-import { EventRow, SearchForm } from "@/components/catalog";
+import { SearchForm } from "@/components/catalog";
 import { FeaturedRotator, type FeaturedItem } from "@/components/home/featured";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { MotionProvider } from "@/components/home/motion";
 import { Splash } from "@/components/home/splash";
+import { UpcomingDates } from "@/components/home/upcoming";
 import { VideoHero, type HeroSlide } from "@/components/home/video-hero";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
 import { getAllEvents, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
-import type { EventSummary } from "@/lib/domain/types";
-import { monthKey, shortDate } from "@/lib/format";
-
-function groupByMonth(list: EventSummary[]) {
-  const groups = new Map<string, EventSummary[]>();
-  for (const e of list) {
-    const k = monthKey(e.startsAt);
-    groups.set(k, [...(groups.get(k) ?? []), e]);
-  }
-  return [...groups.entries()];
-}
+import { shortDate } from "@/lib/format";
 
 const HEADLINE = "Entradas de reventa sin miedo a quedar afuera";
 
@@ -41,7 +32,7 @@ export default async function Home() {
     getReissueCount(),
     getRecentListings(),
   ]);
-  const upcoming = all.slice(0, 12);
+  const upcoming = all.slice(0, 20);
 
   const tape = [...trending, ...all.filter((e) => !e.trending && e.listingCount > 0)];
   const featured: FeaturedItem[] = trending.map((e) => ({
@@ -145,19 +136,7 @@ export default async function Home() {
           <h2 id="proximas" className="display text-2xl sm:text-3xl">
             Próximas fechas
           </h2>
-          {groupByMonth(upcoming).map(([month, list]) => (
-            <div key={month} className="mt-8">
-              <h3 className="text-sm font-semibold text-bruma first-letter:uppercase">{month}</h3>
-              <ul className="mt-1">
-                {list.map((e) => (
-                  <EventRow key={e.id} event={e} />
-                ))}
-              </ul>
-            </div>
-          ))}
-          <Link href="/buscar" className="mt-8 inline-grid h-12 place-items-center rounded-control bg-rosa px-5 font-bold text-ultramar">
-            Ver las {all.length} fechas
-          </Link>
+          <UpcomingDates events={upcoming} total={all.length} />
         </div>
       </section>
     </MotionProvider>

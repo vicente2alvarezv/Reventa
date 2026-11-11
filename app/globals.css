@@ -22,6 +22,10 @@
   --celeste-fondo: #e3e7fb;  /* neutral tag background */
   --rosa-suave: #ffe2ef;     /* soft accent: over-official tag */
 
+  /* Logo: follows the palette. Change the site colors and the logo changes with them. */
+  --marca-papel: var(--blanco);
+  --marca-tinta: var(--ultramar);
+
   /* Radii: hierarchy, not one value for everything */
   --r-boleto: 6px;
   --r-control: 12px;
@@ -147,6 +151,51 @@ body {
   margin-inline: calc(var(--muesca, 11px) + 4px);
 }
 
+
+/* Logo "Perforación": name on a ticket band, notched and dashed between "re" and "vent" */
+.marca {
+  --corte: 1.62em;          /* where the perforation runs */
+  --muesca-marca: 0.2em;    /* notch radius */
+  display: inline-flex;
+  align-items: stretch;
+  height: 1.5em;
+  border-radius: 0.24em;
+  background: var(--marca-papel);
+  color: var(--marca-tinta);
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  -webkit-mask:
+    radial-gradient(circle var(--muesca-marca) at var(--corte) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca-marca) at var(--corte) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--muesca-marca) at var(--corte) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--muesca-marca) at var(--corte) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+.marca-talon,
+.marca-cuerpo {
+  display: flex;
+  align-items: center;
+  padding-bottom: 0.06em; /* optical centering of lowercase */
+}
+.marca-talon {
+  width: var(--corte);
+  justify-content: center;
+}
+.marca-cuerpo {
+  position: relative;
+  padding-inline: 0.36em 0.42em;
+}
+.marca-cuerpo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.3em;
+  bottom: 0.3em;
+  border-left: 0.07em dashed color-mix(in srgb, currentColor 42%, transparent);
+}
 
 /* Stamp animation: the seal lands once when it appears */
 @keyframes sellar {
