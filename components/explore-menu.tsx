@@ -28,6 +28,19 @@ export function ExploreMenu({ categories }: { categories: MenuCategory[] }) {
     setOpen(false);
   }
 
+  // Phones: while the panel is open the page stays put, so a swipe scrolls the list
+  // (down to "Ver todos los eventos") instead of the page behind it.
+  useEffect(() => {
+    if (!open || !window.matchMedia("(max-width: 47.99rem)").matches) return;
+    // Only <html>: hiding <body> too would make it a scroll box and unstick the header.
+    const html = document.documentElement;
+    const prev = html.style.overflow;
+    html.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prev;
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
@@ -58,7 +71,7 @@ export function ExploreMenu({ categories }: { categories: MenuCategory[] }) {
       <div
         id={panelId}
         hidden={!open}
-        className="entra absolute inset-x-3 top-full z-50 mt-2 rounded-[18px] bg-blanco p-3 max-md:max-h-[calc(100dvh-9.5rem-var(--barra-movil))] max-md:overflow-y-auto max-md:overscroll-contain text-tinta shadow-[0_20px_60px_rgb(10_12_60_/_0.35)] sm:inset-x-auto sm:left-0 sm:w-[34rem]"
+        className="entra absolute inset-x-3 top-full z-50 mt-2 max-md:inset-x-0 max-md:mt-3 rounded-[18px] bg-blanco p-3 max-md:max-h-[calc(100dvh-9.5rem-var(--barra-movil))] max-md:overflow-y-auto max-md:overscroll-contain text-tinta shadow-[0_20px_60px_rgb(10_12_60_/_0.35)] sm:inset-x-auto sm:left-0 sm:w-[34rem]"
       >
         <ul className="grid gap-1 sm:grid-cols-2">
           {categories.map((c) => (

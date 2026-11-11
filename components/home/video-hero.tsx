@@ -51,7 +51,7 @@ export function VideoHero({ slides }: { slides: HeroSlide[] }) {
     <section
       aria-roledescription="carrusel"
       aria-label="Destacados"
-      className="hero-fondo relative h-[calc(100svh-6.5rem-var(--barra-movil))] min-h-[30rem] touch-pan-y select-none overflow-hidden bg-[#05061a] text-blanco sm:h-[calc(100svh-7rem-var(--barra-movil))]"
+      className="hero-fondo relative h-[calc(100svh-6.5rem-var(--barra-movil)-var(--cabecera-extra))] min-h-[30rem] touch-pan-y select-none overflow-hidden bg-[#05061a] text-blanco sm:h-[calc(100svh-7rem-var(--barra-movil)-var(--cabecera-extra))]"
       onPointerDown={(e) => (start.current = { x: e.clientX, y: e.clientY })}
       onPointerUp={(e) => {
         const s = start.current;
