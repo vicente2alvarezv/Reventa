@@ -14,6 +14,8 @@ export async function SiteHeader() {
           Versión de demostración: los eventos y las entradas son ficticios y no se cobra nada.
         </p>
       )}
+      {/* Phones only: the metal band behind the header pill at the top of the page. */}
+      <div aria-hidden="true" className="banda-movil md:hidden" />
       <HeaderShell>
         <div className="relative flex items-center justify-between gap-2 px-4 py-3 sm:gap-4 sm:px-6">
           <div className="flex items-center gap-3 sm:gap-5">

@@ -410,24 +410,20 @@ body {
    which hangs from it, never changes width and re-wraps its text). */
 @media (max-width: 47.99rem) {
   /* Top of the page: a metal band behind a glass pill ("metal continuo").
-     Once you scroll, the band fades away and the pill itself turns metal,
-     floating on its own. Opacity-only crossfades, so it stays smooth. */
-  .barra {
+     The band is part of the page (.banda-movil, in the header's slot), so it scrolls
+     away together with the video while the pill stays. As the band slides out,
+     the pill fills with metal in step with the scroll (--pildora-metal, 0 → 1). */
+  .banda-movil {
+    position: relative;
+    height: var(--alto-cabecera, 90px);
+    margin-bottom: calc(-1 * var(--alto-cabecera, 90px));
+    background: linear-gradient(in oklab 150deg, var(--metal-cobalto) 0%, var(--metal-indigo) 38%, var(--metal-morado) 72%, var(--metal-granate) 100%);
+  }
+  .barra,
+  .barra[data-scrolled="true"] {
     background: none;
     background-color: transparent;
     padding-block: 8px; /* the pill floats with room around it */
-  }
-  .barra::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(in oklab 150deg, var(--metal-cobalto) 0%, var(--metal-indigo) 38%, var(--metal-morado) 72%, var(--metal-granate) 100%);
-    transition: opacity var(--t-media) var(--ease-salida);
-  }
-  .barra[data-scrolled="true"]::before {
-    opacity: 0;
   }
   .barra .barra-interior,
   .barra[data-scrolled="true"] .barra-interior {
@@ -436,13 +432,13 @@ body {
     transform: none;
     border-radius: 999px;
     background: rgb(255 255 255 / 0.1);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 8px 24px rgb(10 12 60 / 0);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.2),
+      0 10px 30px rgb(10 12 60 / calc(0.35 * var(--pildora-metal, 0)));
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     max-width: calc(100% - 24px);
-  }
-  .barra[data-scrolled="true"] .barra-interior {
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 10px 30px rgb(10 12 60 / 0.35);
+    transition: none;
   }
   .barra .barra-interior::before {
     content: "";
@@ -452,11 +448,7 @@ body {
     border-radius: inherit;
     pointer-events: none;
     background: linear-gradient(in oklab 110deg, rgb(31 59 214 / 0.92), rgb(100 36 166 / 0.92) 60%, rgb(138 21 82 / 0.92));
-    opacity: 0;
-    transition: opacity var(--t-media) var(--ease-salida);
-  }
-  .barra[data-scrolled="true"] .barra-interior::before {
-    opacity: 1;
+    opacity: var(--pildora-metal, 0);
   }
 }
 
