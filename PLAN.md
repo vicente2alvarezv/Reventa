@@ -235,6 +235,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] **Revisión legal fútbol:** confirmar si la tarifa de servicio cuenta como "precio superior" bajo la Ley 19.327; si cuenta, en fútbol la tarifa debe cobrarse al vendedor o ser 0. Además, las entradas de fútbol son nominativas con RUT: el cambio de titular requiere acuerdo con el club o la ticketera
 - [ ] Catálogo: 35 eventos, 22 vendedores y 91 entradas de demostración en 5 categorías (`lib/domain/categories.ts`); migración 0002 agrega `deporte`, subcategoría y regla de fútbol
 - [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
+- [ ] Celular (pendiente de la adaptación tipo app del 11-nov): login con código de 6 dígitos (`autocomplete="one-time-code"`) en vez de link mágico cuando llegue Supabase Auth (M2); "Mis entradas" con QR disponible sin internet (service worker) y botones Apple Wallet / Google Wallet (M4); probar el flujo completo en iPhone y Android reales y dentro del navegador de Instagram/TikTok
+- [ ] Hero del inicio en celular: con videos propios, agregar `poster` (imagen) por video; hoy se muestra un degradado de marca mientras cargan
 
 ## 13. Fuera de alcance
 App nativa (sí PWA), subastas, cripto, integración real con ticketeras, pagos en cuotas.
