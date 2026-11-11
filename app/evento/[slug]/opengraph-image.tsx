@@ -29,7 +29,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           {/* Logo "Perforación" (same shape as components/logo.tsx, drawn with boxes for the OG renderer) */}
           <div aria-label={BRAND.name} style={{ position: "relative", display: "flex", height: 66, borderRadius: 10, backgroundImage: "linear-gradient(180deg, #ffffff 0%, #eef0f9 40%, #c9cee3 62%, #f4f5fb 100%)", color: "#141a6e", fontSize: 44, fontWeight: 800, letterSpacing: -1.5 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 80 }}>Re</div>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 80, backgroundImage: "linear-gradient(120deg, rgba(31,59,214,0.16), rgba(100,36,166,0.13) 55%, rgba(138,21,82,0.16))" }}>
+              <span style={{ backgroundImage: "linear-gradient(120deg, #1f3bd6, #6424a6 55%, #8a1552)", backgroundClip: "text", color: "transparent" }}>Re</span>
+            </div>
             <div style={{ display: "flex", alignItems: "center", padding: "0 18px 0 16px", borderLeft: "3px dashed rgba(20,26,110,0.42)", margin: "12px 0", lineHeight: 1 }}>vent</div>
             <div style={{ position: "absolute", left: 71, top: -9, width: 18, height: 18, borderRadius: 9, background: "#2a3ac8" }} />
             <div style={{ position: "absolute", left: 71, bottom: -9, width: 18, height: 18, borderRadius: 9, background: "#3b2fb8" }} />
