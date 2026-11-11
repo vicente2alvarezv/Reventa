@@ -50,10 +50,11 @@ export function MotionToggle({ className = "" }: { className?: string }) {
 export function useRotation(length: number, ms = 3800) {
   const { paused } = useMotion();
   const [index, setIndex] = useState(0);
+  // A timeout per index, so a manual swipe gets a full interval before the next auto-advance.
   useEffect(() => {
     if (paused || length < 2) return;
-    const id = window.setInterval(() => setIndex((i) => (i + 1) % length), ms);
-    return () => window.clearInterval(id);
-  }, [paused, length, ms]);
+    const id = window.setTimeout(() => setIndex((i) => (i + 1) % length), ms);
+    return () => window.clearTimeout(id);
+  }, [paused, length, ms, index]);
   return [index, setIndex] as const;
 }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { EventRow, SearchForm } from "@/components/catalog";
 import { FeaturedRotator, type FeaturedItem } from "@/components/home/featured";
 import { HowItWorks } from "@/components/home/how-it-works";
-import { MotionProvider, MotionToggle } from "@/components/home/motion";
+import { MotionProvider } from "@/components/home/motion";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
 import { categoryIcons } from "@/lib/category-icons";
@@ -81,12 +81,9 @@ export default async function Home() {
             <h2 id="tendencia" className="display text-2xl sm:text-3xl">
               En tendencia
             </h2>
-            <div className="flex items-center gap-3">
-              <MotionToggle />
-              <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
-                Ver todos
-              </Link>
-            </div>
+            <Link href="/buscar" className="text-sm font-semibold underline underline-offset-4">
+              Ver todos
+            </Link>
           </div>
           <div className="mt-5">
             <PosterTape events={tape} />

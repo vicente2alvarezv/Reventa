@@ -207,6 +207,10 @@ body {
   to { transform: none; opacity: 1; }
 }
 .entra { animation: entra 420ms var(--ease-salida) both; }
+@keyframes entra-izq { from { transform: translateX(48px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes entra-der { from { transform: translateX(-48px); opacity: 0; } to { transform: none; opacity: 1; } }
+.entra-izq { animation: entra-izq 380ms var(--ease-salida) both; }
+.entra-der { animation: entra-der 380ms var(--ease-salida) both; }
 
 @keyframes flotar {
   0%, 100% { transform: translateY(0) rotate(var(--giro, 0deg)); }
@@ -226,6 +230,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cinta, .flotar, .palabra, .entra { animation: none !important; }
+  .cinta, .flotar, .palabra, .entra, .entra-izq, .entra-der { animation: none !important; }
   .cinta-marco { overflow-x: auto; }
 }

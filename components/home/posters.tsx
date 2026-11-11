@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { DragTape } from "@/components/home/drag-tape";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView } from "@/lib/domain/types";
@@ -48,7 +49,7 @@ export function Poster({ event, ink, hidden = false }: { event: EventSummary; in
   );
 }
 
-/** Infinite poster tape. The list is rendered twice; the copy is hidden from assistive tech. */
+/** Infinite, draggable poster tape. The list is rendered twice; the copy is hidden from assistive tech. */
 export function PosterTape({ events }: { events: EventSummary[] }) {
   const item = (e: EventSummary, i: number, hidden: boolean) => (
     <li key={`${hidden ? "b" : "a"}-${e.id}`} className="pr-4 sm:pr-5">
@@ -56,12 +57,10 @@ export function PosterTape({ events }: { events: EventSummary[] }) {
     </li>
   );
   return (
-    <div className="cinta-marco overflow-hidden py-3">
-      <ul className="cinta" style={{ ["--duracion" as string]: `${events.length * 6}s` }}>
-        {events.map((e, i) => item(e, i, false))}
-        {events.map((e, i) => item(e, i, true))}
-      </ul>
-    </div>
+    <DragTape label="Eventos en tendencia: desliza para ver más">
+      <ul className="flex">{events.map((e, i) => item(e, i, false))}</ul>
+      <ul className="flex" aria-hidden="true">{events.map((e, i) => item(e, i, true))}</ul>
+    </DragTape>
   );
 }
 

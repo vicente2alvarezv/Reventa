@@ -125,3 +125,48 @@ test("crear cuenta y publicar una entrada aparece en Mis publicaciones", async (
   await page.getByRole("link", { name: "Ver mis publicaciones" }).click();
   await expect(page.getByText("Los Picaflores: 20 años")).toBeVisible();
 });
+
+/** Real touch gesture on mobile (CDP touch events); mouse drag on desktop. */
+async function swipe(page: import("@playwright/test").Page, isMobile: boolean, from: { x: number; y: number }, to: { x: number; y: number }, steps = 10) {
+  const pts = Array.from({ length: steps + 1 }, (_, i) => ({ x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps }));
+  if (isMobile) {
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [pts[0]] });
+    for (const p of pts.slice(1)) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [p] });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } else {
+    await page.mouse.move(pts[0].x, pts[0].y);
+    await page.mouse.down();
+    for (const p of pts.slice(1)) await page.mouse.move(p.x, p.y);
+    await page.mouse.up();
+  }
+}
+
+test("la cinta de tendencias sigue al dedo y el destacado avanza uno por deslizamiento", async ({ page, isMobile }) => {
+  await page.goto("/");
+  const tape = page.getByRole("region", { name: /Eventos en tendencia/ });
+  await tape.scrollIntoViewIfNeeded();
+  const box = (await tape.boundingBox())!;
+  const offset = async () =>
+    tape.locator("> div").evaluate((el) => -new DOMMatrix(getComputedStyle(el).transform).m41);
+
+  // Drag 300 px to the left: the tape jumps ahead by about that much (plus momentum), and no link opens.
+  const y = box.y + box.height / 2;
+  const before = await offset();
+  await swipe(page, isMobile, { x: box.x + box.width - 20, y }, { x: box.x + box.width - 320, y });
+  const after = await offset();
+  const half = await tape.locator("> div").evaluate((el) => el.scrollWidth / 2);
+  expect((after - before + half) % half).toBeGreaterThan(240);
+  await expect(page).toHaveURL(/\/$/);
+
+  // Featured rotator: one swipe = one slide.
+  const dots = page.getByRole("group", { name: "Elegir evento destacado" }).getByRole("button");
+  const current = async () => dots.evaluateAll((els) => els.findIndex((b) => b.getAttribute("aria-current") === "true"));
+  const start = await current();
+  const featured = page.locator(".touch-pan-y").last();
+  await featured.scrollIntoViewIfNeeded();
+  const fb = (await featured.boundingBox())!;
+  await swipe(page, isMobile, { x: fb.x + fb.width * 0.8, y: fb.y + 40 }, { x: fb.x + fb.width * 0.2, y: fb.y + 42 }, 6);
+  expect(await current()).toBe((start + 1) % (await dots.count()));
+  await expect(page).toHaveURL(/\/$/);
+});
