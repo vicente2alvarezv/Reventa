@@ -8,7 +8,14 @@ export function HeaderShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const onScroll = () => el.setAttribute("data-scrolled", window.scrollY > 40 ? "true" : "false");
+    const phone = window.matchMedia("(max-width: 47.99rem)");
+    const onScroll = () => {
+      // Phones: keep the metal band until the page content fills the whole strip behind the
+      // header, so the band never fades over an empty strip. Desktop: unchanged (40 px).
+      const next = el.nextElementSibling;
+      const scrolled = phone.matches && next ? next.getBoundingClientRect().top <= 0 : window.scrollY > 40;
+      el.setAttribute("data-scrolled", scrolled ? "true" : "false");
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
