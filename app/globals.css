@@ -409,17 +409,18 @@ body {
    so it never jumps from a full-width band to a pill (and the Explorar panel,
    which hangs from it, never changes width and re-wraps its text). */
 @media (max-width: 47.99rem) {
-  .barra {
-    background: none;
-    background-color: transparent;
-    padding-block: 8px; /* the pill floats with room around it, at the top and when scrolled alike */
+  /* "Metal continuo": a metal band behind the pill, at the top and when scrolled alike. */
+  .barra,
+  .barra[data-scrolled="true"] {
+    background: linear-gradient(in oklab 150deg, var(--metal-cobalto) 0%, var(--metal-indigo) 38%, var(--metal-morado) 72%, var(--metal-granate) 100%);
+    padding-block: 8px; /* the pill floats with room around it */
   }
   .barra .barra-interior,
   .barra[data-scrolled="true"] .barra-interior {
     transform: none;
     border-radius: 999px;
-    background: linear-gradient(in oklab 110deg, rgb(31 59 214 / 0.9), rgb(100 36 166 / 0.9) 60%, rgb(138 21 82 / 0.9));
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18), 0 10px 30px rgb(10 12 60 / 0.35);
+    background: rgb(255 255 255 / 0.1);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.22), 0 8px 24px rgb(10 12 60 / 0.25);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     max-width: calc(100% - 24px);

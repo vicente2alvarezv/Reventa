@@ -10,7 +10,7 @@ export async function SiteHeader() {
   return (
     <>
       {DEMO_MODE && (
-        <p className="bg-celeste-fondo px-4 py-1.5 text-center text-xs font-semibold text-tinta">
+        <p className="bg-celeste-fondo px-4 py-1.5 text-center text-xs font-semibold text-tinta max-md:bg-metal-noche max-md:text-[0.75rem] max-md:text-white/72">
           Versión de demostración: los eventos y las entradas son ficticios y no se cobra nada.
         </p>
       )}
