@@ -21,7 +21,8 @@ let cached: z.infer<typeof schema> | null = null;
 
 export function serverEnv() {
   if (!cached) {
-    const parsed = schema.parse(process.env);
+    // Newer Supabase projects (and the Vercel integration) may name it SUPABASE_SECRET_KEY.
+    const parsed = schema.parse({ ...process.env, SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || undefined });
     if (parsed.AI_MODE === "claude" && !parsed.ANTHROPIC_API_KEY) {
       throw new Error("AI_MODE=claude needs ANTHROPIC_API_KEY");
     }
