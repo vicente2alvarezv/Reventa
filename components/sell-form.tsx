@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { GreenCheck } from "@/components/trust";
 import { verifyAndPublish } from "@/app/vender/actions";
 import { useAccount } from "@/lib/account";
@@ -180,16 +180,35 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   );
 }
 
+/**
+ * The form is long on a phone: after tapping Publicar the user is near the bottom. Bring the new
+ * card's heading into view (below the floating header) and move focus to it for screen readers.
+ */
+function useRevealHeading() {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    el.focus({ preventScroll: true });
+  }, []);
+  return ref;
+}
+
 /** Walks through the checks while the server works; the real result of each one comes after. */
 function Checking() {
   const [active, setActive] = useState(0);
+  const heading = useRevealHeading();
   useEffect(() => {
     const t = window.setInterval(() => setActive((a) => Math.min(CHECKS.length - 1, a + 1)), 1400);
     return () => window.clearInterval(t);
   }, []);
   return (
     <div className="rounded-control bg-blanco p-5 sm:p-6" aria-live="polite" aria-busy="true">
-      <h2 className="display text-2xl text-ultramar">Verificando tu entrada</h2>
+      <h2 ref={heading} tabIndex={-1} className="display scroll-mt-28 text-2xl text-ultramar focus:outline-none">
+        Verificando tu entrada
+      </h2>
       <p className="mt-1 text-sm text-tinta-suave">Toma unos segundos. No cierres esta página.</p>
       <ol className="mt-5 grid gap-3" aria-label="Revisiones">
         {CHECKS.map((label, i) => (
@@ -237,9 +256,12 @@ function Outcome({ result, onAgain }: { result: Extract<PublishResult, { ok: tru
       : result.decision === "revision"
         ? "Una persona del equipo la revisa. Verás el resultado en Mis publicaciones."
         : "No se publicó y no se cobró nada. Si crees que es un error, escríbenos y lo revisamos.";
+  const heading = useRevealHeading();
   return (
     <div className="rounded-control bg-blanco p-5 sm:p-6" role="status">
-      <h2 className="display text-2xl text-ultramar">{result.headline}</h2>
+      <h2 ref={heading} tabIndex={-1} className="display scroll-mt-28 text-2xl text-ultramar focus:outline-none">
+        {result.headline}
+      </h2>
       <p className="mt-2">{next}</p>
       {result.reasons.length > 0 && (
         <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">

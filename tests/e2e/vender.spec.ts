@@ -35,6 +35,8 @@ test("publicar: la entrada se verifica en segundos y queda publicada", async ({ 
   await fillSellForm(page, await png(code("OK", info)));
   await expect(page.getByRole("heading", { name: "Entrada verificada y publicada" })).toBeVisible({ timeout: 30_000 });
   expect(Date.now() - started).toBeLessThan(120_000); // PLAN: publishing in under 2 minutes
+  // On a phone the result's heading is brought into view, not left above the fold.
+  await expect(page.getByRole("heading", { name: "Entrada verificada y publicada" })).toBeInViewport();
   const steps = page.getByRole("list", { name: "Resultado de cada revisión" });
   await expect(steps.getByRole("listitem")).toHaveCount(4);
   await expect(steps.getByText("Código QR")).toBeVisible();
