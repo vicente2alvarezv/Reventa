@@ -38,6 +38,7 @@ create function storage.foldername(name text) returns text[] language sql immuta
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on all functions in schema auth to anon, authenticated, service_role;`);
 for (const f of files) {
@@ -243,6 +244,20 @@ if (hasOffers) {
   const sold = (await db.query(`select (select status from public.listings where id = '${LI}') as l, (select status from public.offers where id = '${second}') as o`)).rows[0];
   if (sold.l === "vendida" && sold.o === "pagada") ok("offer → accept → pay sells the listing");
   else fail(`after payment ${JSON.stringify(sold)}`);
+
+  await db.exec(`set role anon`);
+  try {
+    for (const fn of ["public.my_offers()", "public.expire_offers()"]) {
+      try {
+        await db.query(`select * from ${fn}`);
+        fail(`anonymous visitors can call ${fn}`);
+      } catch {
+        ok(`anonymous visitors cannot call ${fn}`);
+      }
+    }
+  } finally {
+    await db.exec(`reset role`);
+  }
 }
 
 if (!process.argv.slice(2).length) {
