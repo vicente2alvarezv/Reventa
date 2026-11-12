@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
 import { RealAccountHeader, RealListings, SignInPrompt } from "@/components/account-panel";
+import { RealOffers } from "@/components/real-offers";
 import { signOut, useAccount, type AccountView } from "@/lib/account";
 import { isSupabaseConfigured } from "@/lib/config";
 import { accountStore, ownListingsStore, type OwnListing } from "@/lib/local-store";
@@ -106,10 +107,13 @@ export function MyProfile() {
         </div>
       </section>
 
+      {account?.mode === "real" && <RealOffers />}
+
+      {(account?.mode !== "real" || offers.length > 0) && (
       <section className="calma" aria-labelledby={`${id}-ofertas`}>
         <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
           <h2 id={`${id}-ofertas`} className="display text-2xl text-ultramar sm:text-3xl">
-            Mis ofertas
+            {account?.mode === "real" ? "Ofertas en entradas de ejemplo" : "Mis ofertas"}
           </h2>
           <p className="mt-1 text-sm text-tinta-suave">En esta demo, el vendedor responde solo a los pocos segundos.</p>
 
@@ -145,6 +149,7 @@ export function MyProfile() {
           </div>
         </div>
       </section>
+      )}
     </>
   );
 }

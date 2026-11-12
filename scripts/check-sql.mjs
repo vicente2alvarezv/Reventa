@@ -157,6 +157,94 @@ if (hasM2) {
   else fail("admin cannot read verifications");
 }
 
+// M3-lite: real offers (only when 0005 is applied) ---------------------------------------------
+const hasOffers = (await db.query(`select to_regclass('public.offers') is not null as yes`)).rows[0].yes;
+if (hasOffers) {
+  const SELLER = "00000000-0000-0000-0000-0000000000b1";
+  const BUYER = "00000000-0000-0000-0000-0000000000b2";
+  const OTHER = "00000000-0000-0000-0000-0000000000b3";
+  const EV = "10000000-0000-0000-0000-0000000000f1";
+  const TT = "20000000-0000-0000-0000-0000000000f1";
+  const LI = "30000000-0000-0000-0000-0000000000f1";
+  const LI_FUT = "30000000-0000-0000-0000-0000000000f2";
+  await db.exec(`insert into auth.users(id, email, email_confirmed_at) values ('${SELLER}','s@x.cl',now()),('${BUYER}','b@x.cl',now()),('${OTHER}','o@x.cl',now());
+    insert into public.events(id,slug,name,category,venue,city,starts_at,cap_pct) values ('${EV}','ofertas','Ofertas','concierto','V','Santiago',now() + interval '10 days',10);
+    insert into public.ticket_types(id,event_id,name,official_price) values ('${TT}','${EV}','General',20000);
+    insert into public.listings(id,event_id,ticket_type_id,seller_id,price,paid_price,status) values ('${LI}','${EV}','${TT}','${SELLER}',20000,20000,'publicada');
+    insert into public.events(id,slug,name,category,venue,city,starts_at,cap_pct,regulated) values ('10000000-0000-0000-0000-0000000000f2','clasico','Clásico','deporte','Estadio','Santiago',now() + interval '10 days',10,'ley_19327');
+    insert into public.ticket_types(id,event_id,name,official_price) values ('20000000-0000-0000-0000-0000000000f2','10000000-0000-0000-0000-0000000000f2','Galería',12000);
+    insert into public.listings(id,event_id,ticket_type_id,seller_id,price,paid_price,status) values ('${LI_FUT}','10000000-0000-0000-0000-0000000000f2','20000000-0000-0000-0000-0000000000f2','${SELLER}',12000,12000,'publicada');`);
+
+  let offerId;
+  await as(BUYER, async () => {
+    offerId = (await db.query(`select public.make_offer('${LI}', 16000) as id`)).rows[0].id;
+    ok("buyer makes an offer on a real listing");
+  });
+  await as(SELLER, () => rejects("seller cannot offer on their own listing", `select public.make_offer('${LI}', 16000)`));
+  await as(BUYER, () => rejects("one open offer per listing and buyer", `select public.make_offer('${LI}', 17000)`));
+  await as(OTHER, () => rejects("offers below 30% are refused", `select public.make_offer('${LI}', 5000)`));
+  await as(OTHER, () => rejects("football offers above the official price are refused (Ley 19.327)", `select public.make_offer('${LI_FUT}', 12500)`));
+  await as(OTHER, () => rejects("nobody can insert offers directly", `insert into public.offers(listing_id,buyer_id,seller_id,amount,expires_at) values ('${LI}','${OTHER}','${SELLER}',19000,now()+interval '1 hour')`));
+
+  await as(OTHER, async () => {
+    const n = (await db.query(`select count(*)::int as n from public.offers`)).rows[0].n;
+    const feed = (await db.query(`select count(*)::int as n from public.my_offers()`)).rows[0].n;
+    if (n === 0 && feed === 0) ok("third parties do not see other people's offers");
+    else fail("a third party sees offers");
+  });
+  await as(SELLER, async () => {
+    const rows = (await db.query(`select role, status, counterpart from public.my_offers()`)).rows;
+    if (rows.length === 1 && rows[0].role === "vendedor" && rows[0].status === "pendiente") ok("seller sees the offer they received");
+    else fail(`seller feed ${JSON.stringify(rows)}`);
+  });
+  await as(BUYER, () => rejects("the buyer cannot accept their own offer", `select public.respond_offer('${offerId}', 'aceptar')`));
+  await as(SELLER, () => rejects("a counter must be between the offer and the listing price", `select public.respond_offer('${offerId}', 'contraofertar', 25000)`));
+  await as(SELLER, async () => {
+    await db.exec(`select public.respond_offer('${offerId}', 'contraofertar', 18000)`);
+    ok("seller counters");
+  });
+  await as(SELLER, () => rejects("an offer is answered only once", `select public.respond_offer('${offerId}', 'aceptar')`));
+  await as(BUYER, async () => {
+    await db.exec(`select public.buyer_offer_action('${offerId}', 'aceptar_contra')`);
+    const o = (await db.query(`select status, amount from public.offers where id = '${offerId}'`)).rows[0];
+    if (o.status === "aceptada" && o.amount === 18000) ok("buyer accepts the counter: agreed at the counter amount");
+    else fail(`after counter ${JSON.stringify(o)}`);
+  });
+  const reserved = (await db.query(`select status from public.listings where id = '${LI}'`)).rows[0].status;
+  if (reserved === "reservada") ok("an accepted offer reserves the listing");
+  else fail(`listing is ${reserved}`);
+  await as(OTHER, async () => {
+    const visible = (await db.query(`select count(*)::int as n from public.listings where id = '${LI}'`)).rows[0].n;
+    if (visible === 0) ok("a reserved listing leaves the public catalog");
+    else fail("reserved listing still public");
+  });
+  await as(OTHER, () => rejects("nobody can offer on a reserved listing", `select public.make_offer('${LI}', 19000)`));
+
+  // Expiry: an accepted offer not paid in 15 minutes frees the listing.
+  await db.exec(`update public.offers set expires_at = now() - interval '1 minute' where id = '${offerId}'`);
+  await as(BUYER, () => rejects("an expired acceptance cannot be paid", `select public.buyer_offer_action('${offerId}', 'pagar')`));
+  // The failed call rolled back with its error; the next read (the Mi perfil feed) applies the expiry.
+  await as(BUYER, () => db.query(`select * from public.my_offers()`));
+  const back = (await db.query(`select (select status from public.listings where id = '${LI}') as l, (select status from public.offers where id = '${offerId}') as o`)).rows[0];
+  if (back.l === "publicada" && back.o === "vencida") ok("unpaid acceptance expires and the listing goes back on sale");
+  else fail(`after expiry ${JSON.stringify(back)}`);
+
+  // Full happy path: offer → accept → pay.
+  let second;
+  await as(OTHER, async () => {
+    second = (await db.query(`select public.make_offer('${LI}', 19000) as id`)).rows[0].id;
+  });
+  await as(SELLER, async () => {
+    await db.exec(`select public.respond_offer('${second}', 'aceptar')`);
+  });
+  await as(OTHER, async () => {
+    await db.exec(`select public.buyer_offer_action('${second}', 'pagar')`);
+  });
+  const sold = (await db.query(`select (select status from public.listings where id = '${LI}') as l, (select status from public.offers where id = '${second}') as o`)).rows[0];
+  if (sold.l === "vendida" && sold.o === "pagada") ok("offer → accept → pay sells the listing");
+  else fail(`after payment ${JSON.stringify(sold)}`);
+}
+
 if (!process.argv.slice(2).length) {
   const seed = readFileSync("supabase/seed.sql", "utf8");
   await db.exec(seed);

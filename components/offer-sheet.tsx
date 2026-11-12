@@ -1,9 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useTransition } from "react";
+import { useAccount } from "@/lib/account";
+import { isSupabaseConfigured } from "@/lib/config";
 import { minOffer, offerErrorMessage, offerTotal, parseClp, validateOffer } from "@/lib/domain/offers";
 import { formatCLP } from "@/lib/domain/pricing";
+import { isRealListingId, makeOffer } from "@/lib/offers-real";
 import { sendOffer } from "@/lib/offers-store";
 
 export interface OfferTarget {
@@ -24,6 +27,11 @@ export function OfferButton({ target }: { target: OfferTarget }) {
   const [raw, setRaw] = useState("");
   const [touched, setTouched] = useState(false);
   const [sent, setSent] = useState(false);
+  const [serverError, setServerError] = useState("");
+  const [pending, start] = useTransition();
+  const account = useAccount();
+  // Real listings (published by real users) get real offers; demo listings keep the simulated seller.
+  const real = isSupabaseConfigured() && isRealListingId(target.listingId);
 
   const amount = parseClp(raw);
   const maxAmount = target.maxAmount ?? null;
@@ -35,6 +43,7 @@ export function OfferButton({ target }: { target: OfferTarget }) {
     setRaw("");
     setTouched(false);
     setSent(false);
+    setServerError("");
     dialog.current?.showModal();
   };
   const close = () => dialog.current?.close();
@@ -43,11 +52,21 @@ export function OfferButton({ target }: { target: OfferTarget }) {
     e.preventDefault();
     setTouched(true);
     if (!valid) return;
+    if (real) {
+      start(async () => {
+        setServerError("");
+        const r = await makeOffer(target.listingId, amount);
+        if (r.ok) setSent(true);
+        else setServerError(r.error);
+      });
+      return;
+    }
     const { listingPrice, maxAmount: _max, ...rest } = target;
     void _max;
     sendOffer({ ...rest, listingPrice, amount });
     setSent(true);
   };
+  const needsLogin = real && account === null;
 
   return (
     <>
@@ -85,8 +104,9 @@ export function OfferButton({ target }: { target: OfferTarget }) {
           {sent ? (
             <div className="mt-5">
               <p>
-                Le avisamos a {target.sellerName}. Tiene 2 horas para aceptar, rechazar o proponerte otro monto. No se te cobra nada
-                hasta que aceptes y pagues.
+                {real
+                  ? `${target.sellerName} la verá en su perfil y tiene hasta 2 horas para aceptar, rechazar o proponerte otro monto. La respuesta aparece en Mi perfil. No se te cobra nada hasta que aceptes y pagues.`
+                  : `Le avisamos a ${target.sellerName}. Tiene 2 horas para aceptar, rechazar o proponerte otro monto. No se te cobra nada hasta que aceptes y pagues.`}
               </p>
               <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 <Link href="/mi-perfil" className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
@@ -96,6 +116,16 @@ export function OfferButton({ target }: { target: OfferTarget }) {
                   Seguir mirando
                 </button>
               </div>
+            </div>
+          ) : needsLogin ? (
+            <div className="mt-5">
+              <p>Para ofertar entra con tu correo: toma un minuto y vuelves directo a esta entrada.</p>
+              <Link
+                href={`/entrar?next=${encodeURIComponent(`/evento/${target.eventSlug}`)}`}
+                className="mt-5 grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco"
+              >
+                Entrar para ofertar
+              </Link>
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="mt-5">
@@ -134,8 +164,13 @@ export function OfferButton({ target }: { target: OfferTarget }) {
                 <dd className="display-condensada border-t border-linea pt-1 text-right text-2xl text-ultramar">{b ? formatCLP(b.total) : "—"}</dd>
               </dl>
 
-              <button type="submit" className="mt-5 h-14 w-full rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60" disabled={!valid}>
-                {b ? `Ofrecer ${formatCLP(b.price)} (pagas ${formatCLP(b.total)})` : "Enviar oferta"}
+              {serverError && (
+                <p role="alert" className="mt-4 rounded-control bg-rosa-suave px-4 py-3 text-sm font-semibold">
+                  {serverError}
+                </p>
+              )}
+              <button type="submit" className="mt-5 h-14 w-full rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60" disabled={!valid || pending}>
+                {pending ? "Enviando…" : b ? `Ofrecer ${formatCLP(b.price)} (pagas ${formatCLP(b.total)})` : "Enviar oferta"}
               </button>
               <p className="mt-2 text-center text-sm text-tinta-suave">No se cobra nada al ofertar.</p>
             </form>

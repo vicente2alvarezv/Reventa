@@ -46,7 +46,7 @@ export interface MyListing {
   eventName: string;
   ticketType: string;
   price: number;
-  status: "publicada" | "revision" | "rechazada" | "retirada" | "vendida";
+  status: "publicada" | "reservada" | "revision" | "rechazada" | "retirada" | "vendida";
   reasons: string[];
   createdAt: string;
 }
@@ -71,7 +71,7 @@ export async function myListings(): Promise<MyListing[]> {
     if (!ev || !tt) return [];
     const ver = (l.verifications as { reasons: string[]; review_note: string | null }[] | null)?.[0];
     const status: MyListing["status"] =
-      l.status === "publicada" || l.status === "reservada" ? "publicada" : l.status === "revision_manual" || l.status === "verificando" ? "revision" : l.status === "vendida" || l.status === "reemitida" || l.status === "pagada" ? "vendida" : l.status === "retirada" ? "retirada" : "rechazada";
+      l.status === "publicada" ? "publicada" : l.status === "reservada" ? "reservada" : l.status === "revision_manual" || l.status === "verificando" ? "revision" : l.status === "vendida" || l.status === "reemitida" || l.status === "pagada" ? "vendida" : l.status === "retirada" ? "retirada" : "rechazada";
     const reasons = [...(ver?.reasons ?? []), ...(ver?.review_note ? [ver.review_note] : [])];
     return [{ id: l.id, eventSlug: ev.slug, eventName: ev.name, ticketType: tt.name, price: l.price, status, reasons, createdAt: l.created_at }];
   });

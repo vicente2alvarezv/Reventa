@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { promisify } from "node:util";
 import { PGlite } from "@electric-sql/pglite";
 import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
@@ -9,6 +10,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
  * served over the wire protocol, with a minimal Supabase auth/storage stub.
  */
 const run = promisify(execFile);
+const MIGRATIONS = readdirSync("supabase/migrations").filter((f) => /^\d{4}_.+\.sql$/.test(f)).length;
 const PORT = 54329;
 let db: PGlite;
 let server: PGLiteSocketServer;
@@ -41,7 +43,7 @@ describe("scripts/migrate.mjs", () => {
     expect(first.stdout).toContain("applied 0001_catalog.sql");
     expect(first.stdout).toContain("applied 0004_accounts_verification.sql");
     const applied = await db.query<{ n: number }>("select count(*)::int as n from revent_meta.migrations");
-    expect(applied.rows[0].n).toBe(4);
+    expect(applied.rows[0].n).toBe(MIGRATIONS);
     const events = await db.query<{ n: number }>("select count(*)::int as n from public.events");
     expect(events.rows[0].n).toBeGreaterThanOrEqual(30);
   }, 60_000);
@@ -49,7 +51,7 @@ describe("scripts/migrate.mjs", () => {
   it("is a no-op the second time (and re-seeds safely)", async () => {
     const second = await migrate();
     expect(second.stdout).not.toContain("applied");
-    expect(second.stdout).toContain("up to date (4 migrations)");
+    expect(second.stdout).toContain(`up to date (${MIGRATIONS} migrations)`);
   }, 60_000);
 
   it("skips cleanly without a database URL", async () => {

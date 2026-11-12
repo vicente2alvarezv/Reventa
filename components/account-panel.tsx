@@ -182,6 +182,7 @@ function PhoneVerification({ phone }: { phone: string }) {
 
 const statusChip: Record<MyListing["status"], { label: string; cls: string }> = {
   publicada: { label: "Verificada y publicada", cls: "bg-verde-fondo text-verde" },
+  reservada: { label: "Reservada: esperando el pago", cls: "bg-celeste-fondo text-ultramar" },
   revision: { label: "En revisión", cls: "bg-celeste-fondo text-ultramar" },
   rechazada: { label: "No publicada", cls: "bg-rosa-suave text-tinta" },
   retirada: { label: "Retirada", cls: "bg-hielo text-tinta-suave" },
