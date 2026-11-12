@@ -63,7 +63,7 @@ describe("parseClp", () => {
 
 describe("offerTotal", () => {
   it("adds the same service fee as a purchase", () => {
-    expect(offerTotal(15000)).toEqual({ price: 15000, fee: 1500, total: 16500 });
+    expect(offerTotal(15000)).toEqual({ price: 15000, fee: 2990, total: 17990 });
   });
 });
 

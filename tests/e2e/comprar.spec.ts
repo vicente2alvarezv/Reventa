@@ -10,7 +10,7 @@ test("desde WhatsApp: evento → entrada → revisar compra con el total final",
   await page.getByRole("button", { name: /Cancha general/ }).click();
   await expect(page.getByRole("link", { name: /^Comprar por/ })).toHaveCount(3);
 
-  const buy = page.getByRole("link", { name: "Comprar por $70.400" });
+  const buy = page.getByRole("link", { name: "Comprar por $69.120" });
   await buy.click();
   await expect(page.getByRole("heading", { name: "Revisa tu compra" })).toBeVisible();
   await expect(page.getByText("Total a pagar")).toBeVisible();
@@ -90,8 +90,8 @@ test("ofrecer un monto: total en vivo, validación y aparece en Mis ofertas", as
   await expect(dialog.getByText(/La oferta mínima es/)).toBeVisible();
 
   await input.fill("35000");
-  await expect(dialog.getByText("$38.500", { exact: true })).toBeVisible(); // 35.000 + 3.500 fee
-  await dialog.getByRole("button", { name: "Ofrecer $35.000 (pagas $38.500)" }).click();
+  await expect(dialog.getByText("$37.990", { exact: true })).toBeVisible(); // 35.000 + 2.990 fee
+  await dialog.getByRole("button", { name: "Ofrecer $35.000 (pagas $37.990)" }).click();
   await expect(page.getByRole("dialog", { name: "Oferta enviada" })).toBeVisible();
 
   await page.getByRole("link", { name: "Ver mis ofertas" }).click();

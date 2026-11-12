@@ -5,9 +5,16 @@
 
 export type FeeConfig =
   | { model: "percent"; pct: number }
-  | { model: "fixed"; amount: number };
+  | { model: "fixed"; amount: number }
+  /** The larger of a fixed floor and a percentage: fixed for cheap tickets, proportional above. */
+  | { model: "floor"; min: number; pct: number };
 
-export const DEFAULT_FEE: FeeConfig = { model: "percent", pct: 10 };
+/**
+ * Service fee (decided 12-nov-2026, see docs/tarifa.md): $2.990, or 8% when that is more.
+ * Up to ~$37.375 every ticket pays the same $2.990; above, 8%. Continuous: no price where
+ * a few pesos more on the ticket jumps the fee. Mirrored in SQL by public.service_fee().
+ */
+export const DEFAULT_FEE: FeeConfig = { model: "floor", min: 2990, pct: 8 };
 export const DEFAULT_CAP_PCT = 10;
 
 export type FairnessLevel = "bajo" | "en_rango" | "sobre";
@@ -35,8 +42,12 @@ export function serviceFee(price: number, fee: FeeConfig = DEFAULT_FEE): number 
     return fee.amount;
   }
   if (fee.pct < 0 || fee.pct > 100) throw new RangeError("fee.pct out of range");
-  const raw = (price * fee.pct) / 100;
-  return Math.ceil(raw / 10) * 10;
+  const pct = Math.ceil((price * fee.pct) / 100 / 10) * 10;
+  if (fee.model === "floor") {
+    assertClp(fee.min, "fee.min");
+    return Math.max(fee.min, pct);
+  }
+  return pct;
 }
 
 export interface PriceBreakdown {

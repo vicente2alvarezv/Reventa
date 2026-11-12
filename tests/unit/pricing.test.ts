@@ -12,9 +12,19 @@ import {
 
 describe("serviceFee", () => {
   it("applies percent fee rounded up to $10", () => {
-    expect(serviceFee(64000)).toBe(6400);
+    expect(serviceFee(64000, { model: "percent", pct: 10 })).toBe(6400);
     expect(serviceFee(19990, { model: "percent", pct: 12 })).toBe(2400); // 2398.8 → 2400
-    expect(serviceFee(15001)).toBe(1510);
+    expect(serviceFee(15001, { model: "percent", pct: 10 })).toBe(1510);
+  });
+  it("default: $2.990 or 8%, whichever is larger — no jump at any price", () => {
+    expect(serviceFee(12000)).toBe(2990);
+    expect(serviceFee(25500)).toBe(2990); // the gala
+    expect(serviceFee(37370)).toBe(2990);
+    expect(serviceFee(37380)).toBe(3000); // 8% = 2990.4 → rounded up to $3.000
+    expect(serviceFee(64000)).toBe(5120);
+    expect(serviceFee(189000)).toBe(15120);
+    // Continuity: one more peso never adds more than $10 + 8% of it.
+    for (let p = 30000; p < 60000; p += 10) expect(serviceFee(p + 10) - serviceFee(p)).toBeLessThanOrEqual(10);
   });
   it("applies fixed fee regardless of price", () => {
     expect(serviceFee(15000, { model: "fixed", amount: 2990 })).toBe(2990);
@@ -30,7 +40,7 @@ describe("serviceFee", () => {
 describe("priceBreakdown", () => {
   it("total is always price + fee", () => {
     const b = priceBreakdown(42000);
-    expect(b).toEqual({ price: 42000, fee: 4200, total: 46200 });
+    expect(b).toEqual({ price: 42000, fee: 3360, total: 45360 });
   });
 });
 
