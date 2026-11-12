@@ -98,6 +98,8 @@ export interface SuggestionInput {
   activePrices: number[];
   daysToEvent: number;
   soldOut: boolean;
+  /** Ley 19.327 events: the suggestion can never exceed the official price. */
+  regulated?: boolean;
 }
 
 export interface PriceSuggestion {
@@ -123,7 +125,7 @@ const round100 = (n: number) => Math.round(n / 100) * 100;
  * never exceeds the cap.
  */
 export function suggestPrice(input: SuggestionInput): PriceSuggestion {
-  const cap = priceCap(input.paidPrice, input.capPct ?? DEFAULT_CAP_PCT);
+  const cap = effectiveCap(input.paidPrice, input.capPct ?? DEFAULT_CAP_PCT, input.officialPrice, input.regulated ?? false);
   const market = median(input.activePrices);
   let anchor = input.officialPrice;
   let reason = "Basado en el precio oficial.";

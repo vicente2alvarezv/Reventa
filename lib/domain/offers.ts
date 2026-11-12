@@ -36,25 +36,42 @@ export interface Offer {
   rounds: number;
 }
 
-/** No maximum: a buyer may offer above the listing price if they want to. */
-export type OfferError = "no_entero" | "muy_bajo";
+/**
+ * No maximum in general: a buyer may offer above the listing price if they want to.
+ * The exception is a legal ceiling (`maxAmount`): professional football (Ley 19.327)
+ * can never be resold above the official price, and an offer is a resale price too.
+ */
+export type OfferError = "no_entero" | "muy_bajo" | "sobre_maximo";
 
 export function minOffer(listingPrice: number): number {
   return Math.ceil((listingPrice * OFFER_MIN_RATIO) / 100) * 100;
 }
 
-export function validateOffer(amount: number, listingPrice: number): OfferError | null {
+/** Legal ceiling for an offer on this listing, or null when there is none. */
+export function maxOffer(regulated: boolean, officialPrice: number): number | null {
+  return regulated ? officialPrice : null;
+}
+
+export function validateOffer(amount: number, listingPrice: number, maxAmount: number | null = null): OfferError | null {
   if (!Number.isInteger(amount) || amount <= 0) return "no_entero";
   if (amount < minOffer(listingPrice)) return "muy_bajo";
+  if (maxAmount !== null && amount > maxAmount) return "sobre_maximo";
   return null;
 }
 
-export function offerErrorMessage(error: OfferError, listingPrice: number, fmt: (n: number) => string): string {
+export function offerErrorMessage(
+  error: OfferError,
+  listingPrice: number,
+  fmt: (n: number) => string,
+  maxAmount: number | null = null,
+): string {
   switch (error) {
     case "no_entero":
       return "Escribe un monto en pesos, sin puntos ni decimales.";
     case "muy_bajo":
       return `La oferta mínima es ${fmt(minOffer(listingPrice))}.`;
+    case "sobre_maximo":
+      return `Por ley, esta entrada no se puede pagar sobre el precio oficial: ofrece hasta ${fmt(maxAmount ?? listingPrice)}.`;
   }
 }
 

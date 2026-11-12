@@ -13,6 +13,8 @@ export interface OfferTarget {
   ticketType: string;
   sellerName: string;
   listingPrice: number;
+  /** Legal ceiling (Ley 19.327: the official price), or null when offers have no maximum. */
+  maxAmount?: number | null;
 }
 
 /** Secondary action next to "Comprar": opens a sheet to type an amount and see the total live. */
@@ -24,7 +26,8 @@ export function OfferButton({ target }: { target: OfferTarget }) {
   const [sent, setSent] = useState(false);
 
   const amount = parseClp(raw);
-  const error = raw ? validateOffer(amount, target.listingPrice) : null;
+  const maxAmount = target.maxAmount ?? null;
+  const error = raw ? validateOffer(amount, target.listingPrice, maxAmount) : null;
   const valid = raw !== "" && error === null;
   const b = valid ? offerTotal(amount) : null;
 
@@ -40,7 +43,8 @@ export function OfferButton({ target }: { target: OfferTarget }) {
     e.preventDefault();
     setTouched(true);
     if (!valid) return;
-    const { listingPrice, ...rest } = target;
+    const { listingPrice, maxAmount: _max, ...rest } = target;
+    void _max;
     sendOffer({ ...rest, listingPrice, amount });
     setSent(true);
   };
@@ -115,8 +119,10 @@ export function OfferButton({ target }: { target: OfferTarget }) {
               </div>
               <p id={`${titleId}-ayuda`} className={`mt-2 text-sm ${touched && error ? "font-semibold text-tinta" : "text-tinta-suave"}`} aria-live="polite">
                 {touched && error
-                  ? offerErrorMessage(error, target.listingPrice, formatCLP)
-                  : `Desde ${formatCLP(minOffer(target.listingPrice))}. Es lo que recibe el vendedor; tú pagas esto más la tarifa de servicio.`}
+                  ? offerErrorMessage(error, target.listingPrice, formatCLP, maxAmount)
+                  : maxAmount !== null
+                    ? `Entre ${formatCLP(minOffer(target.listingPrice))} y ${formatCLP(maxAmount)} (precio oficial, por ley). Es lo que recibe el vendedor; tú pagas esto más la tarifa de servicio.`
+                    : `Desde ${formatCLP(minOffer(target.listingPrice))}. Es lo que recibe el vendedor; tú pagas esto más la tarifa de servicio.`}
               </p>
 
               <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1.5 rounded-control bg-hielo p-4 text-sm">

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { eventLabel } from "@/lib/domain/categories";
+import { maxOffer } from "@/lib/domain/offers";
 import { priceBreakdown, formatCLP } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView, TicketType } from "@/lib/domain/types";
 import { dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
@@ -120,11 +121,14 @@ export function TicketStub({
   eventSlug,
   eventName,
   showSeller = true,
+  regulated = false,
 }: {
   listing: ListingView;
   eventSlug: string;
   eventName: string;
   showSeller?: boolean;
+  /** Ley 19.327 (professional football): offers are capped at the official price. */
+  regulated?: boolean;
 }) {
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
@@ -169,6 +173,7 @@ export function TicketStub({
             ticketType: t.name,
             sellerName: listing.seller.displayName,
             listingPrice: listing.price,
+            maxAmount: maxOffer(regulated, t.officialPrice),
           }}
         />
       </div>

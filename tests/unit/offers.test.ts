@@ -4,7 +4,9 @@ import {
   applySellerAnswer,
   createOffer,
   expire,
+  maxOffer,
   minOffer,
+  offerErrorMessage,
   offerTotal,
   parseClp,
   PAY_WINDOW_MS,
@@ -34,6 +36,17 @@ describe("validateOffer", () => {
     expect(validateOffer(5900, 20000)).toBe("muy_bajo");
     expect(validateOffer(15000.5, 20000)).toBe("no_entero");
     expect(validateOffer(NaN, 20000)).toBe("no_entero");
+  });
+  it("football (Ley 19.327): never above the official price", () => {
+    const max = maxOffer(true, 20000);
+    expect(max).toBe(20000);
+    expect(validateOffer(20000, 18000, max)).toBeNull();
+    expect(validateOffer(20010, 18000, max)).toBe("sobre_maximo");
+    expect(offerErrorMessage("sobre_maximo", 18000, (n) => `$${n}`, max)).toContain("$20000");
+  });
+  it("other events have no maximum", () => {
+    expect(maxOffer(false, 20000)).toBeNull();
+    expect(validateOffer(99000, 20000, maxOffer(false, 20000))).toBeNull();
   });
   it("minimum rounds up to $100", () => {
     expect(minOffer(16500)).toBe(5000);

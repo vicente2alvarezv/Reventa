@@ -76,6 +76,12 @@ describe("suggestPrice", () => {
     expect(s.recommended).toBeLessThanOrEqual(s.cap);
     expect(s.max).toBeLessThanOrEqual(s.cap);
   });
+  it("regulated events never suggest above the official price, even sold out", () => {
+    const s = suggestPrice({ ...base, regulated: true, activePrices: [40000], soldOut: true });
+    expect(s.cap).toBe(40000);
+    expect(s.recommended).toBeLessThanOrEqual(40000);
+    expect(s.max).toBeLessThanOrEqual(40000);
+  });
   it("discounts close to the date with high supply", () => {
     const far = suggestPrice({ ...base, activePrices: [40000, 40000, 40000] });
     const near = suggestPrice({ ...base, activePrices: [40000, 40000, 40000], daysToEvent: 2 });

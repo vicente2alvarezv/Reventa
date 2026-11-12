@@ -30,7 +30,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const paid = parseClp(paidRaw);
   const price = parseClp(priceRaw);
   const cap = ev && type && paid > 0 ? effectiveCap(paid, ev.capPct, type.officialPrice, ev.regulated) : null;
-  const tip = type && paid > 0 && ev ? suggestPrice({ officialPrice: type.officialPrice, paidPrice: paid, capPct: ev.capPct, activePrices: [], daysToEvent: 30, soldOut: false }) : null;
+  const tip = type && paid > 0 && ev ? suggestPrice({ officialPrice: type.officialPrice, paidPrice: paid, capPct: ev.capPct, activePrices: [], daysToEvent: 30, soldOut: false, regulated: ev.regulated }) : null;
   const overCap = cap !== null && price > cap;
   const ready = !!ev && !!type && paid > 0 && price > 0 && !overCap && !!file;
 

@@ -152,7 +152,7 @@ export default async function SellerPage({ params }: PageProps<"/vendedor/[id]">
                       {event.name}
                     </Link>
                     <div className="rounded-boleto shadow-[0_0_0_1px_var(--linea)]">
-                      <TicketStub listing={listing} eventSlug={event.slug} eventName={event.name} showSeller={false} />
+                      <TicketStub listing={listing} eventSlug={event.slug} eventName={event.name} showSeller={false} regulated={event.regulated === "ley_19327"} />
                     </div>
                   </li>
                 ))}

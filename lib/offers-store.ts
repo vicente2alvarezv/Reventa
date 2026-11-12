@@ -5,7 +5,7 @@
  * In M3 this is replaced by the `offers` table behind Server Actions.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { applySellerAnswer, createOffer, expire, type Offer } from "@/lib/domain/offers";
+import { applySellerAnswer, createOffer, expire, markPaid, type Offer } from "@/lib/domain/offers";
 
 const KEY = "revende.ofertas.v1";
 /** In the demo the "seller" answers on their own after a few seconds. */
@@ -80,6 +80,23 @@ export function saveOffer(offer: Offer) {
 
 export function updateOffer(id: string, fn: (o: Offer) => Offer) {
   write(snapshot().map((o) => (o.id === id ? fn(o) : o)));
+}
+
+/**
+ * Pays an accepted offer only if it is still payable right now. The list on screen can be up to a
+ * second stale, so the expiry is re-checked here instead of trusting the rendered status.
+ */
+export function payAcceptedOffer(id: string, now: number, pay: (offer: Offer) => void): boolean {
+  const current = snapshot().find((o) => o.id === id);
+  if (!current) return false;
+  const fresh = expire(current, now);
+  if (fresh.status !== "aceptada") {
+    if (fresh !== current) updateOffer(id, () => fresh);
+    return false;
+  }
+  pay(fresh);
+  updateOffer(id, (o) => markPaid(o, now));
+  return true;
 }
 
 export function newOfferId(): string {

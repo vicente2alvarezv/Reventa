@@ -123,6 +123,31 @@ test("fútbol profesional nunca supera el precio oficial", async ({ page }) => {
   await expect(page.getByText(/Sobre el precio oficial/)).toHaveCount(0);
 });
 
+test("fútbol profesional: una oferta tampoco puede superar el precio oficial", async ({ page }) => {
+  await page.goto("/evento/deportes-cordillera-vs-union-pacifico");
+  await page.getByRole("button", { name: /Galería Norte/ }).click().catch(() => {});
+  const stub = page.getByRole("article", { name: /^Galería Norte/ }).first();
+  await stub.getByRole("button", { name: "Ofrecer" }).click();
+  const dialog = page.getByRole("dialog", { name: "Ofrece tu monto" });
+  await expect(dialog.getByText(/precio oficial, por ley/)).toBeVisible();
+  const input = dialog.getByLabel("Tu oferta por la entrada");
+  await input.fill("15000");
+  await input.blur();
+  await expect(dialog.getByText(/ofrece hasta \$12\.000/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Enviar oferta" })).toBeDisabled();
+  await input.fill("12000");
+  await expect(dialog.getByRole("button", { name: /^Ofrecer \$12\.000/ })).toBeEnabled();
+});
+
+test("el celular se acepta como lo escribe la gente, sin +56", async ({ page }) => {
+  await page.goto("/mi-perfil");
+  await page.getByLabel("Nombre").fill("Vicente");
+  await page.getByLabel("Correo").fill("demo@ejemplo.cl");
+  await page.getByLabel("Celular").fill("9 1234-5678");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vicente");
+});
+
 for (const path of ["/categoria/deportes", "/categoria/discotecas-y-fiestas"]) {
   test(`categoría accesible ${path}`, async ({ page }) => {
     await page.goto(path);

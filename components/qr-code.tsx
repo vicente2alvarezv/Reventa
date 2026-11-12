@@ -4,6 +4,7 @@ import QRCode from "qrcode";
 export function QrCode({ value, size = 184, label }: { value: string; size?: number; label: string }) {
   const { modules } = QRCode.create(value, { errorCorrectionLevel: "M" });
   const n = modules.size;
+  /* 2 modules here + the white card's 12 px padding ≈ the 4-module quiet zone ISO/IEC 18004 asks for. Keep the white padding. */
   const quiet = 2;
   let d = "";
   for (let r = 0; r < n; r++) {

@@ -5,11 +5,12 @@ import { useEffect, useId, useState } from "react";
 import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
 import { accountStore, DEMO_VERIFY_MS, ownListingsStore, type Account, type OwnListing } from "@/lib/local-store";
-import { acceptCounter, markPaid, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
+import { acceptCounter, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
 import { buy } from "@/lib/purchases-store";
 import { Wallet } from "@/components/wallet";
 import { formatCLP } from "@/lib/domain/pricing";
-import { updateOffer, useOffers } from "@/lib/offers-store";
+import { normalizeChileanMobile } from "@/lib/domain/phone";
+import { payAcceptedOffer, updateOffer, useOffers } from "@/lib/offers-store";
 
 
 type Tab = "pendientes" | "aceptadas" | "cerradas";
@@ -151,6 +152,7 @@ function EmptyState({ tab }: { tab: Tab }) {
 
 function OfferCard({ offer }: { offer: Offer }) {
   const now = useNow();
+  const account = accountStore.use();
   const b = offerTotal(offer.amount);
   const st = statusCopy[offer.status];
   const left = offer.expiresAt - now;
@@ -217,25 +219,32 @@ function OfferCard({ offer }: { offer: Offer }) {
         )}
         {offer.status === "aceptada" && (
           <>
-            <button
-              type="button"
-              onClick={() => {
-                buy({
-                  listingId: offer.listingId,
-                  eventSlug: offer.eventSlug,
-                  eventName: offer.eventName,
-                  ticketType: offer.ticketType,
-                  sellerName: offer.sellerName,
-                  price: offer.amount,
-                  holder: accountStore.read()?.name ?? "Tu nombre",
-                });
-                updateOffer(offer.id, (o) => markPaid(o, Date.now()));
-              }}
-              className="h-11 rounded-control bg-ultramar px-4 font-bold text-blanco"
-              aria-describedby={`${offer.id}-nota`}
-            >
-              Pagar {formatCLP(b.total)}
-            </button>
+            {account ? (
+              <button
+                type="button"
+                onClick={() =>
+                  payAcceptedOffer(offer.id, Date.now(), (o) =>
+                    buy({
+                      listingId: o.listingId,
+                      eventSlug: o.eventSlug,
+                      eventName: o.eventName,
+                      ticketType: o.ticketType,
+                      sellerName: o.sellerName,
+                      price: o.amount,
+                      holder: account.name,
+                    }),
+                  )
+                }
+                className="h-11 rounded-control bg-ultramar px-4 font-bold text-blanco"
+                aria-describedby={`${offer.id}-nota`}
+              >
+                Pagar {formatCLP(b.total)}
+              </button>
+            ) : (
+              <a href="#contenido" className="inline-grid h-11 place-items-center rounded-control bg-ultramar px-4 font-bold text-blanco">
+                Crea tu cuenta para pagar
+              </a>
+            )}
             <p id={`${offer.id}-nota`} className="self-center text-sm text-tinta-suave">
               Demostración: no se cobra nada.
             </p>
@@ -259,10 +268,10 @@ function CreateAccount() {
     const f = new FormData(e.currentTarget);
     const name = String(f.get("nombre") ?? "").trim();
     const email = String(f.get("correo") ?? "").trim();
-    const phone = String(f.get("telefono") ?? "").replace(/\s/g, "");
+    const phone = normalizeChileanMobile(String(f.get("telefono") ?? ""));
     if (name.length < 2) return setError("Escribe tu nombre.");
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return setError("Revisa tu correo: falta algo.");
-    if (!/^\+?56?9\d{8}$/.test(phone)) return setError("Escribe tu celular chileno, por ejemplo +56 9 1234 5678.");
+    if (!phone) return setError("Escribe tu celular chileno, por ejemplo +56 9 1234 5678.");
     accountStore.write({ name, email, phone, createdAt: 0 });
   };
   const field = "mt-1 h-12 w-full rounded-control bg-blanco px-4 text-tinta";
