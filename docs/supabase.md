@@ -2,6 +2,17 @@
 
 Sin estas variables el sitio sigue funcionando como la demo: la cuenta y las publicaciones quedan solo en el navegador. Ya tiene la verificación real del archivo (QR, duplicados y reglas), pero la lectura con IA corre simulada. Con ellas, las cuentas, las publicaciones y la cola de revisión pasan a ser reales. Toma unos 20 minutos.
 
+## Camino corto (se puede hacer desde el celular)
+
+1. **Vercel:** abre el proyecto Reventa → **Storage** → **Create Database** → **Supabase**. Elige la región São Paulo (gru1) y conéctalo a los ambientes Production y Preview. La integración crea el proyecto Supabase y las variables (`NEXT_PUBLIC_SUPABASE_URL`, la anon key, `SUPABASE_SERVICE_ROLE_KEY` y `POSTGRES_URL_NON_POOLING`). Nadie tiene que copiar claves.
+2. **Vercel:** Deployments → último → **Redeploy**. Antes de construir, `scripts/migrate.mjs` crea todas las tablas y carga el catálogo. Si algo falla, el build falla y el sitio sigue con la versión anterior.
+3. **Supabase** (el botón "Open in Supabase" desde Vercel Storage):
+   - Authentication → URL Configuration → *Site URL* `https://reventa-red.vercel.app` y *Redirect URLs* `https://reventa-red.vercel.app/auth/callback`.
+   - Authentication → Emails → Templates: en **Magic Link** y en **Confirm signup** agrega una línea con el código `{{ .Token }}` (abajo hay un ejemplo). El enlace del correo también funciona.
+4. Entra en `/entrar` con tu correo y luego date acceso de revisor (punto 5).
+
+Los pasos 1–4 de abajo son el camino manual, sin la integración.
+
 ## 1. Crear el proyecto
 
 1. En [supabase.com](https://supabase.com) crea un proyecto en la región **South America (São Paulo)**, la más cercana a Chile.

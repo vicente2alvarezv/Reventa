@@ -58,7 +58,9 @@ export function LoginForm() {
     if (!EMAIL.test(clean)) return setError("Revisa tu correo: falta algo.");
     setError("");
     start(async () => {
-      const { error: err } = await sb.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true } });
+      // The email carries both the 6-digit code and a link; the link lands on /auth/callback.
+      const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
+      const { error: err } = await sb.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo } });
       if (err) {
         setError(err.status === 429 ? "Pediste varios códigos seguidos. Espera un minuto y vuelve a intentar." : "No pudimos enviar el código. Revisa el correo e intenta de nuevo.");
         return;
@@ -120,7 +122,7 @@ export function LoginForm() {
       ) : (
         <form onSubmit={verify} noValidate className="grid gap-4">
           <p>
-            Te mandamos un código a <span className="font-bold">{email}</span>. Revisa también la carpeta de spam.
+            Te mandamos un correo a <span className="font-bold">{email}</span>: escribe aquí el código o toca el enlace del correo desde este mismo teléfono. Revisa también la carpeta de spam.
           </p>
           <label htmlFor={`${id}-code`} className="font-bold">
             Código de 6 dígitos
