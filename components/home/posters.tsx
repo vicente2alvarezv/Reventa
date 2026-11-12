@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ExampleTag } from "@/components/example-tag";
+import { ExampleCorner } from "@/components/example-tag";
 import { DragTape } from "@/components/home/drag-tape";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
@@ -70,6 +70,7 @@ export function Poster({
           <path d={framePath} fill="none" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" vectorEffect="non-scaling-stroke" />
           <path d={tearLines} fill="none" stroke="currentColor" strokeOpacity="0.55" strokeWidth="2.4" strokeLinecap="round" strokeDasharray="0 6" vectorEffect="non-scaling-stroke" />
         </svg>
+        {!event.real && <ExampleCorner />}
 
         <div className="flex items-center justify-center gap-2 px-6">
           <Star className="size-2.5 opacity-70" />
@@ -82,7 +83,6 @@ export function Poster({
         <div className="flex min-h-0 flex-col justify-center gap-2.5 px-5 text-center sm:px-6">
           <StarRule />
           <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em]">{event.real ? "Reventa oficial" : eventLabel(event)}</p>
-          {!event.real && <ExampleTag className="mx-auto" />}
           <p className={`display line-clamp-4 leading-[0.98] [overflow-wrap:anywhere] ${sm ? "text-[1.1rem]" : "text-[1.15rem] sm:text-[1.4rem]"}`}>{event.name}</p>
           <p className="text-xs font-semibold opacity-80">
             {listing ? listing.ticketType.name : event.city}

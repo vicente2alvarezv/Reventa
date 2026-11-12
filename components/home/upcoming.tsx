@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { EventRow } from "@/components/catalog";
-import { ExampleTag } from "@/components/example-tag";
+import { ExampleCorner } from "@/components/example-tag";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary } from "@/lib/domain/types";
@@ -22,8 +22,9 @@ function HotCard({ event, rank }: { event: EventSummary; rank: number }) {
     <li>
       <Link
         href={`/evento/${event.slug}`}
-        className="group relative flex h-full flex-col gap-4 rounded-control bg-ultramar-claro p-5 ring-1 ring-white/15 transition-[box-shadow,transform] duration-(--t-media) ease-(--ease-salida) hover:-translate-y-1 hover:ring-2 hover:ring-rosa"
+        className="group relative flex h-full flex-col gap-4 overflow-hidden rounded-control bg-ultramar-claro p-5 ring-1 ring-white/15 transition-[box-shadow,transform] duration-(--t-media) ease-(--ease-salida) hover:-translate-y-1 hover:ring-2 hover:ring-rosa"
       >
+        {!event.real && <ExampleCorner />}
         <div className="flex items-start justify-between gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-rosa py-1 pl-2 pr-3 text-xs font-bold text-ultramar">
             <Flame className="size-[1.1rem]" />
@@ -36,7 +37,6 @@ function HotCard({ event, rank }: { event: EventSummary; rank: number }) {
         </div>
         <div className="min-w-0">
           <p className="display text-xl leading-tight [overflow-wrap:anywhere]">{event.name}</p>
-          {!event.real && <ExampleTag className="mt-1.5" />}
           <p className="mt-1 text-sm text-bruma">
             {eventLabel(event)} en {event.venue}, {event.city}
           </p>

@@ -4,7 +4,7 @@ import { maxOffer } from "@/lib/domain/offers";
 import { priceBreakdown, formatCLP } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView, TicketType } from "@/lib/domain/types";
 import { dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
-import { ExampleTag } from "@/components/example-tag";
+import { ExampleCorner, ExampleTag } from "@/components/example-tag";
 import { OfferButton } from "@/components/offer-sheet";
 import { FairTag, SellerLine, VerifiedBadge } from "@/components/trust";
 
@@ -47,8 +47,9 @@ export function EventPoster({ event }: { event: EventSummary }) {
   return (
     <Link
       href={`/evento/${event.slug}`}
-      className="group flex min-h-[19rem] w-[17.5rem] min-w-0 shrink-0 flex-col rounded-boleto border border-white/18 bg-ultramar-claro/70 p-5 transition-colors duration-(--t-rapida) hover:border-white sm:w-full"
+      className="group relative flex min-h-[19rem] w-[17.5rem] min-w-0 shrink-0 flex-col overflow-hidden rounded-boleto border border-white/18 bg-ultramar-claro/70 p-5 transition-colors duration-(--t-rapida) hover:border-white sm:w-full"
     >
+      {!event.real && <ExampleCorner side="left" />}
       <div className="flex items-start justify-between gap-3">
         <p className="display-condensada leading-[0.85]">
           <span className="block text-[3.25rem]">{dayNumber(event.startsAt)}</span>
@@ -56,7 +57,6 @@ export function EventPoster({ event }: { event: EventSummary }) {
         </p>
         <span className="flex flex-col items-end gap-1.5">
           {event.soldOut && <span className="rounded-full bg-rosa px-2.5 py-1 text-xs font-bold text-ultramar">Agotado en boletería</span>}
-          {!event.real && <ExampleTag />}
         </span>
       </div>
       <h3 className="display mt-auto pt-6 text-[1.7rem] [overflow-wrap:anywhere]">{event.name}</h3>
@@ -141,12 +141,13 @@ export function TicketStub({
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
   return (
-    <article className="boleto bg-blanco text-tinta" style={{ ["--pie" as string]: "80px" }} aria-label={`${t.name}, ${formatCLP(b.total)} en total`}>
+    <article className="boleto relative bg-blanco text-tinta" style={{ ["--pie" as string]: "80px" }} aria-label={`${t.name}, ${formatCLP(b.total)} en total`}>
+      {example && <ExampleCorner side="left" size="sm" />}
       <div className="grid gap-3 p-4 pb-5 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          {/* Demo tickets: the name clears the "Ejemplo" ribbon in the corner. */}
+          <div className={`min-w-0 ${example ? "pl-9" : ""}`}>
             <h3 className="display-condensada text-2xl">{t.name}</h3>
-            {example && <ExampleTag className="mt-1" />}
             {listing.sectorDetail && <p className="text-sm text-tinta-suave">{listing.sectorDetail}</p>}
           </div>
           <p className="text-right">
