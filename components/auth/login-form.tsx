@@ -76,7 +76,13 @@ export function LoginForm() {
       const emailRedirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
       const { error: err } = await sb.auth.signInWithOtp({ email: clean, options: { shouldCreateUser: true, emailRedirectTo } });
       if (err) {
-        setError(err.status === 429 ? "Pediste varios códigos seguidos. Espera un minuto y vuelve a intentar." : "No pudimos enviar el código. Revisa el correo e intenta de nuevo.");
+        setError(
+          err.status === 429
+            ? "Pediste varios códigos seguidos. Espera un minuto y vuelve a intentar."
+            : (err.status ?? 0) >= 500
+              ? `No pudimos enviar el correo (el servicio de correo falló). Intenta en unos minutos. Detalle: ${err.message}`
+              : "No pudimos enviar el código. Revisa el correo e intenta de nuevo.",
+        );
         return;
       }
       setEmail(clean);
