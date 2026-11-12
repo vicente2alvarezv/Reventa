@@ -52,12 +52,29 @@ export interface OwnListing {
   ticketType: string;
   price: number;
   createdAt: number;
+  /** Result of the verification pipeline. Missing on listings saved before M2 (treated as published). */
+  status?: "publicada" | "revision" | "rechazada" | "retirada";
+  reasons?: string[];
+  codeFingerprint?: string | null;
+  phash?: string;
+  /** Set when a reviewer decided in the demo review queue. */
+  reviewedAt?: number;
 }
 export const ownListingsStore = createLocalStore<OwnListing[]>("revende.publicaciones.v1", []);
-/** In the demo, verification "finishes" after this long. */
-export const DEMO_VERIFY_MS = 8000;
 
 export function publishOwnListing(input: Omit<OwnListing, "id" | "createdAt">) {
   const now = Date.now();
   ownListingsStore.write([{ ...input, id: `pub-${now.toString(36)}`, createdAt: now }, ...ownListingsStore.read()]);
+}
+
+export function updateOwnListing(id: string, patch: Partial<OwnListing>) {
+  ownListingsStore.write(ownListingsStore.read().map((l) => (l.id === id ? { ...l, ...patch } : l)));
+}
+
+/** Fingerprints of what this browser has listed and not withdrawn: the demo's duplicate memory. */
+export function ownFingerprints(): { codeFingerprint: string | null; phash: string }[] {
+  return ownListingsStore
+    .read()
+    .filter((l) => l.phash && l.status !== "rechazada" && l.status !== "retirada")
+    .map((l) => ({ codeFingerprint: l.codeFingerprint ?? null, phash: l.phash! }));
 }

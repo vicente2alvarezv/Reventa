@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
   cacheComponents: true,
+  /* Publishing sends the ticket image (≤1.5 MB) and, for PDFs, the original (≤2.5 MB). */
+  experimental: { serverActions: { bodySizeLimit: "4.4mb" } },
+  /* sharp is native: keep it out of the server bundle. */
+  serverExternalPackages: ["sharp"],
   partialPrefetching: true,
   turbopack: {
     rules: {

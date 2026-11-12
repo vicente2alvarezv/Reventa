@@ -1,6 +1,6 @@
 # PLAN.md — MVP plataforma de reventa segura de entradas (Chile)
 
-> Estado: M1 en curso · 10-nov-2026 · Nombre de marca: **Revent** (constante `BRAND` en `lib/brand.ts`, se cambia en un solo lugar).
+> Estado: M2 hecho en código (12-nov-2026); falta conectar un proyecto Supabase real (ver `docs/supabase.md`) · Nombre de marca: **Revent** (constante `BRAND` en `lib/brand.ts`, se cambia en un solo lugar).
 
 ---
 
@@ -204,7 +204,7 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 | # | Entregable | Criterio de aceptación |
 |---|---|---|
 | **M1** | Sistema de diseño + `/design`, home con buscador y tendencias, página de evento, listado con precio total e indicador justo; semillas de ~12 eventos chilenos ficticios | Lighthouse móvil ≥ 85; revisión visual 375/1440; tests de `pricing` |
-| **M2** | Auth (magic link + Google), perfil, publicar entrada, pipeline de verificación (mock + Claude real tras flag), cola de revisión manual | Publicación < 2 min en prueba; tests de reglas duras y duplicados |
+| **M2** ✅ | Auth (código de 6 dígitos por correo + Google, SMS opcional), perfil con consentimiento versionado, publicar entrada, pipeline de verificación (QR + huellas + reglas + Claude visión tras `AI_MODE=claude`), cola de revisión manual con métricas H4 | Publicación < 2 min en prueba (E2E: segundos); tests de reglas duras y duplicados (unit + PGlite + E2E) |
 | **M3** | Checkout con línea de tiempo de garantía, **ofertas** (enviar, aceptar/rechazar/contraofertar, vencimientos, aviso por correo), `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar y E2E ofertar→aceptar→pagar; tests de validación y vencimiento de ofertas |
 | **M4** | `MockIssuerAdapter` + stubs, reemisión, "Mis entradas" con QR nuevo, lista de espera y alertas, PWA instalable | E2E comprar→reemitir; alerta de lista de espera dispara |
 | **M5** | Panel organizador, admin (disputas, reembolsos, cola, métricas H3/H4/H7, tarifas), chat enmascarado, asistente IA de soporte | E2E disputar; export CSV válido |
@@ -230,12 +230,19 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [ ] Perfil del vendedor usa historial semilla (`lib/data/seed-history.ts`)
 - [ ] Ofertas de demo viven en localStorage (`lib/offers-store.ts`) con respuesta simulada del vendedor; M3 las pasa a la tabla `offers`, con avisos por correo y pago real
 - [ ] Panel del vendedor para responder ofertas (M3)
-- [ ] Cuenta y "Mis publicaciones" de demo viven en localStorage (`lib/local-store.ts`); M2 las reemplaza por Supabase Auth, verificación real (correo, SMS, identidad) y el pipeline de verificación con IA
+- [x] Cuenta y "Mis publicaciones" reales con Supabase Auth y el pipeline de verificación (M2). Sin variables de Supabase la demo sigue en localStorage, ahora con la verificación real del archivo
+- [ ] Crear el proyecto Supabase, correr migraciones 0001–0004 + `seed.sql`, plantilla de correo con `{{ .Token }}`, SMTP propio y variables en Vercel (`docs/supabase.md`)
+- [ ] Clave de la Claude API y `AI_MODE=claude` en Vercel; armar un set de 30–50 entradas reales (válidas, editadas, de otro evento) para medir aprobación, falsos positivos y tiempo antes de confiar en la aprobación automática (H4)
+- [ ] Avisos por correo al vendedor cuando su entrada en revisión se aprueba o rechaza (hoy lo ve en Mis publicaciones)
+- [ ] Verificación de identidad (KYC nivel 1) para vendedores con más volumen: proveedor por elegir
+- [ ] Códigos de barras (no QR) no se leen todavía: esas entradas van a revisión manual
+- [ ] Rate limit de la demo es por instancia del servidor (memoria); con Supabase se cuenta en la base (10 publicaciones por hora por usuario)
 - [ ] "Quiénes somos" en el pie: revisar el texto con el equipo
 - [ ] **Revisión legal fútbol:** confirmar si la tarifa de servicio cuenta como "precio superior" bajo la Ley 19.327; si cuenta, en fútbol la tarifa debe cobrarse al vendedor o ser 0. Además, las entradas de fútbol son nominativas con RUT: el cambio de titular requiere acuerdo con el club o la ticketera
 - [ ] Catálogo: 35 eventos, 22 vendedores y 91 entradas de demostración en 5 categorías (`lib/domain/categories.ts`); migración 0002 agrega `deporte`, subcategoría y regla de fútbol
-- [ ] Repositorio Supabase real (hoy `lib/data/repo.ts` sirve las semillas en memoria; la migración 0001 está validada con PGlite)
-- [ ] Celular (pendiente de la adaptación tipo app del 11-nov): login con código de 6 dígitos (`autocomplete="one-time-code"`) en vez de link mágico cuando llegue Supabase Auth (M2); "Mis entradas" con QR disponible sin internet (service worker) y botones Apple Wallet / Google Wallet (M4); probar el flujo completo en iPhone y Android reales y dentro del navegador de Instagram/TikTok
+- [x] Repositorio con Supabase: el catálogo sigue en código (espejado a la base con `supabase/seed.sql`, generado y verificado por test) y las publicaciones reales se suman a las de demostración (`lib/data/db-catalog.ts`)
+- [x] Login con código de 6 dígitos (`autocomplete="one-time-code"`), Google oculto en navegadores de Instagram/TikTok y compra guardada en la URL (`/entrar?next=`)
+- [ ] Celular: "Mis entradas" con QR disponible sin internet (service worker) y botones Apple Wallet / Google Wallet (M4); probar el flujo completo en iPhone y Android reales y dentro del navegador de Instagram/TikTok
 - [ ] CSP completa (scripts y estilos con nonce, lista de orígenes para los videos del hero). Hoy solo van las cabeceras que no cambian cómo se ve la página (`next.config.ts`)
 - [ ] El tope usa el "precio pagado" que declara el vendedor: fuera del fútbol, quien declare más de lo que pagó sube su propio tope. M2 compara lo declarado con el precio que lee la verificación de la entrada y manda a revisión manual si no calza
 - [ ] Hero del inicio en celular: con videos propios, agregar `poster` (imagen) por video; hoy se muestra un degradado de marca mientras cargan

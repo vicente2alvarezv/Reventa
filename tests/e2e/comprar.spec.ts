@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { ticketPng } from "../fixtures/tickets";
 
 test("desde WhatsApp: evento → entrada → revisar compra con el total final", async ({ page }) => {
   await page.goto("/evento/joaquina-rios-fuego-lento");
@@ -172,9 +173,9 @@ test("crear cuenta y publicar una entrada aparece en Mis publicaciones", async (
   await page.getByLabel("¿A cuánto la vendes?").fill("90000");
   await expect(page.getByText(/El máximo para esta entrada es/)).toBeVisible();
   await page.getByLabel("¿A cuánto la vendes?").fill("50000");
-  await page.getByLabel("Tu entrada (PDF o captura)").setInputFiles({ name: "entrada.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4") });
+  await page.getByLabel("Tu entrada (PDF o captura)").setInputFiles({ name: "entrada.png", mimeType: "image/png", buffer: await ticketPng(`PT-PICAFLORES-${Date.now().toString(36)}`) });
   await page.getByRole("button", { name: "Publicar entrada" }).click();
-  await page.getByRole("link", { name: "Ver mis publicaciones" }).click();
+  await page.getByRole("link", { name: "Ver mis publicaciones" }).click({ timeout: 30_000 });
   await expect(page.getByText("Los Picaflores: 20 años")).toBeVisible();
 });
 

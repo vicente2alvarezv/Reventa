@@ -4,7 +4,10 @@ import Link from "next/link";
 import { useEffect, useId, useState } from "react";
 import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
-import { accountStore, DEMO_VERIFY_MS, ownListingsStore, type Account, type OwnListing } from "@/lib/local-store";
+import { RealAccountHeader, RealListings, SignInPrompt } from "@/components/account-panel";
+import { signOut, useAccount, type AccountView } from "@/lib/account";
+import { isSupabaseConfigured } from "@/lib/config";
+import { accountStore, ownListingsStore, type OwnListing } from "@/lib/local-store";
 import { acceptCounter, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
 import { buy } from "@/lib/purchases-store";
 import { Wallet } from "@/components/wallet";
@@ -45,9 +48,10 @@ function timeLeft(ms: number) {
 export function MyProfile() {
   const offers = useOffers();
   const [tab, setTab] = useState<Tab>("pendientes");
-  const account = accountStore.use();
+  const account = useAccount();
   const own = ownListingsStore.use();
   const id = useId();
+  const real = isSupabaseConfigured();
 
   const groups: Record<Tab, Offer[]> = { pendientes: [], aceptadas: [], cerradas: [] };
   for (const o of offers) groups[offerGroup(o.status)].push(o);
@@ -60,7 +64,18 @@ export function MyProfile() {
   return (
     <>
       <section className="noche">
-        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">{account ? <AccountHeader account={account} /> : <CreateAccount />}
+        <div className="mx-auto max-w-3xl px-4 pb-10 pt-8 sm:px-6 sm:pt-12">
+          {account === undefined ? (
+            <div className="h-40" aria-busy="true" />
+          ) : account?.mode === "real" ? (
+            <RealAccountHeader account={account} />
+          ) : account ? (
+            <AccountHeader account={account} />
+          ) : real ? (
+            <SignInPrompt />
+          ) : (
+            <CreateAccount />
+          )}
           <InstallHint />
         </div>
       </section>
@@ -77,7 +92,9 @@ export function MyProfile() {
               Publicar una entrada
             </Link>
           </div>
-          {own.length === 0 ? (
+          {account?.mode === "real" ? (
+            <RealListings />
+          ) : own.length === 0 ? (
             <p className="mt-5 rounded-control bg-blanco p-5">¿Tienes una entrada que no vas a usar? Publícala en menos de 2 minutos y cobra cuando el comprador entre.</p>
           ) : (
             <ul className="mt-5 grid gap-3">
@@ -152,7 +169,7 @@ function EmptyState({ tab }: { tab: Tab }) {
 
 function OfferCard({ offer }: { offer: Offer }) {
   const now = useNow();
-  const account = accountStore.use();
+  const account = useAccount();
   const b = offerTotal(offer.amount);
   const st = statusCopy[offer.status];
   const left = offer.expiresAt - now;
@@ -308,7 +325,7 @@ function CreateAccount() {
   );
 }
 
-function AccountHeader({ account }: { account: Account }) {
+function AccountHeader({ account }: { account: AccountView }) {
   const checks = [
     { label: "Correo", state: "Te enviamos un enlace para confirmarlo" },
     { label: "Celular", state: "Por verificar con un código SMS" },
@@ -339,7 +356,7 @@ function AccountHeader({ account }: { account: Account }) {
       <p className="mt-3 flex items-center gap-2 text-sm text-bruma">
         <GreenCheck bright /> Cuando verifiques tu identidad, aparecerá este check junto a tu nombre.
       </p>
-      <button type="button" onClick={() => accountStore.write(null)} className="mt-4 text-sm font-semibold underline underline-offset-4">
+      <button type="button" onClick={() => void signOut()} className="mt-4 text-sm font-semibold underline underline-offset-4">
         Cerrar sesión
       </button>
     </>
@@ -347,22 +364,38 @@ function AccountHeader({ account }: { account: Account }) {
 }
 
 function OwnListingCard({ listing }: { listing: OwnListing }) {
-  const now = useNow();
-  const verified = now - listing.createdAt >= DEMO_VERIFY_MS;
+  // Listings saved before M2 carry no status: they were shown as published.
+  const status = listing.status ?? "publicada";
   return (
-    <li className="flex flex-wrap items-center justify-between gap-3 rounded-control bg-blanco p-5">
-      <div className="min-w-0">
-        <p className="font-bold">{listing.eventName}</p>
-        <p className="text-sm text-tinta-suave">
-          {listing.ticketType}, a {formatCLP(listing.price)}
-        </p>
+    <li className="rounded-control bg-blanco p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-bold">{listing.eventName}</p>
+          <p className="text-sm text-tinta-suave">
+            {listing.ticketType}, a {formatCLP(listing.price)}
+          </p>
+        </div>
+        {status === "publicada" ? (
+          <span className="flex items-center gap-1.5 rounded-full bg-verde-fondo px-2.5 py-1 text-xs font-bold text-verde">
+            <GreenCheck size={14} /> Verificada y publicada
+          </span>
+        ) : status === "revision" ? (
+          <span className="rounded-full bg-celeste-fondo px-2.5 py-1 text-xs font-bold text-ultramar">En revisión</span>
+        ) : status === "retirada" ? (
+          <span className="rounded-full bg-hielo px-2.5 py-1 text-xs font-bold text-tinta-suave">Retirada</span>
+        ) : (
+          <span className="rounded-full bg-rosa-suave px-2.5 py-1 text-xs font-bold text-tinta">No publicada</span>
+        )}
       </div>
-      {verified ? (
-        <span className="flex items-center gap-1.5 rounded-full bg-verde-fondo px-2.5 py-1 text-xs font-bold text-verde">
-          <GreenCheck size={14} /> Verificada y publicada
-        </span>
-      ) : (
-        <span className="rounded-full bg-celeste-fondo px-2.5 py-1 text-xs font-bold text-ultramar">Verificando con IA…</span>
+      {status !== "publicada" && listing.reasons?.[0] && <p className="mt-2 text-sm text-tinta-suave">{listing.reasons[0]}</p>}
+      {status === "revision" && (
+        <p className="mt-2 text-sm">
+          En la demo puedes hacer de revisor:{" "}
+          <Link href="/admin/revision" className="font-semibold text-ultramar underline underline-offset-4">
+            abrir la cola de revisión
+          </Link>
+          .
+        </p>
       )}
     </li>
   );

@@ -5,7 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { GreenCheck } from "@/components/trust";
 import { Logo } from "@/components/logo";
 import { QrCode } from "@/components/qr-code";
-import { accountStore } from "@/lib/local-store";
+import { useAccount } from "@/lib/account";
 import { formatCLP } from "@/lib/domain/pricing";
 import { purchaseGroup, type NewPurchase, type Purchase, type PurchaseGroup } from "@/lib/domain/purchases";
 import { seedExamples, usePurchases } from "@/lib/purchases-store";
@@ -34,7 +34,7 @@ const empty: Record<PurchaseGroup, string> = {
 
 export function MyTickets({ events, examples }: { events: Record<string, EventInfo>; examples: NewPurchase[] }) {
   const purchases = usePurchases();
-  const account = accountStore.use();
+  const account = useAccount();
   const [tab, setTab] = useState<PurchaseGroup>("activas");
   const now = useClock();
   const id = useId();

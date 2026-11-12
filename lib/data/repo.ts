@@ -1,21 +1,48 @@
 /**
- * Catalog repository. M1 serves the in-memory seed; M2 swaps in a Supabase
- * implementation behind the same functions.
+ * Catalog repository. Events and ticket types come from the code catalog (lib/data/seed.ts,
+ * mirrored to the database by supabase/seed.sql). Listings are the demo seed plus, when
+ * Supabase is configured, the real ones users published (lib/data/db-catalog.ts).
+ * Everything that depends on listings is tagged "listings": publishing, withdrawing or a
+ * reviewer's approval refreshes it at once (updateTag), and it never goes stale for long.
  */
-import { completedReissues, events, listings, organizers, sellers } from "@/lib/data/seed";
+import { cacheLife, cacheTag } from "next/cache";
+import { isSupabaseConfigured } from "@/lib/config";
+import { dbListings, dbSellers, UUID } from "@/lib/data/db-catalog";
+import { completedReissues, events, listings as seedListings, organizers, sellers as seedSellers } from "@/lib/data/seed";
 import { reviews, sales } from "@/lib/data/seed-history";
 import { sellerStats } from "@/lib/domain/reputation";
 import { CATEGORY_GROUPS, groupBySlug, groupOf } from "@/lib/domain/categories";
 import { normalize } from "@/lib/domain/search";
-import type { EventItem, EventSummary, ListingView, Organizer, Review, SaleRecord, Seller, SellerStats } from "@/lib/domain/types";
+import type { EventItem, EventSummary, Listing, ListingView, Organizer, Review, SaleRecord, Seller, SellerStats } from "@/lib/domain/types";
+
+/** Marks a cached function as depending on listings (seed + real). */
+function listingsScope() {
+  cacheTag("listings");
+  if (isSupabaseConfigured()) cacheLife("minutes");
+}
+
+interface Market {
+  listings: Listing[];
+  sellers: Seller[];
+}
+
+async function market(): Promise<Market> {
+  "use cache";
+  listingsScope();
+  const real = await dbListings();
+  const realSellers = await dbSellers([...new Set(real.map((l) => l.sellerId))]);
+  // A real listing whose seller is not public yet (should not happen) is left out, never shown half-built.
+  const shown = real.filter((l) => realSellers.some((s) => s.id === l.sellerId));
+  return { listings: [...seedListings, ...shown], sellers: [...seedSellers, ...realSellers] };
+}
 
 function ratingFor(sellerId: string) {
   const st = sellerStats(reviews.filter((r) => r.sellerId === sellerId), []);
   return { avg: st.ratingAvg, count: st.reviewCount };
 }
 
-function summarize(e: EventItem): EventSummary {
-  const active = listings.filter((l) => l.eventId === e.id);
+function summarize(e: EventItem, all: Listing[]): EventSummary {
+  const active = all.filter((l) => l.eventId === e.id);
   return {
     ...e,
     listingCount: active.length,
@@ -23,25 +50,40 @@ function summarize(e: EventItem): EventSummary {
   };
 }
 
+function view(l: Listing, m: Market): ListingView | null {
+  const ev = events.find((e) => e.id === l.eventId);
+  const ticketType = ev?.ticketTypes.find((t) => t.id === l.ticketTypeId);
+  const seller = m.sellers.find((s) => s.id === l.sellerId);
+  if (!ticketType || !seller) return null;
+  return { ...l, ticketType, seller, sellerRating: ratingFor(l.sellerId) };
+}
+
 const byDate = (a: EventItem, b: EventItem) => a.startsAt.localeCompare(b.startsAt);
 
 export async function getAllEvents(): Promise<EventSummary[]> {
   "use cache";
-  return [...events].sort(byDate).map(summarize);
+  listingsScope();
+  const m = await market();
+  return [...events].sort(byDate).map((e) => summarize(e, m.listings));
 }
 
 export async function getTrendingEvents(): Promise<EventSummary[]> {
   "use cache";
+  listingsScope();
+  const m = await market();
   return [...events]
     .filter((e) => e.trending)
-    .map(summarize)
+    .map((e) => summarize(e, m.listings))
     .sort((a, b) => b.listingCount - a.listingCount || byDate(a, b));
 }
 
 export async function getEventBySlug(slug: string): Promise<EventSummary | null> {
   "use cache";
+  listingsScope();
   const e = events.find((x) => x.slug === slug);
-  return e ? summarize(e) : null;
+  if (!e) return null;
+  const m = await market();
+  return summarize(e, m.listings);
 }
 
 export async function getEventSlugs(): Promise<string[]> {
@@ -56,36 +98,38 @@ export async function getOrganizer(id: string | null): Promise<Organizer | null>
 
 export async function getListingsForEvent(eventId: string): Promise<ListingView[]> {
   "use cache";
-  const ev = events.find((e) => e.id === eventId);
-  if (!ev) return [];
-  return listings
+  listingsScope();
+  if (!events.some((e) => e.id === eventId)) return [];
+  const m = await market();
+  return m.listings
     .filter((l) => l.eventId === eventId)
-    .map((l) => ({
-      ...l,
-      ticketType: ev.ticketTypes.find((t) => t.id === l.ticketTypeId)!,
-      seller: sellers.find((s) => s.id === l.sellerId)!,
-      sellerRating: ratingFor(l.sellerId),
-    }))
+    .map((l) => view(l, m))
+    .filter((v): v is ListingView => v !== null)
     .sort((a, b) => a.price - b.price);
 }
 
 export async function getListing(id: string): Promise<{ listing: ListingView; event: EventSummary } | null> {
   "use cache";
-  const l = listings.find((x) => x.id === id);
+  listingsScope();
+  const m = await market();
+  const l = m.listings.find((x) => x.id === id);
   if (!l) return null;
-  const event = await getEventBySlug(events.find((e) => e.id === l.eventId)!.slug);
-  const views = await getListingsForEvent(l.eventId);
-  const listing = views.find((v) => v.id === id)!;
-  return event ? { listing, event } : null;
+  const ev = events.find((e) => e.id === l.eventId);
+  const listing = view(l, m);
+  if (!ev || !listing) return null;
+  return { listing, event: summarize(ev, m.listings) };
 }
 
+/** Pre-rendered checkout pages: the demo listings. Real ones render on first request. */
 export async function getListingIds(): Promise<string[]> {
   "use cache";
-  return listings.map((l) => l.id);
+  return seedListings.map((l) => l.id);
 }
 
 export async function searchEvents(query: string, city?: string): Promise<EventSummary[]> {
   "use cache";
+  listingsScope();
+  const m = await market();
   const terms = normalize(query).split(/\s+/).filter(Boolean);
   return [...events]
     .filter((e) => !city || normalize(e.city) === normalize(city))
@@ -97,7 +141,7 @@ export async function searchEvents(query: string, city?: string): Promise<EventS
       return terms.every((t) => haystack.includes(t));
     })
     .sort(byDate)
-    .map(summarize);
+    .map((e) => summarize(e, m.listings));
 }
 
 export async function getCities(): Promise<string[]> {
@@ -120,21 +164,27 @@ export interface SellerProfile {
   activeListings: { listing: ListingView; event: EventSummary }[];
 }
 
+/** Pre-rendered seller pages: the demo sellers. Real sellers render on first request. */
 export async function getSellerIds(): Promise<string[]> {
   "use cache";
-  return sellers.map((s) => s.id);
+  return seedSellers.map((s) => s.id);
 }
 
 export async function getSellerProfile(id: string): Promise<SellerProfile | null> {
   "use cache";
-  const seller = sellers.find((s) => s.id === id);
+  listingsScope();
+  const m = await market();
+  let seller = m.sellers.find((s) => s.id === id);
+  // A real seller with nothing published right now still has a public page.
+  if (!seller && UUID.test(id)) seller = (await dbSellers([id]))[0];
   if (!seller) return null;
   const r = reviews.filter((x) => x.sellerId === id);
   const s = sales.filter((x) => x.sellerId === id);
-  const activeListings = [];
-  for (const l of listings.filter((x) => x.sellerId === id)) {
-    const found = await getListing(l.id);
-    if (found) activeListings.push(found);
+  const activeListings: { listing: ListingView; event: EventSummary }[] = [];
+  for (const l of m.listings.filter((x) => x.sellerId === id)) {
+    const ev = events.find((e) => e.id === l.eventId);
+    const v = view(l, m);
+    if (ev && v) activeListings.push({ listing: v, event: summarize(ev, m.listings) });
   }
   activeListings.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
   return { seller, stats: sellerStats(r, s), reviews: r, sales: s, activeListings };
@@ -142,11 +192,14 @@ export async function getSellerProfile(id: string): Promise<SellerProfile | null
 
 export async function getRecentListings(limit = 12): Promise<{ listing: ListingView; event: EventSummary }[]> {
   "use cache";
-  const recent = [...listings].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
-  const out = [];
+  listingsScope();
+  const m = await market();
+  const recent = [...m.listings].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt)).slice(0, limit);
+  const out: { listing: ListingView; event: EventSummary }[] = [];
   for (const l of recent) {
-    const found = await getListing(l.id);
-    if (found) out.push(found);
+    const ev = events.find((e) => e.id === l.eventId);
+    const v = view(l, m);
+    if (ev && v) out.push({ listing: v, event: summarize(ev, m.listings) });
   }
   return out;
 }
@@ -161,6 +214,8 @@ export interface CategorySummary {
 
 export async function getCategorySummaries(): Promise<CategorySummary[]> {
   "use cache";
+  listingsScope();
+  const m = await market();
   return CATEGORY_GROUPS.map((g) => {
     const evs = events.filter((e) => g.categories.includes(e.category));
     const ids = new Set(evs.map((e) => e.id));
@@ -169,14 +224,16 @@ export async function getCategorySummaries(): Promise<CategorySummary[]> {
       name: g.name,
       blurb: g.blurb,
       eventCount: evs.length,
-      listingCount: listings.filter((l) => ids.has(l.eventId)).length,
+      listingCount: m.listings.filter((l) => ids.has(l.eventId)).length,
     };
   });
 }
 
 export async function getCategoryEvents(slug: string): Promise<EventSummary[] | null> {
   "use cache";
+  listingsScope();
   const g = groupBySlug(slug);
   if (!g) return null;
-  return [...events].filter((e) => g.categories.includes(e.category)).sort(byDate).map(summarize);
+  const m = await market();
+  return [...events].filter((e) => g.categories.includes(e.category)).sort(byDate).map((e) => summarize(e, m.listings));
 }

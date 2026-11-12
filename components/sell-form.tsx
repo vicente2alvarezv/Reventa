@@ -1,10 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { GreenCheck } from "@/components/trust";
+import { verifyAndPublish } from "@/app/vender/actions";
+import { useAccount } from "@/lib/account";
+import { isSupabaseConfigured } from "@/lib/config";
 import { parseClp } from "@/lib/domain/offers";
 import { effectiveCap, formatCLP, priceBreakdown, suggestPrice } from "@/lib/domain/pricing";
-import { accountStore, publishOwnListing } from "@/lib/local-store";
+import type { StepStatus } from "@/lib/domain/verification";
+import { ownFingerprints, publishOwnListing } from "@/lib/local-store";
+import { prepareTicket, TicketFileError } from "@/lib/ticket-file";
+import type { PublishResult } from "@/lib/verification/types";
 
 export interface SellEvent {
   slug: string;
@@ -14,16 +21,21 @@ export interface SellEvent {
   types: { id: string; name: string; officialPrice: number }[];
 }
 
-/** Demo publish flow: pick event and type, set price within the cap, attach the ticket. */
+type Phase = { kind: "form" } | { kind: "checking" } | { kind: "done"; result: Extract<PublishResult, { ok: true }> };
+
+const CHECKS = ["Leemos el código QR", "Revisamos que no esté publicada dos veces", "Comparamos evento, fecha y precio", "Buscamos señales de edición"];
+
+/** Publish flow: event and type, price within the cap, the ticket file, then verification you can watch. */
 export function SellForm({ events }: { events: SellEvent[] }) {
   const id = useId();
-  const account = accountStore.use();
+  const account = useAccount();
   const [slug, setSlug] = useState("");
   const [typeId, setTypeId] = useState("");
   const [paidRaw, setPaidRaw] = useState("");
   const [priceRaw, setPriceRaw] = useState("");
-  const [file, setFile] = useState<string>("");
-  const [done, setDone] = useState(false);
+  const [file, setFile] = useState<File | null>(null);
+  const [phase, setPhase] = useState<Phase>({ kind: "form" });
+  const [error, setError] = useState("");
 
   const ev = events.find((e) => e.slug === slug);
   const type = ev?.types.find((t) => t.id === typeId);
@@ -34,34 +46,73 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const overCap = cap !== null && price > cap;
   const ready = !!ev && !!type && paid > 0 && price > 0 && !overCap && !!file;
 
+  if (account === undefined) return <div className="h-40 rounded-control bg-blanco" aria-busy="true" />;
+
   if (!account) {
+    const real = isSupabaseConfigured();
     return (
       <div className="rounded-control bg-blanco p-5">
         <p>Para publicar necesitas una cuenta, así el comprador sabe quién vende y tú recibes el pago.</p>
-        <Link href="/mi-perfil" className="mt-4 inline-grid h-12 place-items-center rounded-control bg-ultramar px-5 font-bold text-blanco">
+        <Link href={real ? "/entrar?next=/vender" : "/mi-perfil"} className="mt-4 inline-grid h-12 place-items-center rounded-control bg-ultramar px-5 font-bold text-blanco">
           Crear cuenta
         </Link>
       </div>
     );
   }
 
-  if (done && ev && type) {
+  if (account.mode === "real" && (!account.phone || !account.termsAccepted)) {
     return (
       <div className="rounded-control bg-blanco p-5">
-        <h2 className="display text-2xl text-ultramar">Entrada enviada a verificación</h2>
-        <p className="mt-2">Revisamos el código, el evento y que no esté publicada dos veces. Te avisamos apenas quede publicada.</p>
-        <Link href="/mi-perfil" className="mt-4 inline-grid h-12 place-items-center rounded-control bg-ultramar px-5 font-bold text-blanco">
-          Ver mis publicaciones
+        <p className="font-bold">Te falta un paso para publicar</p>
+        <p className="mt-1">{!account.phone ? "Agrega tu celular" : "Acepta los términos"} en Mi perfil. Así el comprador sabe que hay una persona real detrás.</p>
+        <Link href="/mi-perfil?next=/vender" className="mt-4 inline-grid h-12 place-items-center rounded-control bg-ultramar px-5 font-bold text-blanco">
+          Completar mi perfil
         </Link>
       </div>
     );
   }
 
-  const submit = (e: React.FormEvent) => {
+  if (phase.kind === "checking") return <Checking />;
+  if (phase.kind === "done") return <Outcome result={phase.result} onAgain={() => { setPhase({ kind: "form" }); setFile(null); setPriceRaw(""); }} />;
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!ready || !ev || !type) return;
-    publishOwnListing({ eventSlug: ev.slug, eventName: ev.name, ticketType: type.name, price });
-    setDone(true);
+    if (!ready || !ev || !type || !file) return;
+    setError("");
+    setPhase({ kind: "checking" });
+    try {
+      const prepared = await prepareTicket(file);
+      const fd = new FormData();
+      fd.set("eventSlug", ev.slug);
+      fd.set("ticketTypeId", type.id);
+      fd.set("paidPrice", String(paid));
+      fd.set("price", String(price));
+      fd.set("image", prepared.image, "entrada.jpg");
+      if (prepared.original) fd.set("original", prepared.original, prepared.original.name);
+      if (account.mode === "demo") fd.set("own", JSON.stringify(ownFingerprints()));
+      const result = await verifyAndPublish(fd);
+      if (!result.ok) {
+        setError(result.error);
+        setPhase({ kind: "form" });
+        return;
+      }
+      if (result.mode === "demo") {
+        publishOwnListing({
+          eventSlug: result.eventSlug,
+          eventName: result.eventName,
+          ticketType: result.ticketType,
+          price: result.price,
+          status: result.decision === "aprobada" ? "publicada" : result.decision,
+          reasons: result.reasons,
+          codeFingerprint: result.codeFingerprint,
+          phash: result.phash,
+        });
+      }
+      setPhase({ kind: "done", result });
+    } catch (err) {
+      setError(err instanceof TicketFileError ? err.message : "Algo falló al revisar tu entrada. Intenta de nuevo.");
+      setPhase({ kind: "form" });
+    }
   };
 
   const field = "mt-1 h-12 w-full rounded-control border-2 border-linea bg-blanco px-4 font-normal focus:border-ultramar focus:outline-none";
@@ -104,12 +155,128 @@ export function SellForm({ events }: { events: SellEvent[] }) {
       </p>
       <label htmlFor={`${id}-file`} className="font-bold">
         Tu entrada (PDF o captura)
-        <input id={`${id}-file`} type="file" accept="application/pdf,image/*" onChange={(e) => setFile(e.target.files?.[0]?.name ?? "")} className="mt-1 block w-full text-sm font-normal file:mr-3 file:h-11 file:rounded-control file:border-0 file:bg-celeste-fondo file:px-4 file:font-bold file:text-ultramar" />
-        <span className="mt-1 block text-sm font-normal text-tinta-suave">En esta demo el archivo no sale de tu teléfono.</span>
+        <input
+          id={`${id}-file`}
+          type="file"
+          accept="application/pdf,image/*"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          className="mt-1 block w-full text-sm font-normal file:mr-3 file:h-11 file:rounded-control file:border-0 file:bg-celeste-fondo file:px-4 file:font-bold file:text-ultramar"
+        />
+        <span className="mt-1 block text-sm font-normal text-tinta-suave">
+          {account.mode === "demo"
+            ? "La revisamos para verificarla y no la guardamos: en esta demo nada se publica de verdad."
+            : "Se guarda privada: solo tú y el equipo de verificación pueden verla."}
+        </span>
       </label>
+      {error && (
+        <p role="alert" className="rounded-control bg-rosa-suave px-4 py-3 font-semibold text-tinta">
+          {error}
+        </p>
+      )}
       <button type="submit" disabled={!ready} className="h-14 rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-50">
         Publicar entrada
       </button>
     </form>
+  );
+}
+
+/** Walks through the checks while the server works; the real result of each one comes after. */
+function Checking() {
+  const [active, setActive] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setActive((a) => Math.min(CHECKS.length - 1, a + 1)), 1400);
+    return () => window.clearInterval(t);
+  }, []);
+  return (
+    <div className="rounded-control bg-blanco p-5 sm:p-6" aria-live="polite" aria-busy="true">
+      <h2 className="display text-2xl text-ultramar">Verificando tu entrada</h2>
+      <p className="mt-1 text-sm text-tinta-suave">Toma unos segundos. No cierres esta página.</p>
+      <ol className="mt-5 grid gap-3" aria-label="Revisiones">
+        {CHECKS.map((label, i) => (
+          <li key={label} className={`flex items-center gap-3 ${i > active ? "text-tinta-suave" : ""}`}>
+            {i < active ? (
+              <GreenCheck size={18} />
+            ) : i === active ? (
+              <span aria-hidden="true" className="size-[18px] shrink-0 animate-spin rounded-full border-2 border-linea border-t-ultramar" />
+            ) : (
+              <span aria-hidden="true" className="size-[18px] shrink-0 rounded-full border-2 border-linea" />
+            )}
+            {label}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+function StepIcon({ status }: { status: StepStatus }) {
+  if (status === "ok") return <GreenCheck size={18} />;
+  if (status === "alerta")
+    return (
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" className="shrink-0">
+        <circle cx="9" cy="9" r="9" fill="#FFE2EF" />
+        <path d="M9 4.5v5.5M9 12.6v.4" stroke="#12164F" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" className="shrink-0">
+      <circle cx="9" cy="9" r="9" fill="#12164F" />
+      <path d="m6 6 6 6M12 6l-6 6" stroke="#fff" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+const statusWord: Record<StepStatus, string> = { ok: "Bien", alerta: "A revisar", error: "No pasó" };
+
+function Outcome({ result, onAgain }: { result: Extract<PublishResult, { ok: true }>; onAgain: () => void }) {
+  const next =
+    result.decision === "aprobada"
+      ? result.mode === "real"
+        ? "Ya está a la venta en la página del evento."
+        : "En la demo queda en Mis publicaciones; en la versión real aparecería en la página del evento."
+      : result.decision === "revision"
+        ? "Una persona del equipo la revisa. Verás el resultado en Mis publicaciones."
+        : "No se publicó y no se cobró nada. Si crees que es un error, escríbenos y lo revisamos.";
+  return (
+    <div className="rounded-control bg-blanco p-5 sm:p-6" role="status">
+      <h2 className="display text-2xl text-ultramar">{result.headline}</h2>
+      <p className="mt-2">{next}</p>
+      {result.reasons.length > 0 && (
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm">
+          {result.reasons.map((r) => (
+            <li key={r}>{r}</li>
+          ))}
+        </ul>
+      )}
+      <ol className="mt-5 grid gap-3 border-t border-linea pt-4" aria-label="Resultado de cada revisión">
+        {result.steps.map((s) => (
+          <li key={s.id} className="flex items-start gap-3">
+            <span className="mt-0.5">
+              <StepIcon status={s.status} />
+            </span>
+            <span>
+              <span className="font-bold">{s.label}</span>
+              <span className="sr-only">: {statusWord[s.status]}.</span>
+              <span className="block text-sm text-tinta-suave">{s.detail}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="mt-4 text-sm text-tinta-suave">Revisión hecha en {(result.durationMs / 1000).toLocaleString("es-CL", { maximumFractionDigits: 1 })} segundos.</p>
+      <div className="mt-5 grid gap-2 sm:grid-cols-2">
+        {result.decision === "aprobada" && result.mode === "real" ? (
+          <Link href={`/evento/${result.eventSlug}`} className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
+            Ver mi entrada publicada
+          </Link>
+        ) : (
+          <Link href="/mi-perfil" className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
+            Ver mis publicaciones
+          </Link>
+        )}
+        <button type="button" onClick={onAgain} className="h-12 rounded-control border-2 border-ultramar font-bold text-ultramar">
+          Publicar otra entrada
+        </button>
+      </div>
+    </div>
   );
 }
