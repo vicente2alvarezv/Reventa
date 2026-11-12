@@ -146,7 +146,7 @@ export function TicketStub({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="display-condensada text-2xl">{t.name}</h3>
-            {example && <ExampleTag tone="light" className="mt-1" />}
+            {example && <ExampleTag className="mt-1" />}
             {listing.sectorDetail && <p className="text-sm text-tinta-suave">{listing.sectorDetail}</p>}
           </div>
           <p className="text-right">

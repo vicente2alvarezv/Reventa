@@ -10,7 +10,7 @@ import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/poster
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
 import { GalaFeature, type GalaInfo } from "@/components/home/gala";
-import { getAllEvents, getCities, getEventBySlug, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { getAllEvents, getCities, getEventBySlug, getListingsForEvent, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { GALA_SLUG } from "@/lib/data/seed";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import { shortDate } from "@/lib/format";
@@ -35,7 +35,7 @@ export default async function Home() {
     getRecentListings(),
     getEventBySlug(GALA_SLUG),
   ]);
-  const galaOrganizer = galaEvent ? await getOrganizer(galaEvent.organizerId) : null;
+  const [galaOrganizer, galaListings] = galaEvent ? await Promise.all([getOrganizer(galaEvent.organizerId), getListingsForEvent(galaEvent.id)]) : [null, []];
   const gala: GalaInfo | null = galaEvent
     ? {
         slug: galaEvent.slug,
@@ -51,6 +51,13 @@ export default async function Home() {
         officialFrom: Math.min(...galaEvent.ticketTypes.map((t) => t.officialPrice)),
         listingCount: galaEvent.listingCount,
         fromTotal: galaEvent.fromPrice ? priceBreakdown(galaEvent.fromPrice).total : null,
+        listings: galaListings.slice(0, 6).map((l) => ({
+          id: l.id,
+          ticketType: l.ticketType.name,
+          detail: l.sectorDetail ?? null,
+          seller: l.seller.displayName,
+          total: priceBreakdown(l.price).total,
+        })),
       }
     : null;
   const upcoming = all.slice(0, 20);

@@ -22,6 +22,17 @@ export interface GalaInfo {
   /** Real listings published for the gala and the lowest total (price + fee), if any. */
   listingCount: number;
   fromTotal: number | null;
+  /** Cheapest listings first (a few), for the marketplace strip. */
+  listings: GalaListing[];
+}
+
+export interface GalaListing {
+  id: string;
+  ticketType: string;
+  detail: string | null;
+  seller: string;
+  /** What the buyer pays: ticket + service fee. */
+  total: number;
 }
 
 /** Gold spade and stars: our own ornaments, drawn in SVG. */
@@ -37,6 +48,51 @@ function Sparkle({ className = "" }: { className?: string }) {
     <svg aria-hidden="true" viewBox="0 0 24 24" className={className} fill="currentColor">
       <path d="M12 0c.6 6.2 5.8 11.4 12 12-6.2.6-11.4 5.8-12 12-.6-6.2-5.8-11.4-12-12C6.2 11.4 11.4 6.2 12 0Z" />
     </svg>
+  );
+}
+
+/** Marketplace strip: the cheapest resale tickets for the Gala, each one a tap from checkout. */
+function Market({ gala }: { gala: GalaInfo }) {
+  const shown = gala.listings.slice(0, 3);
+  return (
+    <div className="mt-8 w-full max-w-4xl text-left">
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h3 className="text-lg font-extrabold text-[#fff7e6] sm:text-xl">La reventa de la Gala</h3>
+          <p className="text-sm text-[#f3e3c3]/85">Entradas de otros asistentes, revisadas una por una. Tu pago queda retenido hasta después del evento.</p>
+        </div>
+        {gala.listingCount > shown.length && (
+          <Link href={`/evento/${gala.slug}#disponibles`} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#f5dc9a] underline underline-offset-4">
+            Ver las {gala.listingCount} entradas
+          </Link>
+        )}
+      </div>
+      {shown.length === 0 ? (
+        <div className="mt-4 rounded-[18px] border-2 border-dashed border-[#e9c77a]/45 p-5 text-center">
+          <p className="font-bold text-[#fff7e6]">Todavía no hay entradas a la venta</p>
+          <p className="mt-1 text-sm text-[#f3e3c3]/85">¿Tienes una que no vas a usar? Publícala en 2 minutos y cobra cuando el comprador entre.</p>
+          <Link href={`/vender?evento=${gala.slug}`} className="mt-4 inline-grid h-12 place-items-center rounded-full border-2 border-[#e9c77a]/80 px-6 font-bold text-[#fff3cf] hover:bg-white/5">
+            Ser el primero en vender
+          </Link>
+        </div>
+      ) : (
+        <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+          {shown.map((l) => (
+            <li key={l.id}>
+              <article className="flex h-full flex-col rounded-[18px] bg-[#fff7e6] p-4 text-[#2a0610]" aria-label={`${l.ticketType}, ${formatCLP(l.total)} en total`}>
+                <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#8a1530]">{l.ticketType}</p>
+                {l.detail && <p className="text-sm text-[#5a2a33]">{l.detail}</p>}
+                <p className="mt-2 text-3xl font-extrabold tracking-[-0.02em]">{formatCLP(l.total)}</p>
+                <p className="text-xs text-[#5a2a33]">total final · vende {l.seller}</p>
+                <Link href={`/comprar/${l.id}`} className="mt-3 grid h-11 place-items-center rounded-full bg-[#2a0610] font-bold text-[#fff3cf]">
+                  Comprar
+                </Link>
+              </article>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -84,19 +140,20 @@ export function GalaFeature({ gala }: { gala: GalaInfo }) {
           {gala.venue}, {hours}
         </p>
 
-        <div className="mt-7 grid w-full max-w-md gap-3 sm:mt-8 sm:max-w-lg sm:grid-cols-2">
-          <button type="button" onClick={open} aria-haspopup="dialog" className="boton-oro h-14 rounded-full px-6 text-lg font-extrabold">
-            Ver la Gala
-          </button>
+        <div className="mt-7 grid w-full max-w-md gap-3 sm:mt-8 sm:max-w-xl sm:grid-cols-2">
+          <Link href={`/evento/${gala.slug}#disponibles`} className="boton-oro grid h-14 place-items-center whitespace-nowrap rounded-full px-5 text-lg font-extrabold">
+            {gala.fromTotal !== null ? `Comprar desde ${formatCLP(gala.fromTotal)}` : "Comprar entrada"}
+          </Link>
           <Link href={`/vender?evento=${gala.slug}`} className="grid h-14 place-items-center rounded-full border-2 border-[#e9c77a]/80 px-6 text-lg font-bold text-[#fff3cf] hover:bg-white/5">
             Vender mi entrada
           </Link>
         </div>
-        <p className="mt-4 text-sm text-[#f3e3c3]/85">
-          {gala.listingCount > 0 && gala.fromTotal !== null
-            ? `${gala.listingCount} ${gala.listingCount === 1 ? "entrada verificada" : "entradas verificadas"} desde ${formatCLP(gala.fromTotal)} en total`
-            : "Todavía no hay entradas publicadas: si tienes una que no vas a usar, véndela aquí."}
-        </p>
+        <button type="button" onClick={open} aria-haspopup="dialog" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#f5dc9a] underline underline-offset-4">
+          Ver toda la información de la Gala
+        </button>
+
+        <Market gala={gala} />
+
         {gala.sponsor && <p className="mt-6 text-xs uppercase tracking-[0.2em] text-[#f3e3c3]/60">Auspicia {gala.sponsor}</p>}
       </div>
 
@@ -173,8 +230,8 @@ export function GalaFeature({ gala }: { gala: GalaInfo }) {
               </p>
               <p className="mt-1 text-sm text-tinta-suave">Cada entrada se revisa antes de publicarse y tu pago queda retenido hasta después del evento.</p>
               <div className="mt-4 grid gap-2">
-                <Link href={`/evento/${gala.slug}`} className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
-                  Ver entradas
+                <Link href={`/evento/${gala.slug}#disponibles`} className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
+                  Comprar entrada
                 </Link>
                 <Link href={`/vender?evento=${gala.slug}`} className="grid h-12 place-items-center rounded-control border-2 border-ultramar font-bold text-ultramar">
                   Vender mi entrada

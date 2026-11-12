@@ -82,7 +82,7 @@ export function Poster({
         <div className="flex min-h-0 flex-col justify-center gap-2.5 px-5 text-center sm:px-6">
           <StarRule />
           <p className="text-[0.7rem] font-bold uppercase tracking-[0.16em]">{event.real ? "Reventa oficial" : eventLabel(event)}</p>
-          {!event.real && <ExampleTag tone="current" className="mx-auto" />}
+          {!event.real && <ExampleTag className="mx-auto" />}
           <p className={`display line-clamp-4 leading-[0.98] [overflow-wrap:anywhere] ${sm ? "text-[1.1rem]" : "text-[1.15rem] sm:text-[1.4rem]"}`}>{event.name}</p>
           <p className="text-xs font-semibold opacity-80">
             {listing ? listing.ticketType.name : event.city}

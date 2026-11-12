@@ -5,7 +5,10 @@ test("la Gala aparece bajo el video, abre su recuadro y lleva a vender con el ev
   await page.goto("/");
   const gala = page.getByRole("region", { name: /GALA/ });
   await expect(gala.getByText(/Reventa oficial · CAAE UC/).first()).toBeVisible();
-  await gala.getByRole("button", { name: "Ver la Gala" }).click();
+  await expect(gala.getByRole("link", { name: "Comprar entrada" })).toBeVisible();
+  await expect(gala.getByRole("link", { name: "Vender mi entrada" })).toBeVisible();
+  await expect(gala.getByText("La reventa de la Gala")).toBeVisible();
+  await gala.getByRole("button", { name: "Ver toda la información de la Gala" }).click();
   const sheet = page.getByRole("dialog", { name: /Gala Comercial UC/ });
   await expect(sheet).toBeVisible();
   await expect(sheet.getByText("Botánico Centro de Eventos").first()).toBeVisible();
