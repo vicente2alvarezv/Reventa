@@ -9,7 +9,9 @@ import { VideoHero, type HeroSlide } from "@/components/home/video-hero";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
-import { getAllEvents, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { GalaFeature, type GalaInfo } from "@/components/home/gala";
+import { getAllEvents, getCities, getEventBySlug, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { GALA_SLUG } from "@/lib/data/seed";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import { shortDate } from "@/lib/format";
 
@@ -25,13 +27,32 @@ const HERO: HeroSlide[] = [
 ];
 
 export default async function Home() {
-  const [trending, all, cities, reissues, recent] = await Promise.all([
+  const [trending, all, cities, reissues, recent, galaEvent] = await Promise.all([
     getTrendingEvents(),
     getAllEvents(),
     getCities(),
     getReissueCount(),
     getRecentListings(),
+    getEventBySlug(GALA_SLUG),
   ]);
+  const galaOrganizer = galaEvent ? await getOrganizer(galaEvent.organizerId) : null;
+  const gala: GalaInfo | null = galaEvent
+    ? {
+        slug: galaEvent.slug,
+        name: galaEvent.name,
+        organizer: galaOrganizer?.name ?? "",
+        venue: galaEvent.venue,
+        address: galaEvent.address ?? galaEvent.city,
+        startsAt: galaEvent.startsAt,
+        endsAt: galaEvent.endsAt ?? null,
+        description: galaEvent.description ?? "",
+        tags: galaEvent.tags ?? [],
+        sponsor: galaEvent.sponsor ?? null,
+        officialFrom: Math.min(...galaEvent.ticketTypes.map((t) => t.officialPrice)),
+        listingCount: galaEvent.listingCount,
+        fromTotal: galaEvent.fromPrice ? priceBreakdown(galaEvent.fromPrice).total : null,
+      }
+    : null;
   const upcoming = all.slice(0, 20);
 
   const tape = [...trending, ...all.filter((e) => !e.trending && e.listingCount > 0)];
@@ -41,6 +62,7 @@ export default async function Home() {
     where: `${e.venue}, ${shortDate(e.startsAt)}`,
     from: e.fromPrice ? formatCLP(priceBreakdown(e.fromPrice).total) : null,
     count: e.listingCount,
+    example: !e.real,
   }));
 
   return (
@@ -48,6 +70,7 @@ export default async function Home() {
       <Splash />
       <h1 className="sr-only">{`${BRAND.name}: ${HEADLINE}`}</h1>
       <VideoHero slides={HERO} />
+      {gala && <GalaFeature gala={gala} />}
 
       <section className="noche">
         <div className="pb-4 pt-12 sm:pt-16" aria-labelledby="tendencia">

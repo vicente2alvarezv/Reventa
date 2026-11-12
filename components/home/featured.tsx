@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { ExampleTag } from "@/components/example-tag";
 import { useRotation } from "@/components/home/motion";
 
 export interface FeaturedItem {
@@ -10,6 +11,8 @@ export interface FeaturedItem {
   where: string;
   from: string | null;
   count: number;
+  /** Demo event: shown with the "Ejemplo" tag. */
+  example?: boolean;
 }
 
 /** Big rotating headline under the poster tape: one event at a time. */
@@ -58,6 +61,7 @@ export function FeaturedRotator({ items }: { items: FeaturedItem[] }) {
       >
       <div key={item.slug} className={`${dir === "izq" ? "entra-izq" : dir === "der" ? "entra-der" : "entra"} min-h-[10.5rem] sm:min-h-[9rem]`}>
         <Link href={`/evento/${item.slug}`} draggable={false} className="group block">
+          {item.example && <ExampleTag className="mb-2" />}
           <p className="display text-[2rem] leading-[0.95] group-hover:underline group-hover:decoration-rosa group-hover:underline-offset-8 sm:text-5xl lg:text-6xl">
             {item.name}
           </p>

@@ -90,6 +90,7 @@ export async function verifyAndPublish(formData: FormData): Promise<PublishResul
   if (!isSupabaseConfigured()) return demoPublish(buffer, declared, form, event.slug);
 
   // Real mode ---------------------------------------------------------------------------------
+  if (!event.real) return fail("Por ahora solo se publican entradas de eventos reales, como la Gala Comercial UC.", "evento");
   const user = await currentUser();
   if (!user) return fail("Inicia sesión para publicar.", "cuenta");
   const admin = adminClient();

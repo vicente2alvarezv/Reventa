@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventMeta, TicketStub } from "@/components/catalog";
+import { ExampleTag } from "@/components/example-tag";
 import { ListingFilter } from "@/components/listing-filter";
 import { ShareButton } from "@/components/mobile/share-button";
 import { GuaranteeSteps, Seal } from "@/components/trust";
@@ -45,9 +46,15 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
         </Link>
         <div className="relative mt-4">
           <p className="pr-24 text-sm font-semibold text-rosa sm:pr-0">
+            {event.real ? "Reventa oficial · " : ""}
             {eventLabel(event)} en {event.city}
             {event.soldOut ? ", agotado en boletería" : ""}
           </p>
+          {!event.real && (
+            <p className="mt-2 flex max-w-[28rem] flex-wrap items-center gap-2 pr-24 text-sm text-bruma sm:pr-0">
+              <ExampleTag /> Evento de ejemplo: no es real y sus entradas son de demostración.
+            </p>
+          )}
           <h1 className="display mt-2 max-w-[16ch] pr-20 text-[2.4rem] [overflow-wrap:anywhere] sm:pr-0 sm:text-6xl">
             {event.name}
           </h1>
@@ -82,7 +89,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           {listings.length > 0 ? (
             <ListingFilter
               options={options}
-              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} /> }))}
+              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} example={!event.real} /> }))}
             />
           ) : (
             <div className="rounded-control border border-white/25 p-5">

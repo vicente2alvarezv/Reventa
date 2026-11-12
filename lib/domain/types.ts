@@ -42,6 +42,17 @@ export interface EventItem {
   nominationRule: "ninguna" | "nombre" | "nombre_rut";
   audienceValidation?: "credencial_universitaria";
   ticketTypes: TicketType[];
+  /**
+   * A real event Revent resells officially (agreement with the organizer). Everything else in the
+   * catalog is demo data and is labelled "Ejemplo" wherever it appears.
+   */
+  real?: boolean;
+  /** ISO 8601 with Chile offset, when known. */
+  endsAt?: string;
+  address?: string;
+  description?: string;
+  tags?: string[];
+  sponsor?: string;
 }
 
 export interface Seller {

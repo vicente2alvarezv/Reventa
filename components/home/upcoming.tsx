@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EventRow } from "@/components/catalog";
+import { ExampleTag } from "@/components/example-tag";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import type { EventSummary } from "@/lib/domain/types";
@@ -35,6 +36,7 @@ function HotCard({ event, rank }: { event: EventSummary; rank: number }) {
         </div>
         <div className="min-w-0">
           <p className="display text-xl leading-tight [overflow-wrap:anywhere]">{event.name}</p>
+          {!event.real && <ExampleTag className="mt-1.5" />}
           <p className="mt-1 text-sm text-bruma">
             {eventLabel(event)} en {event.venue}, {event.city}
           </p>

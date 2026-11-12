@@ -4,6 +4,7 @@ import { maxOffer } from "@/lib/domain/offers";
 import { priceBreakdown, formatCLP } from "@/lib/domain/pricing";
 import type { EventSummary, ListingView, TicketType } from "@/lib/domain/types";
 import { dayNumber, monthShort, plural, shortDate, timeOf } from "@/lib/format";
+import { ExampleTag } from "@/components/example-tag";
 import { OfferButton } from "@/components/offer-sheet";
 import { FairTag, SellerLine, VerifiedBadge } from "@/components/trust";
 
@@ -53,9 +54,10 @@ export function EventPoster({ event }: { event: EventSummary }) {
           <span className="block text-[3.25rem]">{dayNumber(event.startsAt)}</span>
           <span className="block text-xl text-bruma">{monthShort(event.startsAt)}</span>
         </p>
-        {event.soldOut && (
-          <span className="rounded-full bg-rosa px-2.5 py-1 text-xs font-bold text-ultramar">Agotado en boletería</span>
-        )}
+        <span className="flex flex-col items-end gap-1.5">
+          {event.soldOut && <span className="rounded-full bg-rosa px-2.5 py-1 text-xs font-bold text-ultramar">Agotado en boletería</span>}
+          {!event.real && <ExampleTag />}
+        </span>
       </div>
       <h3 className="display mt-auto pt-6 text-[1.7rem] [overflow-wrap:anywhere]">{event.name}</h3>
       <p className="mt-2 text-sm text-bruma">
@@ -94,7 +96,10 @@ export function EventRow({ event }: { event: EventSummary }) {
           <span className="block text-sm text-bruma">{monthShort(event.startsAt)}</span>
         </p>
         <div className="min-w-0">
-          <p className="font-bold leading-snug">{event.name}</p>
+          <p className="font-bold leading-snug">
+            {event.name}
+            {!event.real && <ExampleTag className="ml-2 align-middle" />}
+          </p>
           <p className="truncate text-sm text-bruma">
             {eventLabel(event)} en {event.venue}, {event.city}
           </p>
@@ -122,6 +127,7 @@ export function TicketStub({
   eventName,
   showSeller = true,
   regulated = false,
+  example = false,
 }: {
   listing: ListingView;
   eventSlug: string;
@@ -129,6 +135,8 @@ export function TicketStub({
   showSeller?: boolean;
   /** Ley 19.327 (professional football): offers are capped at the official price. */
   regulated?: boolean;
+  /** Ticket of a demo event. */
+  example?: boolean;
 }) {
   const b = priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
@@ -138,6 +146,7 @@ export function TicketStub({
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <h3 className="display-condensada text-2xl">{t.name}</h3>
+            {example && <ExampleTag tone="light" className="mt-1" />}
             {listing.sectorDetail && <p className="text-sm text-tinta-suave">{listing.sectorDetail}</p>}
           </div>
           <p className="text-right">

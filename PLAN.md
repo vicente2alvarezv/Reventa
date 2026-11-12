@@ -243,6 +243,8 @@ Integración real de Mercado Pago queda **fuera del camino crítico**: entra cua
 - [x] Repositorio con Supabase: el catálogo sigue en código (espejado a la base con `supabase/seed.sql`, generado y verificado por test) y las publicaciones reales se suman a las de demostración (`lib/data/db-catalog.ts`)
 - [x] Login con código de 6 dígitos (`autocomplete="one-time-code"`), Google oculto en navegadores de Instagram/TikTok y compra guardada en la URL (`/entrar?next=`)
 - [ ] Celular: "Mis entradas" con QR disponible sin internet (service worker) y botones Apple Wallet / Google Wallet (M4); probar el flujo completo en iPhone y Android reales y dentro del navegador de Instagram/TikTok
+- [ ] **Gala Comercial UC (primer evento real, 12-nov):** confirmar con CAAE los tipos de entrada y precios oficiales (hoy un solo "General" a $25.500, el "desde" publicado), el tope de reventa, si son nominativas y el uso del nombre de Itaú como auspiciador. El arte de la portada es propio (no el afiche); si CAAE manda el afiche en archivo, se puede agregar en el recuadro
+- [ ] Con cuentas reales solo se publican entradas de eventos `real`; los demás eventos llevan la etiqueta "Ejemplo" en todo el sitio
 - [ ] CSP completa (scripts y estilos con nonce, lista de orígenes para los videos del hero). Hoy solo van las cabeceras que no cambian cómo se ve la página (`next.config.ts`)
 - [ ] El tope usa el "precio pagado" que declara el vendedor: fuera del fútbol, quien declare más de lo que pagó sube su propio tope. M2 compara lo declarado con el precio que lee la verificación de la entrada y manda a revisión manual si no calza
 - [ ] Hero del inicio en celular: con videos propios, agregar `poster` (imagen) por video; hoy se muestra un degradado de marca mientras cargan

@@ -12,13 +12,34 @@ export const organizers: Organizer[] = [
   { id: "org-sideral", name: "Fundación Sideral", revenueShareOptIn: false },
   { id: "org-bosque", name: "Bosque Sonoro SpA", revenueShareOptIn: true },
   { id: "org-broadway", name: "Noches Broadway", revenueShareOptIn: true },
+  { id: "org-caae-uc", name: "CAAE UC", revenueShareOptIn: false },
 ];
+
+/**
+ * The one real event: official resale agreed with CAAE UC (12-nov-2026). Ticket types, caps and
+ * nomination rules still to be confirmed with the organizer (PLAN §12): until then a single
+ * "General" type at the published starting price and the default cap.
+ */
+export const GALA_SLUG = "gala-comercial-uc-2026";
 
 type Seed = Omit<EventItem, "ticketTypes"> & {
   types: { id: string; name: string; officialPrice: number; nominated?: boolean }[];
 };
 
 const seedEvents: Seed[] = [
+  {
+    id: "ev-gala-uc-2026", slug: GALA_SLUG, name: "Gala Comercial UC: La última y nos vamos",
+    category: "fiesta", sub: "Universitarias", venue: "Botánico Centro de Eventos", city: "Santiago",
+    address: "Av. Diagonal Las Torres, Peñalolén",
+    startsAt: "2026-11-20T22:00:00-03:00", endsAt: "2026-11-21T04:00:00-03:00",
+    organizerId: "org-caae-uc", allied: false, real: true,
+    resaleEnabled: true, soldOut: false, trending: true, capPct: 10, nominationRule: "ninguna",
+    description:
+      "La Gala de Verano del CAAE: la última noche del año. Barra libre toda la noche, la mejor música y tu generación entera en el Botánico Centro de Eventos. Puertas a las 22:00, hasta las 4:00.",
+    tags: ["Universitario", "Baile", "Fiesta"],
+    sponsor: "Itaú",
+    types: [{ id: "tt-gala-general", name: "General", officialPrice: 25500 }],
+  },
   {
     id: "ev-marea", slug: "festival-marea-austral-2027", name: "Festival Marea Austral 2027",
     category: "festival", venue: "Parque O'Higgins", city: "Santiago",
@@ -366,7 +387,8 @@ function prng(seed: number) {
 const handcrafted = new Set(rows.map((r) => r[1]));
 const noListings = new Set(["ev-desierto"]); // shows the empty state
 events
-  .filter((e) => !handcrafted.has(e.id) && !noListings.has(e.id))
+  // Real events never get invented listings: only what real sellers publish.
+  .filter((e) => !e.real && !handcrafted.has(e.id) && !noListings.has(e.id))
   .forEach((e, ei) => {
     const rand = prng(7919 + ei * 104729);
     const count = e.trending ? 5 : e.soldOut ? 3 : 2;

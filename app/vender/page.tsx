@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { SellForm } from "@/components/sell-form";
+import { isSupabaseConfigured } from "@/lib/config";
 import { getAllEvents } from "@/lib/data/repo";
 
 export const metadata: Metadata = { title: "Publicar una entrada" };
 
 export default async function SellPage() {
-  const events = (await getAllEvents()).map((e) => ({
+  // With real accounts only real events can be published; the demo keeps the whole example catalog.
+  const events = (await getAllEvents()).filter((e) => !isSupabaseConfigured() || e.real).map((e) => ({
     slug: e.slug,
     name: e.name,
     capPct: e.capPct,

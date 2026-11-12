@@ -29,8 +29,14 @@ const CHECKS = ["Leemos el código QR", "Revisamos que no esté publicada dos ve
 export function SellForm({ events }: { events: SellEvent[] }) {
   const id = useId();
   const account = useAccount();
-  const [slug, setSlug] = useState("");
-  const [typeId, setTypeId] = useState("");
+  // "/vender?evento=<slug>" (e.g. from the Gala) arrives with the event already chosen. The form only
+  // renders on the client (after the account is known), so reading the URL here never mismatches SSR.
+  const [preset] = useState(() => {
+    const wanted = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("evento");
+    return events.find((e) => e.slug === wanted) ?? null;
+  });
+  const [slug, setSlug] = useState(preset?.slug ?? "");
+  const [typeId, setTypeId] = useState(preset && preset.types.length === 1 ? preset.types[0].id : "");
   const [paidRaw, setPaidRaw] = useState("");
   const [priceRaw, setPriceRaw] = useState("");
   const [file, setFile] = useState<File | null>(null);
