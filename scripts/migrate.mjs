@@ -12,6 +12,11 @@ import pg from "pg";
  * - Any error fails the build: Vercel then keeps serving the previous deployment.
  */
 const url = process.env.POSTGRES_URL_NON_POOLING || process.env.DATABASE_URL || process.env.POSTGRES_URL;
+// Preview deployments (any branch other than main) share the production database: never migrate from them.
+if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== "production") {
+  console.log(`migrate: ${process.env.VERCEL_ENV} deployment, skipping (only production migrates the database)`);
+  process.exit(0);
+}
 if (!url) {
   console.log("migrate: no database URL, skipping (demo mode)");
   process.exit(0);

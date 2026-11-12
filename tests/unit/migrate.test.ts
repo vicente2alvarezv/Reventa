@@ -54,6 +54,11 @@ describe("scripts/migrate.mjs", () => {
     expect(second.stdout).toContain(`up to date (${MIGRATIONS} migrations)`);
   }, 60_000);
 
+  it("never migrates from a Vercel preview deployment", async () => {
+    const r = await run(process.execPath, ["scripts/migrate.mjs"], { env: { ...process.env, VERCEL_ENV: "preview", DATABASE_URL: `postgresql://postgres@127.0.0.1:${PORT}/postgres` } });
+    expect(r.stdout).toContain("preview deployment, skipping");
+  });
+
   it("skips cleanly without a database URL", async () => {
     const r = await run(process.execPath, ["scripts/migrate.mjs"], { env: { ...process.env, DATABASE_URL: "", POSTGRES_URL_NON_POOLING: "", POSTGRES_URL: "" } });
     expect(r.stdout).toContain("skipping");
