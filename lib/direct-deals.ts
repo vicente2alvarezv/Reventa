@@ -17,6 +17,8 @@ export interface DirectDeal {
   price: number;
   expires_at: string;
   created_at: string;
+  /** When the buyer confirmed the ticket arrived in their Early account. */
+  gift_received_at: string | null;
   listing_id: string;
   event_slug: string;
   event_name: string;
@@ -36,6 +38,7 @@ const MESSAGES: Record<string, string> = {
   cerrado: "Este trato ya está cerrado.",
   motivo_corto: "Cuéntanos qué pasó (al menos una frase).",
   accion_invalida: "No se puede hacer eso en este trato.",
+  ya_regalada: "La entrada ya te la regalaron: no se puede cancelar. Si hay un problema, repórtalo.",
 };
 const explain = (m?: string) => (m && MESSAGES[m.trim()]) || "No pudimos completar la acción. Intenta de nuevo.";
 
@@ -48,7 +51,7 @@ export async function requestDirectDeal(listingId: string): Promise<Result<strin
   return error ? { ok: false, error: explain(error.message) } : { ok: true, data: data as string };
 }
 
-export async function closeDirectDeal(dealId: string, action: "vendida" | "cancelar" | "reportar", report?: string): Promise<Result> {
+export async function closeDirectDeal(dealId: string, action: "vendida" | "cancelar" | "reportar" | "recibida", report?: string): Promise<Result> {
   const sb = browserClient();
   if (!sb) return { ok: false, error: "Disponible solo con cuentas reales." };
   const { error } = await sb.rpc("close_direct_deal", { p_deal: dealId, p_action: action, p_report: report ?? null });

@@ -18,8 +18,8 @@ export const DIRECT_STEPS = [
   { t: "Reservas la entrada", d: "Queda apartada para ti por 12 horas y sale del sitio mientras tanto." },
   { t: "Se conectan por WhatsApp", d: "Te damos el WhatsApp de quien vende y le damos el tuyo. Nadie más los ve." },
   { t: "Te la regala desde Early", d: "El vendedor usa la opción «Regalar» de Early y te la envía a tu correo." },
-  { t: "Le transfieres directo", d: "Cuando ya la ves en tu cuenta de Early, le pagas el precio publicado. Revent no cobra tarifa." },
-  { t: "Queda vendida", d: "El vendedor la marca vendida y desaparece del sitio." },
+  { t: "Confirmas que la recibiste", d: "Cuando la ves en tu cuenta de Early, tocas «Ya la recibí» en Mi perfil. Queda registrado." },
+  { t: "Le transfieres directo", d: "Le pagas el precio publicado. Revent no cobra tarifa. Al recibir la plata, el vendedor la marca vendida y desaparece del sitio." },
 ];
 
 export function DirectDealSteps({ tone = "light" }: { tone?: "light" | "dark" }) {
@@ -197,6 +197,8 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
   const [report, setReport] = useState("");
   const seller = d.role === "vendedor";
   const open = d.status === "reservada";
+  const gifted = !!d.gift_received_at;
+  const badge = open && gifted ? { label: "Entrada recibida: falta la transferencia", cls: "bg-verde-fondo text-verde" } : chip[d.status];
   const act = (fn: () => Promise<{ ok: boolean; error?: string }>) =>
     start(async () => {
       setError("");
@@ -220,13 +222,28 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
             {d.counterpart_phone ? ` · ${formatChileanMobile(d.counterpart_phone)}` : ""}
           </p>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${chip[d.status].cls}`}>{chip[d.status].label}</span>
+        <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${badge.cls}`}>{badge.label}</span>
       </div>
       {open && now > 0 && <p className="mt-2 text-sm text-tinta-suave">La reserva dura {hoursLeft(Date.parse(d.expires_at) - now)} más. Si no la cierran, vuelve a estar a la venta.</p>}
-      {open && seller && <p className="mt-2 text-sm">Regálasela desde Early al correo que te dé. Cuando te transfiera, márcala vendida.</p>}
-      {open && !seller && (
-        <div className="mt-3">
+      {open && gifted && (
+        <p className="mt-3 flex items-start gap-2 rounded-control bg-verde-fondo px-4 py-3 text-sm text-verde">
+          <span className="mt-0.5">
+            <GreenCheck />
+          </span>
+          <span>
+            {seller
+              ? `${d.counterpart ?? "El comprador"} confirmó que recibió la entrada en Early: ya te puede transferir ${formatCLP(d.price)}. Cuando te llegue, márcala vendida.`
+              : `Confirmaste que la recibiste en Early. Ahora transfiérele ${formatCLP(d.price)} a ${d.counterpart ?? "quien vende"}.`}
+          </span>
+        </p>
+      )}
+      {open && !gifted && seller && (
+        <p className="mt-2 text-sm">Regálasela desde Early al correo que te dé. Cuando confirme que la recibió, te avisamos aquí que ya te puede transferir.</p>
+      )}
+      {open && !gifted && !seller && (
+        <div className="mt-3 grid gap-2">
           <DirectDealWarning />
+          <p className="text-sm">Cuando la veas en tu cuenta de Early, confírmalo aquí antes de transferir: así queda registrado que la recibiste.</p>
         </div>
       )}
       {error && (
@@ -240,12 +257,17 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
             WhatsApp
           </a>
         )}
-        {open && seller && (
-          <button type="button" disabled={pending} onClick={() => act(() => closeDirectDeal(d.id, "vendida"))} className="inline-flex h-11 items-center gap-2 rounded-control bg-ultramar px-4 font-bold text-blanco disabled:opacity-60">
-            <GreenCheck bright /> Ya la vendí
+        {open && !seller && !gifted && (
+          <button type="button" disabled={pending} onClick={() => act(() => closeDirectDeal(d.id, "recibida"))} className="inline-flex h-11 items-center gap-2 rounded-control bg-ultramar px-4 font-bold text-blanco disabled:opacity-60">
+            <GreenCheck bright /> Ya la recibí en Early
           </button>
         )}
-        {open && (
+        {open && seller && (
+          <button type="button" disabled={pending} onClick={() => act(() => closeDirectDeal(d.id, "vendida"))} className="inline-flex h-11 items-center gap-2 rounded-control bg-ultramar px-4 font-bold text-blanco disabled:opacity-60">
+            <GreenCheck bright /> Ya me transfirió
+          </button>
+        )}
+        {open && !gifted && (
           <button type="button" disabled={pending} onClick={() => act(() => closeDirectDeal(d.id, "cancelar"))} className="h-11 rounded-control border-2 border-ultramar px-4 font-bold text-ultramar disabled:opacity-60">
             {seller ? "No se concretó" : "Cancelar reserva"}
           </button>

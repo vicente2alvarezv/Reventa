@@ -338,6 +338,32 @@ if (hasDeals) {
   if ((await db.query(`select status from public.listings where id = '${LG}'`)).rows[0].status === "publicada") ok("a cancelled deal puts the ticket back on sale");
   else fail("cancel did not free the ticket");
   await as(B, () => rejects("a report needs a reason", `select public.close_direct_deal('${third}', 'reportar', 'mal')`));
+
+  // Gift confirmation (0010): the buyer says "received in Early" before paying.
+  const hasGift = (await db.query(`select count(*)::int as n from information_schema.columns where table_name = 'direct_deals' and column_name = 'gift_received_at'`)).rows[0].n === 1;
+  if (hasGift) {
+    let gifted;
+    await as(B, async () => {
+      gifted = (await db.query(`select public.request_direct_deal('${LG}', 'v1') as id`)).rows[0].id;
+    });
+    await as(S, () => rejects("only the buyer confirms the gift", `select public.close_direct_deal('${gifted}', 'recibida')`));
+    await as(B, async () => {
+      await db.exec(`select public.close_direct_deal('${gifted}', 'recibida')`);
+    });
+    const g = (await db.query(`select gift_received_at is not null as got, expires_at > now() + interval '23 hours' as extended from public.direct_deals where id = '${gifted}'`)).rows[0];
+    if (g.got && g.extended) ok("buyer confirms the gift: recorded, and 24 more hours to pay");
+    else fail(`gift ${JSON.stringify(g)}`);
+    await as(S, async () => {
+      const r = (await db.query(`select gift_received_at from public.my_direct_deals() where id = '${gifted}'`)).rows[0];
+      if (r?.gift_received_at) ok("the seller sees that the buyer received it");
+      else fail("seller does not see the confirmation");
+    });
+    await as(B, () => rejects("a gifted ticket cannot be cancelled back onto the market", `select public.close_direct_deal('${gifted}', 'cancelar')`));
+    await as(S, async () => {
+      await db.exec(`select public.close_direct_deal('${gifted}', 'vendida')`);
+    });
+    ok("after the gift, the seller marks it sold");
+  }
   await db.exec(`set role anon`);
   try {
     await db.query(`select * from public.my_direct_deals()`);
