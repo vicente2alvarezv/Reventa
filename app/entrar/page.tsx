@@ -9,7 +9,7 @@ export default function LoginPage() {
     <div className="calma">
       <div className="mx-auto max-w-md px-4 py-10 sm:py-14">
         <h1 className="display text-[2rem] text-ultramar sm:text-5xl">Entra a Revent</h1>
-        <p className="mt-3 text-tinta-suave">Con tu correo y un código de 6 dígitos. Sin contraseñas. Si es tu primera vez, la cuenta se crea sola.</p>
+        <p className="mt-3 text-tinta-suave">Con tu correo y un código que te llega al instante. Sin contraseñas. Si es tu primera vez, la cuenta se crea sola.</p>
         <div className="mt-8">
           {/* Reads ?next= on the client: the page itself stays static. */}
           <Suspense fallback={<div className="h-48 rounded-control bg-blanco" aria-busy="true" />}>

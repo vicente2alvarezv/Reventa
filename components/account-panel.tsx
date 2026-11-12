@@ -19,7 +19,7 @@ export function SignInPrompt() {
   return (
     <div>
       <h1 className="display text-[2rem] sm:text-5xl">Entra a tu cuenta</h1>
-      <p className="mt-2 text-bruma">La necesitas para comprar, ofertar y publicar entradas. Solo te pedimos tu correo: te mandamos un código de 6 dígitos.</p>
+      <p className="mt-2 text-bruma">La necesitas para comprar, ofertar y publicar entradas. Solo te pedimos tu correo: te mandamos un código para entrar.</p>
       <Link href="/entrar?next=/mi-perfil" className="mt-6 inline-grid h-12 place-items-center rounded-control bg-rosa px-6 font-bold text-ultramar">
         Entrar o crear cuenta
       </Link>

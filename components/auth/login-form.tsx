@@ -9,6 +9,9 @@ import { isSupabaseConfigured, publicConfig, safeNext } from "@/lib/config";
 import { browserClient } from "@/lib/db/browser";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+/* Supabase's email code length is a project setting (6 by default in older projects, 8 in newer). */
+const MAX_CODE = 8;
+const CODE = /^\d{6,8}$/;
 
 /** Explains why an email link did not sign the user in (reason set by /auth/callback). */
 function linkError(reason: string | null): string {
@@ -93,7 +96,7 @@ export function LoginForm() {
 
   const verify = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!/^\d{6}$/.test(code)) return setError("El código tiene 6 dígitos.");
+    if (!CODE.test(code)) return setError("Escribe el código completo que te llegó por correo.");
     setError("");
     start(async () => {
       const { error: err } = await sb.auth.verifyOtp({ email, token: code, type: "email" });
@@ -145,20 +148,20 @@ export function LoginForm() {
             Te mandamos un correo a <span className="font-bold">{email}</span>: escribe aquí el código o toca el enlace del correo desde este mismo teléfono. Revisa también la carpeta de spam.
           </p>
           <label htmlFor={`${id}-code`} className="font-bold">
-            Código de 6 dígitos
+            Código del correo
             <input
               id={`${id}-code`}
               inputMode="numeric"
               autoComplete="one-time-code"
               enterKeyHint="go"
-              maxLength={6}
+              maxLength={MAX_CODE}
               value={code}
-              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, MAX_CODE))}
               className={`${field} text-center text-2xl tracking-[0.4em]`}
               autoFocus
             />
           </label>
-          <button type="submit" disabled={pending || code.length !== 6} className="h-14 rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60">
+          <button type="submit" disabled={pending || !CODE.test(code)} className="h-14 rounded-control bg-ultramar text-lg font-bold text-blanco disabled:opacity-60">
             {pending ? "Revisando…" : "Entrar"}
           </button>
           <div className="flex flex-wrap justify-between gap-2 text-sm">
