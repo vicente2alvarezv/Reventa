@@ -91,6 +91,7 @@ export async function verifyAndPublish(formData: FormData): Promise<PublishResul
 
   // Real mode ---------------------------------------------------------------------------------
   if (!event.real) return fail("Por ahora solo se publican entradas de eventos reales, como la Gala Comercial UC.", "evento");
+  if (event.directDeal && formData.get("contacto") !== "on") return fail("Para vender en la Gala tienes que aceptar compartir tu celular con quien reserve.", "cuenta");
   const user = await currentUser();
   if (!user) return fail("Inicia sesión para publicar.", "cuenta");
   const admin = adminClient();
@@ -101,6 +102,11 @@ export async function verifyAndPublish(formData: FormData): Promise<PublishResul
   if (process.env.NEXT_PUBLIC_SMS_ENABLED === "true" && !profile.phone_verified) return fail("Verifica tu celular con el código SMS antes de publicar.", "cuenta");
   const { count: consent } = await admin.from("consents").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("kind", "terminos").eq("version", TERMS_VERSION);
   if (!consent) return fail("Acepta los términos en Mi perfil antes de publicar.", "cuenta");
+  if (event.directDeal) {
+    // Ley 21.719: the seller's explicit, versioned consent to share their phone with the buyer.
+    const { error: consentError } = await admin.from("consents").insert({ user_id: user.id, kind: "contacto_trato_directo", version: TERMS_VERSION });
+    if (consentError) return fail("No pudimos registrar tu autorización. Intenta de nuevo.");
+  }
 
   const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
   const { count: recent } = await admin.from("tickets").select("id", { count: "exact", head: true }).eq("owner_id", user.id).gte("created_at", since);

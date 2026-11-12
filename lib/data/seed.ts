@@ -32,7 +32,7 @@ const seedEvents: Seed[] = [
     category: "fiesta", sub: "Universitarias", venue: "Botánico Centro de Eventos", city: "Santiago",
     address: "Av. Diagonal Las Torres, Peñalolén",
     startsAt: "2026-11-20T22:00:00-03:00", endsAt: "2026-11-21T04:00:00-03:00",
-    organizerId: "org-caae-uc", allied: false, real: true,
+    organizerId: "org-caae-uc", allied: false, real: true, directDeal: true,
     resaleEnabled: true, soldOut: false, trending: true, capPct: 10, nominationRule: "ninguna",
     description:
       "La Gala de Verano del CAAE: la última noche del año. Barra libre toda la noche, la mejor música y tu generación entera en el Botánico Centro de Eventos. Puertas a las 22:00, hasta las 4:00.",

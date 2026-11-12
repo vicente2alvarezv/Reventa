@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EventMeta, TicketStub } from "@/components/catalog";
+import { DirectDealSteps, DirectDealWarning } from "@/components/direct-deal";
 import { ExampleTag } from "@/components/example-tag";
 import { ListingFilter } from "@/components/listing-filter";
 import { ShareButton } from "@/components/mobile/share-button";
@@ -65,7 +66,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
             <ShareButton title={event.name} text={`Entradas para ${event.name} con pago protegido`} />
           </div>
           <Seal
-            label={event.allied ? "Reemisión oficial" : "Pago protegido"}
+            label={event.directDeal ? "Reventa oficial" : event.allied ? "Reemisión oficial" : "Pago protegido"}
             className="absolute right-0 top-9 size-[5.5rem] text-rosa sm:right-4 sm:top-4 sm:size-36"
           />
         </div>
@@ -89,7 +90,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           {listings.length > 0 ? (
             <ListingFilter
               options={options}
-              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} example={!event.real} /> }))}
+              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} example={!event.real} direct={!!event.directDeal} /> }))}
             />
           ) : (
             <div className="rounded-control border border-white/25 p-5">
@@ -103,16 +104,21 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
 
         <aside className="calma h-fit rounded-control p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="garantia">
           <h2 id="garantia" className="display text-xl text-ultramar">
-            {event.allied ? "Reemisión oficial" : "Pago protegido"}
+            {event.directDeal ? "Cómo se compra en la Gala" : event.allied ? "Reemisión oficial" : "Pago protegido"}
           </h2>
           <p className="mt-2 text-sm text-tinta-suave">
-            {event.allied
-              ? "Este evento trabaja con nosotros: la entrada se emite de nuevo a tu nombre y la anterior deja de servir."
-              : "La productora de este evento no está asociada. Tu pago queda retenido hasta 24 horas después del evento."}
+            {event.directDeal
+              ? "Reventa autorizada por la organización. Early permite regalar las entradas pero no revenderlas, así que el pago es directo entre comprador y vendedor, sin tarifa."
+              : event.allied
+                ? "Este evento trabaja con nosotros: la entrada se emite de nuevo a tu nombre y la anterior deja de servir."
+                : "La productora de este evento no está asociada. Tu pago queda retenido hasta 24 horas después del evento."}
           </p>
-          <div className="mt-5">
-            <GuaranteeSteps allied={event.allied} />
-          </div>
+          <div className="mt-5">{event.directDeal ? <DirectDealSteps /> : <GuaranteeSteps allied={event.allied} />}</div>
+          {event.directDeal && (
+            <div className="mt-4">
+              <DirectDealWarning />
+            </div>
+          )}
           {(event.nominationRule !== "ninguna" || event.audienceValidation || event.regulated) && (
             <div className="mt-5 border-t border-linea pt-4 text-sm">
               <h3 className="font-bold">Reglas de la productora</h3>

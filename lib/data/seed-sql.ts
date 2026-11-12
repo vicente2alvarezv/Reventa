@@ -20,16 +20,16 @@ export function buildSeedSql(): string {
     organizers.map((o) => `  (${q(seedUuid(o.id))}, ${q(o.name)}, ${b(o.revenueShareOptIn)})`).join(",\n"),
     "on conflict (id) do update set name = excluded.name, revenue_share_opt_in = excluded.revenue_share_opt_in;",
     "",
-    "insert into public.events (id, slug, name, headliner, category, sub, regulated, venue, city, starts_at, organizer_id, allied, resale_enabled, sold_out, trending, cap_pct, nomination_rule, audience_validation) values",
+    "insert into public.events (id, slug, name, headliner, category, sub, regulated, venue, city, starts_at, organizer_id, allied, resale_enabled, sold_out, trending, cap_pct, nomination_rule, audience_validation, direct_deal) values",
     events
       .map(
         (e) =>
           `  (${q(seedUuid(e.id))}, ${q(e.slug)}, ${q(e.name)}, ${q(e.headliner)}, ${q(e.category)}, ${q(e.sub)}, ${q(e.regulated)}, ${q(e.venue)}, ${q(e.city)}, ${q(e.startsAt)}, ${
             e.organizerId ? q(seedUuid(e.organizerId)) : "null"
-          }, ${b(e.allied)}, ${b(e.resaleEnabled)}, ${b(e.soldOut)}, ${b(e.trending)}, ${e.capPct}, ${q(e.nominationRule)}, ${q(e.audienceValidation)})`,
+          }, ${b(e.allied)}, ${b(e.resaleEnabled)}, ${b(e.soldOut)}, ${b(e.trending)}, ${e.capPct}, ${q(e.nominationRule)}, ${q(e.audienceValidation)}, ${b(!!e.directDeal)})`,
       )
       .join(",\n"),
-    "on conflict (id) do update set slug = excluded.slug, name = excluded.name, headliner = excluded.headliner, category = excluded.category, sub = excluded.sub, regulated = excluded.regulated, venue = excluded.venue, city = excluded.city, starts_at = excluded.starts_at, organizer_id = excluded.organizer_id, allied = excluded.allied, resale_enabled = excluded.resale_enabled, sold_out = excluded.sold_out, trending = excluded.trending, cap_pct = excluded.cap_pct, nomination_rule = excluded.nomination_rule, audience_validation = excluded.audience_validation;",
+    "on conflict (id) do update set slug = excluded.slug, name = excluded.name, headliner = excluded.headliner, category = excluded.category, sub = excluded.sub, regulated = excluded.regulated, venue = excluded.venue, city = excluded.city, starts_at = excluded.starts_at, organizer_id = excluded.organizer_id, allied = excluded.allied, resale_enabled = excluded.resale_enabled, sold_out = excluded.sold_out, trending = excluded.trending, cap_pct = excluded.cap_pct, nomination_rule = excluded.nomination_rule, audience_validation = excluded.audience_validation, direct_deal = excluded.direct_deal;",
     "",
     "insert into public.ticket_types (id, event_id, name, official_price, nominated) values",
     events

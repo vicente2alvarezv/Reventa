@@ -260,6 +260,95 @@ if (hasOffers) {
   }
 }
 
+// Direct deals (only events flagged direct_deal, i.e. the Gala) ------------------------------------
+const hasDeals = (await db.query(`select to_regclass('public.direct_deals') is not null as yes`)).rows[0].yes;
+if (hasDeals) {
+  const S = "00000000-0000-0000-0000-0000000000d1";
+  const B = "00000000-0000-0000-0000-0000000000d2";
+  const NOPHONE = "00000000-0000-0000-0000-0000000000d3";
+  const EVG = "10000000-0000-0000-0000-0000000000d1";
+  const TTG = "20000000-0000-0000-0000-0000000000d1";
+  const LG = "30000000-0000-0000-0000-0000000000d1";
+  const LN = "30000000-0000-0000-0000-0000000000d2";
+  await db.exec(`insert into auth.users(id, email, email_confirmed_at) values ('${S}','sd@x.cl',now()),('${B}','bd@x.cl',now()),('${NOPHONE}','np@x.cl',now());
+    update public.profiles set phone = '+56911111111', display_name = 'Sofía' where user_id = '${S}';
+    update public.profiles set phone = '+56922222222', display_name = 'Benja' where user_id = '${B}';
+    insert into public.events(id,slug,name,category,venue,city,starts_at,cap_pct,direct_deal) values ('${EVG}','gala-test','Gala','fiesta','Botánico','Santiago',now() + interval '8 days',10,true);
+    insert into public.ticket_types(id,event_id,name,official_price) values ('${TTG}','${EVG}','General',25500);
+    insert into public.listings(id,event_id,ticket_type_id,seller_id,price,paid_price,status) values ('${LG}','${EVG}','${TTG}','${S}',25000,25500,'publicada'),
+      ('${LN}','${E1}','${T1}','${S}',60000,64000,'publicada');`);
+
+  await as(B, () => rejects("direct deals only exist for direct-deal events", `select public.request_direct_deal('${LN}', 'v1')`));
+  await as(NOPHONE, () => rejects("a buyer needs a phone to be contacted", `select public.request_direct_deal('${LG}', 'v1')`));
+  await as(S, () => rejects("nobody reserves their own ticket", `select public.request_direct_deal('${LG}', 'v1')`));
+  let deal;
+  await as(B, async () => {
+    deal = (await db.query(`select public.request_direct_deal('${LG}', 'v1') as id`)).rows[0].id;
+    ok("buyer reserves a Gala ticket");
+  });
+  const reservedL = (await db.query(`select status from public.listings where id = '${LG}'`)).rows[0].status;
+  if (reservedL === "reservada") ok("the reserved ticket leaves the public listing");
+  else fail(`listing is ${reservedL}`);
+  await as(NOPHONE, () => rejects("a reserved ticket cannot be reserved again", `select public.request_direct_deal('${LG}', 'v1')`));
+
+  await as(B, async () => {
+    const r = (await db.query(`select role, counterpart, counterpart_phone from public.my_direct_deals()`)).rows[0];
+    if (r?.role === "comprador" && r.counterpart === "Sofía" && r.counterpart_phone === "+56911111111") ok("buyer gets the seller's name and WhatsApp");
+    else fail(`buyer feed ${JSON.stringify(r)}`);
+  });
+  await as(S, async () => {
+    const r = (await db.query(`select role, counterpart, counterpart_phone from public.my_direct_deals()`)).rows[0];
+    if (r?.role === "vendedor" && r.counterpart === "Benja" && r.counterpart_phone === "+56922222222") ok("seller gets the buyer's name and WhatsApp");
+    else fail(`seller feed ${JSON.stringify(r)}`);
+  });
+  await as(NOPHONE, async () => {
+    const n = (await db.query(`select count(*)::int as n from public.my_direct_deals()`)).rows[0].n;
+    const t = (await db.query(`select count(*)::int as n from public.direct_deals`)).rows[0].n;
+    if (n === 0 && t === 0) ok("nobody else sees the deal or the phones");
+    else fail("a third party sees a direct deal");
+  });
+  const consent = (await db.query(`select count(*)::int as n from public.consents where user_id = '${B}' and kind = 'contacto_trato_directo'`)).rows[0].n;
+  if (consent === 1) ok("the buyer's consent to share their phone is recorded");
+  else fail(`consent rows ${consent}`);
+
+  await as(B, () => rejects("only the seller can mark it sold", `select public.close_direct_deal('${deal}', 'vendida')`));
+  await as(S, async () => {
+    await db.exec(`select public.close_direct_deal('${deal}', 'vendida')`);
+  });
+  const sold = (await db.query(`select (select status from public.listings where id = '${LG}') as l, (select status from public.direct_deals where id = '${deal}') as d`)).rows[0];
+  if (sold.l === "vendida" && sold.d === "vendida") ok("marked sold: the ticket is gone from the site");
+  else fail(`after sale ${JSON.stringify(sold)}`);
+
+  // Expiry and cancel put the ticket back on sale.
+  await db.exec(`update public.listings set status = 'publicada' where id = '${LG}'`);
+  let second;
+  await as(B, async () => {
+    second = (await db.query(`select public.request_direct_deal('${LG}', 'v1') as id`)).rows[0].id;
+  });
+  await db.exec(`update public.direct_deals set expires_at = now() - interval '1 minute' where id = '${second}'`);
+  await as(B, () => db.query(`select * from public.my_direct_deals()`));
+  const back = (await db.query(`select (select status from public.listings where id = '${LG}') as l, (select status from public.direct_deals where id = '${second}') as d`)).rows[0];
+  if (back.l === "publicada" && back.d === "vencida") ok("an unanswered reservation expires and the ticket goes back on sale");
+  else fail(`after expiry ${JSON.stringify(back)}`);
+  let third;
+  await as(B, async () => {
+    third = (await db.query(`select public.request_direct_deal('${LG}', 'v1') as id`)).rows[0].id;
+    await db.exec(`select public.close_direct_deal('${third}', 'cancelar')`);
+  });
+  if ((await db.query(`select status from public.listings where id = '${LG}'`)).rows[0].status === "publicada") ok("a cancelled deal puts the ticket back on sale");
+  else fail("cancel did not free the ticket");
+  await as(B, () => rejects("a report needs a reason", `select public.close_direct_deal('${third}', 'reportar', 'mal')`));
+  await db.exec(`set role anon`);
+  try {
+    await db.query(`select * from public.my_direct_deals()`);
+    fail("anonymous visitors can call my_direct_deals");
+  } catch {
+    ok("anonymous visitors cannot call the direct-deal functions");
+  } finally {
+    await db.exec(`reset role`);
+  }
+}
+
 if (!process.argv.slice(2).length) {
   const seed = readFileSync("supabase/seed.sql", "utf8");
   await db.exec(seed);

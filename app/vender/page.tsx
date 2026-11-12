@@ -12,6 +12,7 @@ export default async function SellPage() {
     name: e.name,
     capPct: e.capPct,
     regulated: !!e.regulated,
+    directDeal: !!e.directDeal,
     types: e.ticketTypes.map((t) => ({ id: t.id, name: t.name, officialPrice: t.officialPrice })),
   }));
   return (

@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from "react";
 import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
 import { RealAccountHeader, RealListings, SignInPrompt } from "@/components/account-panel";
+import { DirectDealsSection } from "@/components/direct-deal";
 import { RealOffers } from "@/components/real-offers";
 import { signOut, useAccount, type AccountView } from "@/lib/account";
 import { isSupabaseConfigured } from "@/lib/config";
@@ -107,6 +108,7 @@ export function MyProfile() {
         </div>
       </section>
 
+      {account?.mode === "real" && <DirectDealsSection />}
       {account?.mode === "real" && <RealOffers />}
 
       {(account?.mode !== "real" || offers.length > 0) && (

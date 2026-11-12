@@ -18,6 +18,8 @@ export interface SellEvent {
   name: string;
   capPct: number;
   regulated: boolean;
+  /** The Gala: buyer and seller deal directly on WhatsApp; the seller must agree to share their phone. */
+  directDeal?: boolean;
   types: { id: string; name: string; officialPrice: number }[];
 }
 
@@ -40,6 +42,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const [paidRaw, setPaidRaw] = useState("");
   const [priceRaw, setPriceRaw] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [shareContact, setShareContact] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "form" });
   const [error, setError] = useState("");
 
@@ -50,7 +53,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const cap = ev && type && paid > 0 ? effectiveCap(paid, ev.capPct, type.officialPrice, ev.regulated) : null;
   const tip = type && paid > 0 && ev ? suggestPrice({ officialPrice: type.officialPrice, paidPrice: paid, capPct: ev.capPct, activePrices: [], daysToEvent: 30, soldOut: false, regulated: ev.regulated }) : null;
   const overCap = cap !== null && price > cap;
-  const ready = !!ev && !!type && paid > 0 && price > 0 && !overCap && !!file;
+  const ready = !!ev && !!type && paid > 0 && price > 0 && !overCap && !!file && (!ev.directDeal || shareContact);
 
   if (account === undefined) return <div className="h-40 rounded-control bg-blanco" aria-busy="true" />;
 
@@ -93,6 +96,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
       fd.set("ticketTypeId", type.id);
       fd.set("paidPrice", String(paid));
       fd.set("price", String(price));
+      if (ev.directDeal && shareContact) fd.set("contacto", "on");
       fd.set("image", prepared.image, "entrada.jpg");
       if (prepared.original) fd.set("original", prepared.original, prepared.original.name);
       if (account.mode === "demo") fd.set("own", JSON.stringify(ownFingerprints()));
@@ -157,7 +161,13 @@ export function SellForm({ events }: { events: SellEvent[] }) {
           ? "Te mostraremos un precio sugerido y el máximo permitido."
           : overCap
             ? `El máximo para esta entrada es ${formatCLP(cap)}.`
-            : `Sugerido: ${formatCLP(tip!.recommended)}. Máximo permitido: ${formatCLP(cap)}.${price > 0 ? ` El comprador pagará ${formatCLP(priceBreakdown(price).total)} en total y tú recibes ${formatCLP(price)}.` : ""}`}
+            : `Sugerido: ${formatCLP(tip!.recommended)}. Máximo permitido: ${formatCLP(cap)}.${
+                price > 0
+                  ? ev?.directDeal
+                    ? ` El comprador te transfiere ${formatCLP(price)} directo, sin tarifa.`
+                    : ` El comprador pagará ${formatCLP(priceBreakdown(price).total)} en total y tú recibes ${formatCLP(price)}.`
+                  : ""
+              }`}
       </p>
       <label htmlFor={`${id}-file`} className="font-bold">
         Tu entrada (PDF o captura)
@@ -174,6 +184,18 @@ export function SellForm({ events }: { events: SellEvent[] }) {
             : "Se guarda privada: solo tú y el equipo de verificación pueden verla."}
         </span>
       </label>
+      {ev?.directDeal && (
+        <div className="grid gap-3 rounded-control bg-celeste-fondo p-4 text-sm">
+          <p>
+            <span className="font-bold">En la Gala la venta es directa.</span> Early permite regalar las entradas pero no revenderlas. Cuando alguien la reserve, verás su nombre y su WhatsApp en Mi
+            perfil. Se la regalas desde Early, te transfiere y la marcas vendida. Revent no cobra tarifa.
+          </p>
+          <label htmlFor={`${id}-contacto`} className="flex items-start gap-3">
+            <input id={`${id}-contacto`} type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ultramar)]" />
+            <span>Acepto que Revent comparta mi nombre y mi celular con quien reserve esta entrada, solo para coordinar la venta.</span>
+          </label>
+        </div>
+      )}
       {error && (
         <p role="alert" className="rounded-control bg-rosa-suave px-4 py-3 font-semibold text-tinta">
           {error}

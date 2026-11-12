@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useId, useRef } from "react";
+import { DirectDealSteps, DirectDealWarning } from "@/components/direct-deal";
 import { GuaranteeSteps } from "@/components/trust";
 import { formatCLP } from "@/lib/domain/pricing";
 import { longDate, timeOf } from "@/lib/format";
@@ -22,6 +23,8 @@ export interface GalaInfo {
   /** Real listings published for the gala and the lowest total (price + fee), if any. */
   listingCount: number;
   fromTotal: number | null;
+  /** Direct deal: buyer pays the seller directly (no fee, no escrow); amounts are ticket prices. */
+  direct: boolean;
   /** Cheapest listings first (a few), for the marketplace strip. */
   listings: GalaListing[];
 }
@@ -31,7 +34,7 @@ export interface GalaListing {
   ticketType: string;
   detail: string | null;
   seller: string;
-  /** What the buyer pays: ticket + service fee. */
+  /** What the buyer pays: ticket + service fee, or the ticket price in a direct deal. */
   total: number;
 }
 
@@ -59,7 +62,7 @@ function Market({ gala }: { gala: GalaInfo }) {
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
           <h3 className="text-lg font-extrabold text-[#fff7e6] sm:text-xl">La reventa de la Gala</h3>
-          <p className="text-sm text-[#f3e3c3]/85">Entradas de otros asistentes, revisadas una por una. Tu pago queda retenido hasta después del evento.</p>
+          <p className="text-sm text-[#f3e3c3]/85">{gala.direct ? "Entradas de otros asistentes, revisadas una por una. Reservas, te conectamos por WhatsApp con quien vende y le pagas directo cuando te la regala en Early. Sin tarifa." : "Entradas de otros asistentes, revisadas una por una. Tu pago queda retenido hasta después del evento."}</p>
         </div>
         {gala.listingCount > shown.length && (
           <Link href={`/evento/${gala.slug}#disponibles`} className="inline-flex min-h-11 items-center text-sm font-semibold text-[#f5dc9a] underline underline-offset-4">
@@ -83,9 +86,9 @@ function Market({ gala }: { gala: GalaInfo }) {
                 <p className="text-sm font-bold uppercase tracking-[0.08em] text-[#8a1530]">{l.ticketType}</p>
                 {l.detail && <p className="text-sm text-[#5a2a33]">{l.detail}</p>}
                 <p className="mt-2 text-3xl font-extrabold tracking-[-0.02em]">{formatCLP(l.total)}</p>
-                <p className="text-xs text-[#5a2a33]">total final · vende {l.seller}</p>
+                <p className="text-xs text-[#5a2a33]">{gala.direct ? "directo al vendedor" : "total final"} · vende {l.seller}</p>
                 <Link href={`/comprar/${l.id}`} className="mt-3 grid h-11 place-items-center rounded-full bg-[#2a0610] font-bold text-[#fff3cf]">
-                  Comprar
+                  {gala.direct ? "Reservar" : "Comprar"}
                 </Link>
               </article>
             </li>
@@ -225,10 +228,10 @@ export function GalaFeature({ gala }: { gala: GalaInfo }) {
             <div className="mt-5 rounded-control bg-blanco p-4">
               <p className="font-bold">
                 {gala.listingCount > 0 && gala.fromTotal !== null
-                  ? `${gala.listingCount} ${gala.listingCount === 1 ? "entrada a la venta" : "entradas a la venta"}, desde ${formatCLP(gala.fromTotal)} en total`
+                  ? `${gala.listingCount} ${gala.listingCount === 1 ? "entrada a la venta" : "entradas a la venta"}, desde ${formatCLP(gala.fromTotal)}${gala.direct ? "" : " en total"}`
                   : "Todavía no hay entradas publicadas"}
               </p>
-              <p className="mt-1 text-sm text-tinta-suave">Cada entrada se revisa antes de publicarse y tu pago queda retenido hasta después del evento.</p>
+              <p className="mt-1 text-sm text-tinta-suave">{gala.direct ? "Cada entrada se revisa antes de publicarse. Reservas, coordinas por WhatsApp y pagas directo al vendedor, sin tarifa." : "Cada entrada se revisa antes de publicarse y tu pago queda retenido hasta después del evento."}</p>
               <div className="mt-4 grid gap-2">
                 <Link href={`/evento/${gala.slug}#disponibles`} className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
                   Comprar entrada
@@ -240,10 +243,13 @@ export function GalaFeature({ gala }: { gala: GalaInfo }) {
             </div>
           </div>
           <div className="sm:col-span-2">
-            <h3 className="font-bold">Cómo te protegemos</h3>
-            <div className="mt-3">
-              <GuaranteeSteps allied={false} compact />
-            </div>
+            <h3 className="font-bold">{gala.direct ? "Cómo se compra en la Gala" : "Cómo te protegemos"}</h3>
+            <div className="mt-3">{gala.direct ? <DirectDealSteps /> : <GuaranteeSteps allied={false} compact />}</div>
+            {gala.direct && (
+              <div className="mt-3">
+                <DirectDealWarning />
+              </div>
+            )}
           </div>
         </div>
       </dialog>

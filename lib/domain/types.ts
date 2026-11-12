@@ -47,6 +47,12 @@ export interface EventItem {
    * catalog is demo data and is labelled "Ejemplo" wherever it appears.
    */
   real?: boolean;
+  /**
+   * "Trato directo" (only the Gala, 12-nov-2026): the ticketing company allows gifting but not resale
+   * and Revent does not charge yet, so buyer and seller are put in touch on WhatsApp, the seller gifts
+   * the ticket and the buyer pays them directly. No fee, no money through Revent.
+   */
+  directDeal?: boolean;
   /** ISO 8601 with Chile offset, when known. */
   endsAt?: string;
   address?: string;

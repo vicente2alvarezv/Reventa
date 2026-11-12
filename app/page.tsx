@@ -50,13 +50,15 @@ export default async function Home() {
         sponsor: galaEvent.sponsor ?? null,
         officialFrom: Math.min(...galaEvent.ticketTypes.map((t) => t.officialPrice)),
         listingCount: galaEvent.listingCount,
-        fromTotal: galaEvent.fromPrice ? priceBreakdown(galaEvent.fromPrice).total : null,
+        // Direct deal (the Gala): the buyer pays the ticket price straight to the seller, no fee.
+        direct: !!galaEvent.directDeal,
+        fromTotal: galaEvent.fromPrice ? (galaEvent.directDeal ? galaEvent.fromPrice : priceBreakdown(galaEvent.fromPrice).total) : null,
         listings: galaListings.slice(0, 6).map((l) => ({
           id: l.id,
           ticketType: l.ticketType.name,
           detail: l.sectorDetail ?? null,
           seller: l.seller.displayName,
-          total: priceBreakdown(l.price).total,
+          total: galaEvent.directDeal ? l.price : priceBreakdown(l.price).total,
         })),
       }
     : null;

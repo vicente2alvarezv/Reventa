@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DirectDealCheckout, DirectDealSteps } from "@/components/direct-deal";
 import { PayButton } from "@/components/pay-button";
 import { GuaranteeSteps, SellerLine, VerifiedBadge } from "@/components/trust";
 import { getListing, getListingIds } from "@/lib/data/repo";
@@ -24,6 +25,49 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
   if (!data) notFound();
   const { listing, event } = data;
   const b = priceBreakdown(listing.price);
+
+  // The Gala: no checkout, a direct deal (reserve → WhatsApp → gift in Early → transfer).
+  if (event.directDeal) {
+    return (
+      <div className="calma">
+        <div className="mx-auto max-w-xl px-4 py-8 sm:py-12">
+          <Link href={`/evento/${event.slug}`} className="inline-flex min-h-10 max-md:min-h-11 items-center text-sm font-semibold text-ultramar underline underline-offset-4">
+            Volver a {event.name}
+          </Link>
+          <h1 className="display mt-3 text-[2rem] text-ultramar">Reserva tu entrada</h1>
+          <section className="mt-6 rounded-control bg-blanco p-5" aria-label="Entrada">
+            <p className="display-condensada text-2xl">{listing.ticketType.name}</p>
+            <p className="text-sm text-tinta-suave">
+              {event.name}
+              <br />
+              <span className="inline-block first-letter:uppercase">{longDate(event.startsAt)}</span>, {timeOf(event.startsAt)} h, {event.venue}
+            </p>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <VerifiedBadge />
+            </div>
+            <div className="mt-4 border-t border-linea pt-4">
+              <SellerLine listing={listing} />
+            </div>
+            <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1 border-t border-linea pt-4">
+              <dt className="font-bold">Le pagas al vendedor</dt>
+              <dd className="display-condensada text-right text-3xl text-ultramar">{formatCLP(listing.price)}</dd>
+              <dt className="col-span-2 text-sm text-tinta-suave">Sin tarifa de Revent. Transferencia directa, cuando ya tengas la entrada en tu cuenta de Early.</dt>
+            </dl>
+          </section>
+          <section className="mt-4 rounded-control bg-blanco p-5" aria-labelledby="como-gala">
+            <h2 id="como-gala" className="text-lg font-bold">Cómo funciona en la Gala</h2>
+            <p className="mt-1 text-sm text-tinta-suave">Early, donde se venden estas entradas, permite regalarlas pero no revenderlas. Por eso aquí el pago es directo entre ustedes.</p>
+            <div className="mt-4">
+              <DirectDealSteps />
+            </div>
+          </section>
+          <div className="mt-4">
+            <DirectDealCheckout listingId={listing.id} price={listing.price} ticketType={listing.ticketType.name} eventName={event.name} sellerName={listing.seller.displayName} />
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="calma">

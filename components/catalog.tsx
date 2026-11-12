@@ -128,6 +128,7 @@ export function TicketStub({
   showSeller = true,
   regulated = false,
   example = false,
+  direct = false,
 }: {
   listing: ListingView;
   eventSlug: string;
@@ -137,8 +138,10 @@ export function TicketStub({
   regulated?: boolean;
   /** Ticket of a demo event. */
   example?: boolean;
+  /** Direct deal (the Gala): paid straight to the seller, no Revent fee, reserved instead of bought. */
+  direct?: boolean;
 }) {
-  const b = priceBreakdown(listing.price);
+  const b = direct ? { price: listing.price, fee: 0, total: listing.price } : priceBreakdown(listing.price);
   const t: TicketType = listing.ticketType;
   return (
     <article className="boleto relative bg-blanco text-tinta" style={{ ["--pie" as string]: "80px" }} aria-label={`${t.name}, ${formatCLP(b.total)} en total`}>
@@ -152,11 +155,13 @@ export function TicketStub({
           </div>
           <p className="text-right">
             <span className="display-condensada block text-[2rem] leading-none">{formatCLP(b.total)}</span>
-            <span className="text-xs text-tinta-suave">total final</span>
+            <span className="text-xs text-tinta-suave">{direct ? "directo al vendedor" : "total final"}</span>
           </p>
         </div>
         <p className="text-sm text-tinta-suave">
-          Entrada {formatCLP(b.price)} más tarifa de servicio {formatCLP(b.fee)}. Precio oficial {formatCLP(t.officialPrice)}.
+          {direct
+            ? `Le pagas directo al vendedor cuando te regale la entrada en Early. Sin tarifa. Precio oficial ${formatCLP(t.officialPrice)}.`
+            : `Entrada ${formatCLP(b.price)} más tarifa de servicio ${formatCLP(b.fee)}. Precio oficial ${formatCLP(t.officialPrice)}.`}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <FairTag price={listing.price} official={t.officialPrice} />
@@ -168,14 +173,15 @@ export function TicketStub({
         {showSeller && <SellerLine listing={listing} />}
       </div>
       <hr className="perforacion" />
-      <div className="grid h-[78px] grid-cols-[1fr_auto] items-center gap-2 px-4 sm:px-5">
+      <div className={`grid h-[78px] items-center gap-2 px-4 sm:px-5 ${direct ? "grid-cols-1" : "grid-cols-[1fr_auto]"}`}>
         <Link
           href={`/comprar/${listing.id}`}
           className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco hover:bg-ultramar-claro"
         >
-          Comprar por {formatCLP(b.total)}
+          {direct ? `Reservar por ${formatCLP(b.total)}` : `Comprar por ${formatCLP(b.total)}`}
         </Link>
-        <OfferButton
+        {/* Direct deals are negotiated on WhatsApp: no in-app offers there. */}
+        {!direct && <OfferButton
           target={{
             listingId: listing.id,
             eventSlug: eventSlug,
@@ -185,7 +191,7 @@ export function TicketStub({
             listingPrice: listing.price,
             maxAmount: maxOffer(regulated, t.officialPrice),
           }}
-        />
+        />}
       </div>
     </article>
   );
