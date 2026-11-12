@@ -9,6 +9,20 @@ import { isSupabaseConfigured, publicConfig, safeNext } from "@/lib/config";
 import { browserClient } from "@/lib/db/browser";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Explains why an email link did not sign the user in (reason set by /auth/callback). */
+function linkError(reason: string | null): string {
+  switch (reason) {
+    case null:
+      return "";
+    case "otro-navegador":
+      return "Tu correo quedó confirmado, pero el enlace se abrió en otro navegador (por ejemplo, el de Gmail). Pide un código nuevo aquí y ábrelo en Safari o Chrome, o escribe el código si el correo lo trae.";
+    case "expirado":
+      return "El enlace ya se usó o venció. Pide uno nuevo.";
+    default:
+      return "No pudimos completar el ingreso. Intenta de nuevo.";
+  }
+}
 const RESEND_SECONDS = 60;
 
 /**
@@ -26,7 +40,7 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
   const [step, setStep] = useState<"email" | "code">("email");
-  const [error, setError] = useState(params.get("error") ? "No pudimos completar el ingreso. Intenta de nuevo." : "");
+  const [error, setError] = useState(() => linkError(params.get("error")));
   const [cooldown, setCooldown] = useState(0);
   const [pending, start] = useTransition();
   const sb = browserClient();
