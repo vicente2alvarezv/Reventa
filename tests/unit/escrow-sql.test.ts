@@ -55,6 +55,14 @@ describe("rules table", () => {
   });
 });
 
+describe("service_fee", () => {
+  it("is the same rule in SQL and in the site, for every price", async () => {
+    const prices = Array.from({ length: 1000 }, (_, i) => 1000 + i * 397);
+    const rows = (await db.query<{ p: number; f: number }>(`select p, public.service_fee(p) as f from unnest(array[${prices.join(",")}]::int[]) as p`)).rows;
+    for (const r of rows) expect(r.f, `price ${r.p}`).toBe(serviceFee(r.p));
+  });
+});
+
 describe("create_order", () => {
   it("reserves the listing, charges the same fee as the site, gives 10 minutes", async () => {
     const l = await listing();
