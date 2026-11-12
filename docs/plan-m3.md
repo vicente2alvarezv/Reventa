@@ -59,7 +59,7 @@ Total del proyecto en la rama: **140 pruebas unitarias + todas las comprobacione
 
 Cada tarea entra con su commit y la batería completa en verde (lint, tipos, unit, SQL, E2E, capturas de computador). La migración 0007 se aplica sola al publicar la rama, igual que las anteriores.
 
-| 12 | Tarifa nueva en la base de datos: migración 0008 con `public.service_fee(price)` = máx($2.990; 8%) y `create_order` usándola (0007 ya quedó aplicada con 10%) | `supabase/migrations/0008_service_fee.sql` | Prueba: `service_fee` en SQL = `serviceFee()` del código para 1.000 precios |
+| 12 ✅ | Tarifa nueva en la base de datos: migración 0008 con `public.service_fee(price)` = máx($2.990; 8%) y `create_order` usándola (0007 ya quedó aplicada con 10%) | `supabase/migrations/0008_service_fee.sql` | Prueba: `service_fee` en SQL = `serviceFee()` del código para 1.000 precios |
 
 ## 5. Decisiones (respondidas el 12-nov)
 
