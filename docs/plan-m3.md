@@ -59,12 +59,14 @@ Total del proyecto en la rama: **140 pruebas unitarias + todas las comprobacione
 
 Cada tarea entra con su commit y la batería completa en verde (lint, tipos, unit, SQL, E2E, capturas de computador). La migración 0007 se aplica sola al publicar la rama, igual que las anteriores.
 
-## 5. Decisiones que necesito de ustedes
+| 12 | Tarifa nueva en la base de datos: migración 0008 con `public.service_fee(price)` = máx($2.990; 8%) y `create_order` usándola (0007 ya quedó aplicada con 10%) | `supabase/migrations/0008_service_fee.sql` | Prueba: `service_fee` en SQL = `serviceFee()` del código para 1.000 precios |
 
-1. **Cuándo se libera el dinero en eventos no aliados.** Supuesto del PLAN: 24 h después del evento si no hay reclamo. ¿Lo confirmamos?
-2. **Correos de aviso:** ¿desde `revent.contacto@gmail.com` (límite ~500 al día, puede caer en spam) o compramos el dominio `revent.cl` y usamos Resend? Recomiendo el dominio antes de abrir a más gente.
-3. **Tarifa:** M3 usa 10% fijo. ¿Activamos ya la prueba A/B contra $2.990 fijo, o queda para después de tener tráfico?
-4. **Texto del checkout mientras el pago sea simulado:** propongo mantener "Demostración: no se cobra nada" hasta resolver R1.
+## 5. Decisiones (respondidas el 12-nov)
+
+1. **Liberación en eventos no aliados:** ✅ 24 h después del evento si no hay reclamo.
+2. **Correos de aviso:** ✅ desde `revent.contacto@gmail.com` por ahora; sin comprar dominio todavía.
+3. **Tarifa:** ✅ variable, aplicada en el sitio el 12-nov: máx($2.990; 8%). Análisis en `docs/tarifa.md`.
+4. **Pago real:** pedido "nada de demostración, ahora es real". **Pendiente:** cobrar dinero real necesita una cuenta de pasarela (Mercado Pago, Webpay o Flow) a nombre de alguien con RUT y la definición de quién retiene el dinero (R1, Ley Fintec). Ver la pregunta abierta en la conversación del 12-nov.
 
 ## 6. Riesgos
 
