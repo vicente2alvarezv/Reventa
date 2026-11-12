@@ -24,7 +24,7 @@ async function rejects(label, sql) {
   }
 }
 
-await db.exec(`create schema auth; create table auth.users(id uuid primary key, email text, phone text, raw_user_meta_data jsonb default '{}'::jsonb);
+await db.exec(`create schema auth; create table auth.users(id uuid primary key, email text, email_confirmed_at timestamptz, phone text, phone_confirmed_at timestamptz, raw_user_meta_data jsonb default '{}'::jsonb);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.sub', true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true),''),'{}')::jsonb $$;
 create role anon nologin; create role authenticated nologin; create role service_role nologin bypassrls;
@@ -32,16 +32,18 @@ create schema if not exists storage;
 create table storage.buckets(id text primary key, name text, public boolean default false, file_size_limit bigint, allowed_mime_types text[]);
 create table storage.objects(id uuid primary key default gen_random_uuid(), bucket_id text, name text, owner uuid);
 alter table storage.objects enable row level security;
-create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;`);
+create function storage.foldername(name text) returns text[] language sql immutable as $$ select string_to_array(name, '/') $$;
+-- Like Supabase: API roles get table privileges by default, BEFORE migrations run, so a
+-- migration's REVOKE/column GRANT is what decides (and what this script must prove).
+grant usage on schema public to anon, authenticated, service_role;
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+grant usage on schema auth to anon, authenticated, service_role;
+grant execute on all functions in schema auth to anon, authenticated, service_role;`);
 for (const f of files) {
   await db.exec(readFileSync(f, "utf8"));
   console.log(`applied ${f}`);
 }
-await db.exec(`grant usage on schema public to anon, authenticated, service_role;
-grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
-grant select on all tables in schema public to anon;
-grant usage on schema auth to anon, authenticated, service_role;
-grant execute on all functions in schema auth to anon, authenticated, service_role;`);
 
 const u = "00000000-0000-0000-0000-000000000001";
 const other = "00000000-0000-0000-0000-000000000002";
@@ -89,6 +91,80 @@ if (st.rows[0].status === "retirada" && st.rows[0].price === 60000) ok("withdraw
 else fail(`unexpected row ${JSON.stringify(st.rows[0])}`);
 await as(u, () => rejects("a sold listing cannot be withdrawn", `select public.withdraw_listing('${SOLD}')`));
 await as(other, () => rejects("nobody withdraws someone else's listing", `select public.withdraw_listing('${SOLD}')`));
+
+// M2: accounts, consent, tickets, verifications (only when 0004 is applied) ------------------------
+const hasM2 = (await db.query(`select to_regclass('public.tickets') is not null as yes`)).rows[0].yes;
+if (hasM2) {
+  const NEW = "00000000-0000-0000-0000-0000000000aa";
+  await db.exec(`insert into auth.users(id, email, email_confirmed_at, raw_user_meta_data) values ('${NEW}', 'vale@ejemplo.cl', now(), '{"full_name":"Valentina"}')`);
+  const p = (await db.query(`select display_name, email, email_verified, phone_verified from public.profiles where user_id = '${NEW}'`)).rows[0];
+  if (p?.display_name === "Valentina" && p.email === "vale@ejemplo.cl" && p.email_verified === true && p.phone_verified === false) ok("a profile is created for every new auth user");
+  else fail(`profile not created as expected: ${JSON.stringify(p)}`);
+
+  await as(NEW, async () => {
+    await db.exec(`update public.profiles set display_name = 'Vale R.', phone = '+56912345678' where user_id = '${NEW}'`);
+    ok("user updates their name and phone");
+  });
+  await as(NEW, () => rejects("user cannot raise their own KYC level", `update public.profiles set kyc_level = 3 where user_id = '${NEW}'`));
+  await as(NEW, () => rejects("user cannot mark their phone as verified", `update public.profiles set phone_verified = true where user_id = '${NEW}'`));
+  await as(NEW, () => rejects("user cannot rewrite the phone format", `update public.profiles set phone = '12345' where user_id = '${NEW}'`));
+
+  await db.exec(`update auth.users set phone = '56912345678', phone_confirmed_at = now() where id = '${NEW}'`);
+  const pv = (await db.query(`select phone, phone_verified from public.profiles where user_id = '${NEW}'`)).rows[0];
+  if (pv.phone === "+56912345678" && pv.phone_verified === true) ok("a phone confirmed in Auth marks the profile as verified");
+  else fail(`phone sync: ${JSON.stringify(pv)}`);
+  await as(NEW, async () => {
+    await db.exec(`update public.profiles set phone = '+56987654321' where user_id = '${NEW}'`);
+  });
+  const pr = (await db.query(`select phone_verified from public.profiles where user_id = '${NEW}'`)).rows[0];
+  if (pr.phone_verified === false) ok("changing the phone makes it unverified again");
+  else fail("changed phone stayed verified");
+
+  await as(NEW, async () => {
+    await db.exec(`insert into public.consents(user_id, kind, version) values ('${NEW}', 'terminos', '2026-11-borrador')`);
+    ok("user records their own consent");
+  });
+  await as(NEW, () => rejects("nobody records consent for someone else", `insert into public.consents(user_id, kind, version) values ('${u}', 'terminos', 'x')`));
+
+  await as(NEW, () => rejects("users cannot create listings directly any more", `insert into public.listings(event_id,ticket_type_id,seller_id,price,paid_price) values ('${E1}','${T1}','${NEW}',60000,64000)`));
+  await as(NEW, () => rejects("users cannot insert tickets (only the server does, after verification)", `insert into public.tickets(owner_id,event_id,ticket_type_id,file_path,file_mime,phash) values ('${NEW}','${E1}','${T1}','${NEW}/${L}.pdf','application/pdf','0000000000000000')`));
+
+  const fp = "a".repeat(64);
+  const TK = "40000000-0000-0000-0000-000000000001";
+  await db.exec(`insert into public.tickets(id,owner_id,event_id,ticket_type_id,file_path,file_mime,code_fingerprint,phash) values ('${TK}','${NEW}','${E1}','${T1}','${NEW}/${TK}.pdf','application/pdf','${fp}','0123456789abcdef')`);
+  ok("server stores a verified ticket");
+  await rejects("the same code cannot be active twice", `insert into public.tickets(owner_id,event_id,ticket_type_id,file_path,file_mime,code_fingerprint,phash) values ('${u}','${E1}','${T1}','${u}/${L}.png','image/png','${fp}','0123456789abcdee')`);
+  await rejects("ticket type must belong to the ticket's event", `insert into public.tickets(owner_id,event_id,ticket_type_id,file_path,file_mime,phash) values ('${u}','${E2}','${T1}','${u}/${L}.png','image/png','0123456789abcdee')`);
+  await db.exec(`insert into public.verifications(ticket_id, decision, risk_score, ai_mode, duration_ms) values ('${TK}', 'revision', 45, 'mock', 1200)`);
+
+  await as(NEW, async () => {
+    const t = await db.query(`select count(*)::int as n from public.tickets`);
+    const v = await db.query(`select count(*)::int as n from public.verifications`);
+    if (t.rows[0].n === 1 && v.rows[0].n === 1) ok("owner reads their ticket and its verification");
+    else fail(`owner sees ${t.rows[0].n} tickets / ${v.rows[0].n} verifications`);
+  });
+  await as(other, async () => {
+    const t = await db.query(`select count(*)::int as n from public.tickets`);
+    const v = await db.query(`select count(*)::int as n from public.verifications`);
+    const c = await db.query(`select count(*)::int as n from public.consents`);
+    if (t.rows[0].n === 0 && v.rows[0].n === 0 && c.rows[0].n === 0) ok("nobody else reads tickets, verifications or consents");
+    else fail("another user can read private rows");
+  });
+  await db.exec(`set role authenticated; select set_config('request.jwt.sub', '${other}', false); select set_config('request.jwt.claims', '{"app_metadata":{"role":"admin"}}', false);`);
+  const adminSees = (await db.query(`select count(*)::int as n from public.verifications`)).rows[0].n;
+  await db.exec(`reset role; select set_config('request.jwt.sub', '', false); select set_config('request.jwt.claims', '', false);`);
+  if (adminSees === 1) ok("admins read the review queue");
+  else fail("admin cannot read verifications");
+}
+
+if (!process.argv.slice(2).length) {
+  const seed = readFileSync("supabase/seed.sql", "utf8");
+  await db.exec(seed);
+  await db.exec(seed); // idempotent
+  const n = (await db.query(`select count(*)::int as n from public.events where slug <> 'x' and slug <> 'futbol'`)).rows[0].n;
+  if (n >= 30) ok(`seed.sql loads the catalog (${n} events) and can run twice`);
+  else fail(`seed.sql loaded ${n} events`);
+}
 
 const r = await db.query(`select tablename, rowsecurity from pg_tables where schemaname='public' order by tablename`);
 for (const row of r.rows) {
