@@ -37,7 +37,9 @@
 | `supabase/migrations/0007_orders_escrow.sql` | Órdenes (una sola orden viva por entrada), registro del escrow sin ediciones, auditoría encadenada por hash, webhooks idempotentes, `transition_escrow()`, `create_order()`, vencimientos, transferencia del vendedor, disputas, `my_orders()` | `tests/unit/escrow-sql.test.ts` (14): la tabla de reglas SQL es idéntica a la del código, cobro igual al del sitio, reserva y vencimiento, idempotencia (el mismo aviso dos veces mueve la orden una vez), permisos, privacidad, detección de alteraciones en la auditoría |
 | `lib/integrations/payment/` | Interfaz `PaymentProvider`; proveedor **simulado** (aprueba, o rechaza si el total termina en 13 pesos para mostrar ese caso); firma HMAC de webhooks con ventana de 5 min; Mercado Pago como contrato documentado sin implementar (R1) | `tests/unit/payment.test.ts` (6) |
 
-Total del proyecto en la rama: **139 pruebas unitarias + todas las comprobaciones SQL en verde**.
+Total del proyecto en la rama: **140 pruebas unitarias + todas las comprobaciones SQL en verde**.
+
+**Ojo:** la migración 0007 **ya quedó aplicada en la base de datos real**. La aplicó la versión de prueba (*preview*) que Vercel arma al subir la rama, porque comparte la base con producción. Solo agrega tablas y funciones que el sitio publicado todavía no usa, así que nada cambió para los usuarios. Desde el commit `a5696ef`, solo producción aplica migraciones.
 
 ## 4. Lo que falta para publicar M3 (en orden)
 
