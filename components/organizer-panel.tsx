@@ -106,7 +106,6 @@ function EventCard({ event: e, canEdit, example }: { event: OrganizerEvent; canE
   const capNumber = Number(cap.replace(",", "."));
   const capValid = cap.trim() !== "" && Number.isFinite(capNumber) && capNumber >= 0 && capNumber <= 100;
   const dirty = capValid && (capNumber !== saved.cap || resale !== saved.resale);
-  const overOfficial = e.priceAvg !== null && e.officialFrom ? Math.round(((e.priceAvg - e.officialFrom) * 100) / e.officialFrom) : null;
 
   const save = () =>
     start(async () => {
@@ -148,7 +147,7 @@ function EventCard({ event: e, canEdit, example }: { event: OrganizerEvent; canE
         <Figure
           label="Precio promedio"
           value={e.priceAvg !== null ? formatCLP(e.priceAvg) : "—"}
-          hint={overOfficial === null ? undefined : overOfficial === 0 ? "igual al oficial" : overOfficial > 0 ? `${overOfficial}% sobre el oficial` : `${Math.abs(overOfficial)}% bajo el oficial`}
+          hint={e.priceMin !== null ? `desde ${formatCLP(e.priceMin)}` : undefined}
         />
         <Figure label="Esperando entrada" value={e.waiting.toLocaleString("es-CL")} hint={e.disputes > 0 ? `${e.disputes} ${e.disputes === 1 ? "reclamo" : "reclamos"}` : "Sin reclamos"} />
       </dl>
@@ -163,7 +162,7 @@ function EventCard({ event: e, canEdit, example }: { event: OrganizerEvent; canE
           }}
         >
           <label htmlFor={`${id}-tope`} className="text-sm font-bold">
-            Tope de reventa (% sobre lo pagado)
+            Tope de reventa (%)
             <input
               id={`${id}-tope`}
               inputMode="decimal"

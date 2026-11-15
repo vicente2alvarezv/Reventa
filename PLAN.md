@@ -205,14 +205,19 @@ pending_payment ──pago aprobado──▶ held ──reemisión OK──▶ r
 |---|---|---|
 | **M1** | Sistema de diseño + `/design`, home con buscador y tendencias, página de evento, listado con precio total e indicador justo; semillas de ~12 eventos chilenos ficticios | Lighthouse móvil ≥ 85; revisión visual 375/1440; tests de `pricing` |
 | **M2** ✅ | Auth (código de 6 dígitos por correo + Google, SMS opcional), perfil con consentimiento versionado, publicar entrada, pipeline de verificación (QR + huellas + reglas + Claude visión tras `AI_MODE=claude`), cola de revisión manual con métricas H4 | Publicación < 2 min en prueba (E2E: segundos); tests de reglas duras y duplicados (unit + PGlite + E2E) |
-| **M3** | Checkout con línea de tiempo de garantía, **ofertas** (enviar, aceptar/rechazar/contraofertar, vencimientos, aviso por correo), `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar y E2E ofertar→aceptar→pagar; tests de validación y vencimiento de ofertas |
-| **M4** | `MockIssuerAdapter` + stubs, reemisión, "Mis entradas" con QR nuevo, lista de espera y alertas, PWA instalable | E2E comprar→reemitir; alerta de lista de espera dispara |
-| **M5** | Panel organizador, admin (disputas, reembolsos, cola, métricas H3/H4/H7, tarifas), chat enmascarado, asistente IA de soporte | E2E disputar; export CSV válido |
+| **M3** ✅ | Checkout con línea de tiempo de garantía, **ofertas** (enviar, aceptar/rechazar/contraofertar, vencimientos, aviso por correo), `MockPaymentProvider`, FSM de escrow, webhooks idempotentes, audit log | Tests de todas las transiciones válidas/ inválidas e idempotencia; E2E comprar y E2E ofertar→aceptar→pagar; tests de validación y vencimiento de ofertas |
+| **M4** ✅ | `MockIssuerAdapter` + stubs, reemisión, "Mis entradas" con QR nuevo, lista de espera y alertas, PWA instalable | E2E comprar→reemitir; alerta de lista de espera dispara |
+| **M5** ✅ | Panel organizador, admin (disputas, reembolsos, cola, métricas H3/H4/H7, tarifas), chat enmascarado, asistente IA de soporte | E2E disputar; export CSV válido |
 | **M6** | Pulido, WCAG 2.2 AA, performance, SEO, OG images, E2E completos | Lighthouse móvil ≥ 90; axe sin errores serios |
 
 Integración real de Mercado Pago queda **fuera del camino crítico**: entra cuando R1 esté resuelto con la pasarela.
 
+**Estado al 15-nov-2026:** M3, M4 y M5 publicados (migraciones 0008, 0011 y 0012). El cobro sigue siendo de prueba (`PAYMENTS_PROVIDER=mock`) y la reemisión simulada (`ISSUER_ADAPTER=mock`): R1 y R2 siguen abiertos. Qué configurar para operar: `docs/operacion.md`.
+
 ## 12. TODOs explícitos (no silenciosos)
+- [ ] Probar con dos cuentas reales: oferta → orden → pago de prueba → transferencia → reclamo → resolución; chat y reseña (cubierto por pruebas SQL y de navegador en la demo, no con personas)
+- [ ] Variables en Vercel: `CRON_SECRET` (tareas diarias) y `SMTP_*` (correos de aviso). Sin ellas el sitio funciona; solo no manda correos
+- [ ] Dar rol admin a la cuenta del equipo y asociar al CAAE a su panel (`/admin/productoras`)
 - [ ] Respuesta comercial de Mercado Pago sobre liberación controlada en Chile (R1)
 - [ ] Revisión legal: custodia de fondos, reventa con sobreprecio, términos y privacidad
 - [ ] Contratos reales con ticketeras (los stubs no llaman a nada)

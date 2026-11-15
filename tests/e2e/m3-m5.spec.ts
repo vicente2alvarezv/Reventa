@@ -154,3 +154,22 @@ test("páginas nuevas: no se mueven hacia el lado en ningún ancho", async ({ pa
     expect(wide).toEqual([]);
   }
 });
+
+test("Mis entradas abre sin internet con el QR guardado en el teléfono", async ({ page, context }) => {
+  test.setTimeout(90_000);
+  await buyAndWaitReady(page);
+  // The service worker keeps the page; wait until it controls it, then load once more so the copy is saved.
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect(page.getByRole("img", { name: /Código QR de tu entrada/ }).first()).toBeVisible();
+  await page.waitForTimeout(1500);
+
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Mis entradas", level: 1 })).toBeVisible();
+  await expect(page.getByText("Estás sin conexión.")).toBeVisible();
+  await expect(page.getByRole("img", { name: /Código QR de tu entrada/ }).first()).toBeVisible();
+  await context.setOffline(false);
+});

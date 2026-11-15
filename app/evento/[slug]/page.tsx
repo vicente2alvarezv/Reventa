@@ -57,7 +57,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
               <ExampleTag /> Evento de ejemplo: no es real y sus entradas son de demostración.
             </p>
           )}
-          <h1 className="display mt-2 max-w-[16ch] pr-20 text-[2.4rem] [overflow-wrap:anywhere] sm:pr-0 sm:text-6xl">
+          <h1 className="display mt-2 max-w-[16ch] pr-24 text-[2.1rem] [overflow-wrap:anywhere] sm:pr-0 sm:text-6xl">
             {event.name}
           </h1>
           <div className="mt-4">

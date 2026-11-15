@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useId, useState, useTransition } from "react";
 import { Logo } from "@/components/logo";
+import { OfflineReady } from "@/components/offline-ready";
 import { OrderExtras } from "@/components/order-extras";
 import { QrCode } from "@/components/qr-code";
 import { GreenCheck } from "@/components/trust";
@@ -67,6 +68,8 @@ export function MyTickets({ events, examples }: { events: Record<string, EventIn
         <p className="mt-2 max-w-[38rem] text-[#a9aed6]">
           Cada entrada queda a tu nombre y tu pago sigue retenido hasta después del evento. Si algo falla, lo reportas aquí mismo y te devolvemos el total.
         </p>
+
+        <OfflineReady />
 
         <div role="tablist" aria-label="Estado de tus entradas" className="carril -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           {tabs.map(([key, label]) => (

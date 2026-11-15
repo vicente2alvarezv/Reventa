@@ -23,6 +23,34 @@ const explain = (m?: string) => (m && MESSAGES[m.trim()]) || "No pudimos complet
 
 export type ActionResult = { ok: true } | { ok: false; error: string };
 
+interface OrdersCache {
+  uid: string;
+  rows: OrderRow[];
+}
+const CACHE_KEY = "revent.ordenes.v1";
+
+function readCache(): OrdersCache | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(CACHE_KEY) ?? "null") as OrdersCache | null;
+    return parsed && typeof parsed.uid === "string" && Array.isArray(parsed.rows) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeCache(value: OrdersCache | null) {
+  try {
+    if (value) window.localStorage.setItem(CACHE_KEY, JSON.stringify(value));
+    else window.localStorage.removeItem(CACHE_KEY);
+  } catch {
+    /* storage unavailable: online only */
+  }
+}
+
+/** Signing out leaves no tickets behind on a shared phone. */
+export const forgetOrders = () => writeCache(null);
+
 type Listener = () => void;
 const reloaders = new Set<Listener>();
 /** Asks every mounted useOrders() to fetch again (after paying, disputing, transferring). */
@@ -32,14 +60,23 @@ export function useOrders(startsAt: (slug: string) => string | undefined = () =>
   const account = useAccount();
   const purchases = usePurchases();
   const now = useClock();
-  const [rows, setRows] = useState<OrderRow[] | null>(null);
+  // Starts from what this device saw last, so Mis entradas opens in a venue with no signal.
+  const [cache, setCache] = useState<OrdersCache | null>(readCache);
   const real = account?.mode === "real";
+  const uid = real ? account.id : null;
+  const rows = cache && cache.uid === uid ? cache.rows : null;
 
   const reload = useCallback(async () => {
     const sb = browserClient();
     if (!sb) return;
+    const { data: session } = await sb.auth.getSession();
+    const me = session.session?.user.id;
+    if (!me) return;
     const { data, error } = await sb.rpc("my_orders");
-    if (!error) setRows((data as OrderRow[] | null) ?? []);
+    if (error) return; // offline or a hiccup: keep showing what we have
+    const next = { uid: me, rows: (data as OrderRow[] | null) ?? [] };
+    writeCache(next);
+    setCache(next);
   }, []);
 
   useEffect(() => {

@@ -37,8 +37,10 @@ function emit(next: RealState) {
 export async function reloadAccount() {
   const sb = browserClient();
   if (!sb) return;
-  const { data } = await sb.auth.getUser();
-  const user = data.user;
+  const { data, error } = await sb.auth.getUser();
+  let user = data.user;
+  // No signal (inside a venue): trust the session stored on this device so Mis entradas still opens.
+  if (!user && error && typeof navigator !== "undefined" && !navigator.onLine) user = (await sb.auth.getSession()).data.session?.user ?? null;
   if (!user) return emit({ status: "ready", account: null });
   const [{ data: profile }, { count }] = await Promise.all([
     sb.from("profiles").select("display_name, email, phone, email_verified, phone_verified").eq("user_id", user.id).maybeSingle(),
@@ -100,6 +102,11 @@ export function useAccount(): AccountView | null | undefined {
 
 export async function signOut() {
   if (!isSupabaseConfigured()) return accountStore.write(null);
+  try {
+    window.localStorage.removeItem("revent.ordenes.v1"); // no tickets left behind on a shared phone
+  } catch {
+    /* storage unavailable */
+  }
   await browserClient()?.auth.signOut();
   emit({ status: "ready", account: null });
 }
