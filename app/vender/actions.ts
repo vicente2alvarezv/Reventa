@@ -6,6 +6,7 @@ import { updateTag } from "next/cache";
 import { z } from "zod";
 import { isSupabaseConfigured, TERMS_VERSION } from "@/lib/config";
 import { seedUuid } from "@/lib/data/ids";
+import { dbEventSettings } from "@/lib/data/db-catalog";
 import { events } from "@/lib/data/seed";
 import { looksLikeRelisting } from "@/lib/domain/fingerprint";
 import { effectiveCap, formatCLP } from "@/lib/domain/pricing";
@@ -60,9 +61,11 @@ export async function verifyAndPublish(formData: FormData): Promise<PublishResul
   if (!parsed.success) return fail("Revisa los datos del formulario.");
   const form = parsed.data;
 
-  const event = events.find((e) => e.slug === form.eventSlug);
-  const type = event?.ticketTypes.find((t) => t.id === form.ticketTypeId);
-  if (!event || !type) return fail("Elige un evento y un tipo de entrada de la lista.", "evento");
+  const base = events.find((e) => e.slug === form.eventSlug);
+  const type = base?.ticketTypes.find((t) => t.id === form.ticketTypeId);
+  if (!base || !type) return fail("Elige un evento y un tipo de entrada de la lista.", "evento");
+  // The organizer's own cap and on/off switch (their panel) win over the catalog's defaults.
+  const event = { ...base, ...(await dbEventSettings())[base.id] };
   if (!event.resaleEnabled) return fail("La productora de este evento no permite la reventa.", "evento");
   if (Date.parse(event.startsAt) < Date.now()) return fail("Este evento ya pasó.", "evento");
 

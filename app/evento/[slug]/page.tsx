@@ -7,6 +7,7 @@ import { ExampleTag } from "@/components/example-tag";
 import { ListingFilter } from "@/components/listing-filter";
 import { ShareButton } from "@/components/mobile/share-button";
 import { GuaranteeSteps, Seal } from "@/components/trust";
+import { WaitlistBox } from "@/components/waitlist";
 import { getEventBySlug, getEventSlugs, getListingsForEvent } from "@/lib/data/repo";
 import { eventLabel } from "@/lib/domain/categories";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
@@ -95,9 +96,15 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
           ) : (
             <div className="rounded-control border border-white/25 p-5">
               <p className="font-bold">Nadie ha publicado entradas para este evento todavía.</p>
-              <p className="mt-1 text-bruma">
-                Vuelve a revisar más cerca de la fecha. Pronto podrás anotarte en la lista de espera y te avisaremos al tiro.
-              </p>
+              <p className="mt-1 text-bruma">Anótate y te avisamos apenas alguien publique una. También puedes volver a revisar más cerca de la fecha.</p>
+              <div className="mt-4">
+                <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty />
+              </div>
+            </div>
+          )}
+          {listings.length > 0 && (
+            <div className="mt-5">
+              <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty={false} />
             </div>
           )}
         </section>

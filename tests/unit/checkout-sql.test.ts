@@ -179,7 +179,7 @@ describe("ofertas y órdenes", () => {
     expect((await notices(buyer)).some((x) => x.kind === "oferta_aceptada" && x.href === "/mi-perfil#ofertas")).toBe(true);
     expect(await errorOf(asUser(db, buyer, () => db.query(`select public.buyer_offer_action('${offer}', 'pagar')`)))).toBe("usa_orden");
 
-    const o = await createOrder(buyer, l, offer);
+    await createOrder(buyer, l, offer);
     // The offer's 15 minutes run out while the order can still be paid: the listing stays reserved.
     await db.exec(`update public.offers set expires_at = now() - interval '1 second' where id = '${offer}'`);
     await db.query(`select public.expire_offers()`);

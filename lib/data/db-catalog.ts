@@ -1,7 +1,7 @@
 import "server-only";
 import { seedUuid } from "@/lib/data/ids";
 import { events } from "@/lib/data/seed";
-import type { Listing, Seller } from "@/lib/domain/types";
+import type { Listing, Review, Seller } from "@/lib/domain/types";
 import { publicClient } from "@/lib/db/server";
 
 /**
@@ -57,6 +57,53 @@ export async function dbListings(filter: { eventSeedId?: string; listingId?: str
     return [];
   }
   return (data as Row[]).map(toListing).filter((l): l is Listing => l !== null);
+}
+
+/** What organizers changed in their panel (cap and resale on/off), by the code catalog's event id. */
+export async function dbEventSettings(): Promise<Record<string, { capPct: number; resaleEnabled: boolean }>> {
+  const sb = publicClient();
+  if (!sb) return {};
+  const { data, error } = await sb.from("event_settings").select("event_id, cap_pct, resale_enabled").limit(1000);
+  if (error) return {};
+  const out: Record<string, { capPct: number; resaleEnabled: boolean }> = {};
+  for (const r of data ?? []) {
+    const ev = eventBySeedUuid.get(r.event_id);
+    if (ev) out[ev.id] = { capPct: Number(r.cap_pct), resaleEnabled: r.resale_enabled };
+  }
+  return out;
+}
+
+/** Average rating and number of reviews of real sellers. */
+export async function dbRatings(ids: string[]): Promise<Record<string, { avg: number; count: number }>> {
+  const sb = publicClient();
+  const wanted = ids.filter((id) => UUID.test(id));
+  if (!sb || wanted.length === 0) return {};
+  const { data, error } = await sb.rpc("seller_ratings", { p_sellers: wanted });
+  if (error) return {};
+  const out: Record<string, { avg: number; count: number }> = {};
+  for (const r of (data as { seller_id: string; rating_avg: number; review_count: number }[] | null) ?? []) {
+    out[r.seller_id] = { avg: Math.round(r.rating_avg * 10) / 10, count: r.review_count };
+  }
+  return out;
+}
+
+/** A real seller's public reviews (buyer's first name and initial, month, no contact data). */
+export async function dbReviews(sellerId: string): Promise<Review[]> {
+  const sb = publicClient();
+  if (!sb || !UUID.test(sellerId)) return [];
+  const { data, error } = await sb.rpc("seller_reviews", { p_seller: sellerId });
+  if (error) return [];
+  return ((data as { order_id: string; rating: number; comment: string; buyer_name: string; event_name: string; month: string; seller_reply: string | null }[] | null) ?? []).map((r) => ({
+    id: r.order_id,
+    sellerId,
+    saleId: r.order_id,
+    buyerName: r.buyer_name,
+    rating: Math.min(5, Math.max(1, r.rating)) as Review["rating"],
+    comment: r.comment,
+    eventName: r.event_name,
+    month: r.month,
+    reply: r.seller_reply ?? undefined,
+  }));
 }
 
 export async function dbSellers(ids: string[]): Promise<Seller[]> {

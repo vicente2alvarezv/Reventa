@@ -92,6 +92,8 @@ export interface Review {
   comment: string;
   eventName: string;
   month: string; // YYYY-MM
+  /** The seller's public answer, if any. */
+  reply?: string;
 }
 
 export interface SellerStats {

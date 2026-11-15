@@ -12,6 +12,8 @@ const schema = z.object({
   AI_MODE: z.enum(["mock", "claude"]).default("mock"),
   ANTHROPIC_API_KEY: z.string().optional(),
   ANTHROPIC_MODEL_VISION: z.string().default("claude-opus-5-5"),
+  /** Model that words the support assistant's answers when AI_MODE=claude. */
+  ANTHROPIC_MODEL_SUPPORT: z.string().default("claude-opus-5-5"),
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   /** Seconds the vision call may take before the ticket falls back to manual review. */
   AI_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(120).default(45),

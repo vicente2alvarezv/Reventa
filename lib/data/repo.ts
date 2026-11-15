@@ -7,7 +7,7 @@
  */
 import { cacheLife, cacheTag } from "next/cache";
 import { isSupabaseConfigured } from "@/lib/config";
-import { dbListings, dbSellers, UUID } from "@/lib/data/db-catalog";
+import { dbEventSettings, dbListings, dbRatings, dbReviews, dbSellers, UUID } from "@/lib/data/db-catalog";
 import { completedReissues, events, listings as seedListings, organizers, sellers as seedSellers } from "@/lib/data/seed";
 import { reviews, sales } from "@/lib/data/seed-history";
 import { sellerStats } from "@/lib/domain/reputation";
@@ -24,6 +24,10 @@ function listingsScope() {
 interface Market {
   listings: Listing[];
   sellers: Seller[];
+  /** Real sellers' ratings, by user id. */
+  ratings: Record<string, { avg: number; count: number }>;
+  /** Organizer overrides (cap, resale on/off), by event id. */
+  settings: Record<string, { capPct: number; resaleEnabled: boolean }>;
 }
 
 async function market(): Promise<Market> {
@@ -33,18 +37,22 @@ async function market(): Promise<Market> {
   const realSellers = await dbSellers([...new Set(real.map((l) => l.sellerId))]);
   // A real listing whose seller is not public yet (should not happen) is left out, never shown half-built.
   const shown = real.filter((l) => realSellers.some((s) => s.id === l.sellerId));
-  return { listings: [...seedListings, ...shown], sellers: [...seedSellers, ...realSellers] };
+  const [ratings, settings] = await Promise.all([dbRatings(realSellers.map((s) => s.id)), dbEventSettings()]);
+  return { listings: [...seedListings, ...shown], sellers: [...seedSellers, ...realSellers], ratings, settings };
 }
 
-function ratingFor(sellerId: string) {
+function ratingFor(sellerId: string, m: Market) {
+  const real = m.ratings[sellerId];
+  if (real) return { avg: real.avg, count: real.count };
   const st = sellerStats(reviews.filter((r) => r.sellerId === sellerId), []);
   return { avg: st.ratingAvg, count: st.reviewCount };
 }
 
-function summarize(e: EventItem, all: Listing[]): EventSummary {
-  const active = all.filter((l) => l.eventId === e.id);
+function summarize(e: EventItem, m: Market): EventSummary {
+  const active = m.listings.filter((l) => l.eventId === e.id);
   return {
     ...e,
+    ...m.settings[e.id],
     listingCount: active.length,
     fromPrice: active.length ? Math.min(...active.map((l) => l.price)) : null,
   };
@@ -55,7 +63,7 @@ function view(l: Listing, m: Market): ListingView | null {
   const ticketType = ev?.ticketTypes.find((t) => t.id === l.ticketTypeId);
   const seller = m.sellers.find((s) => s.id === l.sellerId);
   if (!ticketType || !seller) return null;
-  return { ...l, ticketType, seller, sellerRating: ratingFor(l.sellerId) };
+  return { ...l, ticketType, seller, sellerRating: ratingFor(l.sellerId, m) };
 }
 
 const byDate = (a: EventItem, b: EventItem) => a.startsAt.localeCompare(b.startsAt);
@@ -64,7 +72,7 @@ export async function getAllEvents(): Promise<EventSummary[]> {
   "use cache";
   listingsScope();
   const m = await market();
-  return [...events].sort(byDate).map((e) => summarize(e, m.listings));
+  return [...events].sort(byDate).map((e) => summarize(e, m));
 }
 
 export async function getTrendingEvents(): Promise<EventSummary[]> {
@@ -73,7 +81,7 @@ export async function getTrendingEvents(): Promise<EventSummary[]> {
   const m = await market();
   return [...events]
     .filter((e) => e.trending)
-    .map((e) => summarize(e, m.listings))
+    .map((e) => summarize(e, m))
     .sort((a, b) => b.listingCount - a.listingCount || byDate(a, b));
 }
 
@@ -83,7 +91,7 @@ export async function getEventBySlug(slug: string): Promise<EventSummary | null>
   const e = events.find((x) => x.slug === slug);
   if (!e) return null;
   const m = await market();
-  return summarize(e, m.listings);
+  return summarize(e, m);
 }
 
 export async function getEventSlugs(): Promise<string[]> {
@@ -117,7 +125,7 @@ export async function getListing(id: string): Promise<{ listing: ListingView; ev
   const ev = events.find((e) => e.id === l.eventId);
   const listing = view(l, m);
   if (!ev || !listing) return null;
-  return { listing, event: summarize(ev, m.listings) };
+  return { listing, event: summarize(ev, m) };
 }
 
 /** Pre-rendered checkout pages: the demo listings. Real ones render on first request. */
@@ -141,7 +149,7 @@ export async function searchEvents(query: string, city?: string): Promise<EventS
       return terms.every((t) => haystack.includes(t));
     })
     .sort(byDate)
-    .map((e) => summarize(e, m.listings));
+    .map((e) => summarize(e, m));
 }
 
 export async function getCities(): Promise<string[]> {
@@ -178,13 +186,13 @@ export async function getSellerProfile(id: string): Promise<SellerProfile | null
   // A real seller with nothing published right now still has a public page.
   if (!seller && UUID.test(id)) seller = (await dbSellers([id]))[0];
   if (!seller) return null;
-  const r = reviews.filter((x) => x.sellerId === id);
+  const r = UUID.test(id) ? await dbReviews(id) : reviews.filter((x) => x.sellerId === id);
   const s = sales.filter((x) => x.sellerId === id);
   const activeListings: { listing: ListingView; event: EventSummary }[] = [];
   for (const l of m.listings.filter((x) => x.sellerId === id)) {
     const ev = events.find((e) => e.id === l.eventId);
     const v = view(l, m);
-    if (ev && v) activeListings.push({ listing: v, event: summarize(ev, m.listings) });
+    if (ev && v) activeListings.push({ listing: v, event: summarize(ev, m) });
   }
   activeListings.sort((a, b) => a.event.startsAt.localeCompare(b.event.startsAt));
   return { seller, stats: sellerStats(r, s), reviews: r, sales: s, activeListings };
@@ -199,7 +207,7 @@ export async function getRecentListings(limit = 12): Promise<{ listing: ListingV
   for (const l of recent) {
     const ev = events.find((e) => e.id === l.eventId);
     const v = view(l, m);
-    if (ev && v) out.push({ listing: v, event: summarize(ev, m.listings) });
+    if (ev && v) out.push({ listing: v, event: summarize(ev, m) });
   }
   return out;
 }
@@ -235,5 +243,5 @@ export async function getCategoryEvents(slug: string): Promise<EventSummary[] | 
   const g = groupBySlug(slug);
   if (!g) return null;
   const m = await market();
-  return [...events].filter((e) => g.categories.includes(e.category)).sort(byDate).map((e) => summarize(e, m.listings));
+  return [...events].filter((e) => g.categories.includes(e.category)).sort(byDate).map((e) => summarize(e, m));
 }

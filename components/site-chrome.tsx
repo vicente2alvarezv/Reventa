@@ -85,6 +85,8 @@ export function SiteFooter() {
           <Link href="/mis-entradas" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Mis entradas</Link>
           <Link href="/mi-perfil" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Mi perfil, billetera y ofertas</Link>
           <Link href="/buscar" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Todos los eventos</Link>
+          <Link href="/ayuda" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Ayuda y preguntas frecuentes</Link>
+          <Link href="/organizador" className="font-semibold underline-offset-4 hover:underline max-md:py-3">Para productoras</Link>
           <p className="mt-4 text-bruma">Términos, garantía y privacidad: borradores pendientes de revisión legal.</p>
         </nav>
       </div>

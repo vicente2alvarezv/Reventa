@@ -14,6 +14,7 @@ import { isSupabaseConfigured } from "@/lib/config";
 import { accountStore, ownListingsStore, type OwnListing } from "@/lib/local-store";
 import { acceptCounter, offerGroup, offerTotal, withdraw, type Offer, type OfferStatus } from "@/lib/domain/offers";
 import { buy } from "@/lib/purchases-store";
+import { MyWaitlist } from "@/components/waitlist";
 import { Wallet } from "@/components/wallet";
 import { formatCLP } from "@/lib/domain/pricing";
 import { normalizeChileanMobile } from "@/lib/domain/phone";
@@ -113,6 +114,8 @@ export function MyProfile() {
           )}
         </div>
       </section>
+
+      <MyWaitlist />
 
       {account?.mode === "real" && <DirectDealsSection />}
       {account?.mode === "real" && <RealOffers />}
