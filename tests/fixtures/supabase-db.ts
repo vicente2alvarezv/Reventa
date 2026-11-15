@@ -40,6 +40,29 @@ export async function asUser<T>(db: PGlite, user: string, fn: () => Promise<T>, 
   }
 }
 
+/**
+ * What supabase.rpc() does, on the embedded database and with the service role's reach: named
+ * arguments, a scalar for scalar functions, rows for table functions, `{ error }` instead of a throw.
+ */
+export function serverDb(db: PGlite) {
+  return {
+    async rpc(fn: string, args: Record<string, unknown> = {}): Promise<{ data: unknown; error: { message: string } | null }> {
+      const keys = Object.keys(args);
+      const values = keys.map((k) => {
+        const v = args[k];
+        return v !== null && typeof v === "object" && !Array.isArray(v) ? JSON.stringify(v) : v;
+      });
+      try {
+        const r = await db.query<Record<string, unknown>>(`select * from public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}`).join(", ")})`, values);
+        const scalar = r.fields.length === 1 && r.fields[0].name === fn;
+        return { data: scalar ? (r.rows[0]?.[fn] ?? null) : r.rows, error: null };
+      } catch (e) {
+        return { data: null, error: { message: e instanceof Error ? e.message : String(e) } };
+      }
+    },
+  };
+}
+
 export async function errorOf(p: Promise<unknown>): Promise<string> {
   try {
     await p;

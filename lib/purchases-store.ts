@@ -5,7 +5,7 @@
  * In M3 this is replaced by `orders` + `escrow_transactions` behind Server Actions.
  */
 import { useEffect, useSyncExternalStore } from "react";
-import { advancePurchase, createPurchase, type NewPurchase, type Purchase } from "@/lib/domain/purchases";
+import { advancePurchase, createPurchase, openDemoDispute, type NewPurchase, type Purchase } from "@/lib/domain/purchases";
 
 const KEY = "revent.compras.v1";
 const SEEDED_KEY = "revent.compras.ejemplos.v1";
@@ -72,6 +72,11 @@ export function usePurchases(): Purchase[] {
 
 function newId(): string {
   return `co-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function disputePurchase(id: string, reason: string) {
+  const now = Date.now();
+  write(snapshot().map((p) => (p.id === id ? openDemoDispute(p, reason, now) : p)));
 }
 
 export function buy(input: NewPurchase): Purchase {

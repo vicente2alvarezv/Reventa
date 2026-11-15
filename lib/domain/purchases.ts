@@ -37,6 +37,17 @@ export interface Purchase {
   updatedAt: number;
   /** Seeded sample shown in the demo. */
   example?: boolean;
+  /** "Tengo un problema": the payment stays held until it is resolved. */
+  dispute?: { reason: string; at: number; status: "abierta" | "reembolsada" | "liberada"; note?: string };
+}
+
+/** In the demo nobody is on the other side: a reported problem is refunded after this long. */
+export const DEMO_DISPUTE_MS = 12000;
+export const DEMO_DISPUTE_NOTE = "Revisamos tu reclamo y te devolvimos el total. (En la demostración se resuelve solo.)";
+
+export function openDemoDispute(p: Purchase, reason: string, now: number): Purchase {
+  if (p.dispute || p.status === "rechazada") return p;
+  return { ...p, dispute: { reason: reason.trim().slice(0, 1000), at: now, status: "abierta" }, updatedAt: now };
 }
 
 export const REJECT_REASON = "La productora no pudo reemitir la entrada: el código original ya había sido usado.";
@@ -84,6 +95,10 @@ export function createPurchase(input: NewPurchase, now: number, id: string): Pur
 
 /** Applies the demo re-issue result once its time has come. */
 export function advancePurchase(p: Purchase, now: number): Purchase {
+  if (p.dispute?.status === "abierta") {
+    if (now - p.dispute.at < DEMO_DISPUTE_MS) return p;
+    return { ...p, dispute: { ...p.dispute, status: "reembolsada", note: DEMO_DISPUTE_NOTE }, updatedAt: now };
+  }
   if (p.status !== "retenido" || now - p.createdAt < DEMO_REISSUE_MS) return p;
   return p.outcome === "ok"
     ? { ...p, status: "reemitida", updatedAt: now }

@@ -2,24 +2,27 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/logo";
+import { orderGroup, walletOf } from "@/lib/domain/orders";
 import { formatCLP } from "@/lib/domain/pricing";
-import { purchaseGroup, walletSummary } from "@/lib/domain/purchases";
-import { ownListingsStore } from "@/lib/local-store";
-import { usePurchases } from "@/lib/purchases-store";
 import { shortDate } from "@/lib/format";
+import { ownListingsStore } from "@/lib/local-store";
+import { useOrders } from "@/lib/orders";
 import { useClock } from "@/lib/use-clock";
 
 /**
- * Billetera: what you have (refunds, collected sales), what is held by the guarantee,
- * and every movement. Demo data from this browser; real balances come from the escrow ledger in M3.
+ * Billetera: what you have (sales already paid to you), what the guarantee is holding, what you
+ * are about to collect, and every movement. Real orders come from the escrow ledger; demo
+ * purchases from this browser. Nothing can be withdrawn until a payment gateway is connected.
  */
 export function Wallet() {
-  const purchases = usePurchases();
+  const { orders } = useOrders();
   const own = ownListingsStore.use();
   const now = useClock();
 
-  const w = walletSummary(purchases, now);
-  const ready = purchases.filter((p) => purchaseGroup(p, now) === "activas").length;
+  const w = walletOf(orders);
+  const ready = orders.filter((o) => o.role === "comprador" && orderGroup(o, now) === "activas").length;
+  const selling = orders.filter((o) => o.role === "vendedor" && o.source === "real").length;
+  const onlyDemo = orders.every((o) => o.source === "demo");
 
   return (
     <section id="billetera" className="calma scroll-mt-24" aria-labelledby="billetera-titulo">
@@ -53,21 +56,23 @@ export function Wallet() {
             <div className="rounded-control bg-blanco p-4">
               <p className="text-sm text-tinta-suave">Retenido en garantía</p>
               <p className="display-condensada text-2xl text-ultramar">{formatCLP(w.held)}</p>
-              <p className="mt-1 text-sm text-tinta-suave">Tus pagos esperan aquí hasta que entres al evento. Si algo falla, vuelven a tu saldo.</p>
+              <p className="mt-1 text-sm text-tinta-suave">Tus pagos esperan aquí hasta después del evento. Si algo falla, te los devolvemos.</p>
             </div>
             <div className="rounded-control bg-blanco p-4">
               <p className="text-sm text-tinta-suave">Por cobrar de tus ventas</p>
-              <p className="display-condensada text-2xl text-ultramar">{formatCLP(0)}</p>
+              <p className="display-condensada text-2xl text-ultramar">{formatCLP(w.receivable)}</p>
               <p className="mt-1 text-sm text-tinta-suave">
-                {own.length > 0
-                  ? `Tienes ${own.length === 1 ? "1 entrada publicada" : `${own.length} entradas publicadas`}. Cobras cuando el comprador entra.`
-                  : "Cuando vendas una entrada, cobras apenas el comprador entra al evento."}
+                {selling > 0
+                  ? "Se libera 24 horas después de cada evento si el comprador no reporta problemas."
+                  : own.length > 0
+                    ? `Tienes ${own.length === 1 ? "1 entrada publicada" : `${own.length} entradas publicadas`}. Cobras después de que el comprador entra.`
+                    : "Cuando vendas una entrada, cobras después de que el comprador entra al evento."}
               </p>
             </div>
           </div>
         </div>
         <p id="billetera-nota" className="mt-2 text-sm text-tinta-suave">
-          Demostración: los montos son de prueba y no se puede transferir.
+          {onlyDemo ? "Demostración: los montos son de prueba y no se puede transferir." : "Los pagos todavía son de prueba: no se cobra ni se transfiere dinero real."}
         </p>
 
         <h3 className="mt-6 text-lg font-bold">Movimientos</h3>

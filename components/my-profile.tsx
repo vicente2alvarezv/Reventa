@@ -6,6 +6,8 @@ import { InstallHint } from "@/components/mobile/install-hint";
 import { GreenCheck } from "@/components/trust";
 import { RealAccountHeader, RealListings, SignInPrompt } from "@/components/account-panel";
 import { DirectDealsSection } from "@/components/direct-deal";
+import { MySales } from "@/components/my-sales";
+import { NotificationsPanel } from "@/components/notifications";
 import { RealOffers } from "@/components/real-offers";
 import { signOut, useAccount, type AccountView } from "@/lib/account";
 import { isSupabaseConfigured } from "@/lib/config";
@@ -82,7 +84,11 @@ export function MyProfile() {
         </div>
       </section>
 
+      {account?.mode === "real" && <NotificationsPanel />}
+
       <Wallet />
+
+      {account?.mode === "real" && <MySales />}
 
       <section className="calma" aria-labelledby={`${id}-publicaciones`}>
         <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">

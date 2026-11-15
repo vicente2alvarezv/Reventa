@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { useUnreadCount } from "@/lib/notifications";
 
 /** Routes where the bar would compete with the page's own primary action. */
 const HIDDEN_ON = ["/comprar"];
@@ -68,6 +69,7 @@ const ITEMS: { href: string; label: string; match: (p: string) => boolean; icon:
 export function MobileTabBar() {
   const pathname = usePathname() ?? "/";
   const [typing, setTyping] = useState(false);
+  const unread = useUnreadCount();
 
   useEffect(() => {
     const isField = (t: EventTarget | null) =>
@@ -127,6 +129,11 @@ export function MobileTabBar() {
                     </svg>
                   </span>
                   {item.label}
+                  {item.href === "/mi-perfil" && unread > 0 && (
+                    <span className="absolute right-[calc(50%-1.4rem)] top-2.5 size-2.5 rounded-full bg-rosa ring-2 ring-[#1b1a6b]">
+                      <span className="sr-only">, {unread === 1 ? "1 aviso nuevo" : `${unread} avisos nuevos`}</span>
+                    </span>
+                  )}
                 </Link>
               </li>
             );

@@ -35,7 +35,7 @@ test("comprar en la demo: la entrada queda en Mis entradas con QR, y se ven las 
   await expect(page.getByRole("img", { name: /Código QR de tu entrada/ }).first()).toBeVisible();
   await expect(page.getByText("Macarena V.").first()).toBeVisible();
 
-  await page.getByRole("tab", { name: /^Rechazadas/ }).click();
+  await page.getByRole("tab", { name: /^Reembolsadas/ }).click();
   await expect(page.getByText(/Te devolvimos/).first()).toBeVisible();
 
   await page.goto("/mi-perfil#billetera");

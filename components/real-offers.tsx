@@ -8,11 +8,11 @@
 import Link from "next/link";
 import { useId, useState, useTransition } from "react";
 import { GreenCheck } from "@/components/trust";
-import { useAccount } from "@/lib/account";
 import { offerTotal, parseClp } from "@/lib/domain/offers";
 import { formatCLP } from "@/lib/domain/pricing";
 import { buyerOfferAction, respondOffer, useRealOffers, type RealOffer, type RealOfferStatus } from "@/lib/offers-real";
-import { buy } from "@/lib/purchases-store";
+import { payOrder, sendPendingEmails } from "@/app/comprar/actions";
+import { reloadOrders } from "@/lib/orders";
 import { useClock } from "@/lib/use-clock";
 
 function timeLeft(ms: number) {
@@ -54,7 +54,7 @@ export function RealOffers() {
   const waiting = received.filter((o) => o.status === "pendiente").length;
 
   return (
-    <section className="calma" aria-labelledby={`${id}-ofertas`}>
+    <section id="ofertas" className="calma scroll-mt-24" aria-labelledby={`${id}-ofertas`}>
       <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <h2 id={`${id}-ofertas`} className="display text-2xl text-ultramar sm:text-3xl">
           Ofertas
@@ -101,7 +101,6 @@ export function RealOffers() {
 function OfferRow({ offer: o, onChange }: { offer: RealOffer; onChange: () => Promise<void> }) {
   const id = useId();
   const now = useClock();
-  const account = useAccount();
   const [error, setError] = useState("");
   const [counterOpen, setCounterOpen] = useState(false);
   const [counterRaw, setCounterRaw] = useState("");
@@ -120,7 +119,10 @@ function OfferRow({ offer: o, onChange }: { offer: RealOffer; onChange: () => Pr
       setError("");
       const r = await fn();
       if (!r.ok) setError(r.error);
-      else after?.();
+      else {
+        after?.();
+        void sendPendingEmails();
+      }
       await onChange();
     });
 
@@ -205,19 +207,22 @@ function OfferRow({ offer: o, onChange }: { offer: RealOffer; onChange: () => Pr
                 disabled={pending}
                 onClick={() =>
                   act(
-                    () => buyerOfferAction(o.id, "pagar"),
+                    // The agreed amount becomes an order: reserved, charged and held like any purchase.
+                    async () => {
+                      const r = await payOrder({ listingId: o.listing_id, offerId: o.id });
+                      return r.ok ? { ok: true as const } : { ok: false as const, error: r.error };
+                    },
                     () => {
-                      // Payment is simulated: the ticket goes to Mis entradas in this browser (re-issue demo).
-                      buy({ listingId: o.listing_id, eventSlug: o.event_slug, eventName: o.event_name, ticketType: o.ticket_type, sellerName: o.counterpart ?? "Vendedor", price: o.amount, holder: account?.name ?? "Tu nombre" });
+                      reloadOrders();
                       setPaidHere(true);
                     },
                   )
                 }
                 className="h-11 rounded-control bg-ultramar px-4 font-bold text-blanco disabled:opacity-60"
               >
-                Pagar {formatCLP(offerTotal(o.amount).total)}
+                {pending ? "Procesando pago…" : `Pagar ${formatCLP(offerTotal(o.amount).total)}`}
               </button>
-              <p className="self-center text-sm text-tinta-suave">Demostración: no se cobra nada.</p>
+              <p className="self-center text-sm text-tinta-suave">Pago de prueba: todavía no se cobra dinero real.</p>
             </>
           )}
         </div>

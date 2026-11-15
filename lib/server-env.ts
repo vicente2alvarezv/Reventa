@@ -15,6 +15,21 @@ const schema = z.object({
   SUPABASE_SERVICE_ROLE_KEY: z.string().optional(),
   /** Seconds the vision call may take before the ticket falls back to manual review. */
   AI_TIMEOUT_SECONDS: z.coerce.number().int().min(5).max(120).default(45),
+  /** mock: nothing is charged (default). A real gateway is wired only after PLAN R1 is resolved. */
+  PAYMENTS_PROVIDER: z.enum(["mock", "mercadopago"]).default("mock"),
+  /** Signs the payment webhooks. Falls back to a key derived from the service role key. */
+  PAYMENTS_WEBHOOK_SECRET: z.string().min(16).optional(),
+  /** mock: re-issue is simulated (default). Real ticketing adapters are contracts only. */
+  ISSUER_ADAPTER: z.enum(["mock", "passline", "puntoticket", "ticketmaster"]).default("mock"),
+  /** Vercel Cron sends it as a bearer token to /api/cron/tareas. */
+  CRON_SECRET: z.string().min(16).optional(),
+  /** Transactional e-mail (notifications). Without SMTP_HOST nothing is sent. */
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().default(465),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  SMTP_FROM: z.string().optional(),
+  NEXT_PUBLIC_SITE_URL: z.string().url().default("https://reventa-red.vercel.app"),
 });
 
 let cached: z.infer<typeof schema> | null = null;

@@ -238,10 +238,13 @@ if (hasOffers) {
   await as(SELLER, async () => {
     await db.exec(`select public.respond_offer('${second}', 'aceptar')`);
   });
+  await as(OTHER, () => rejects("an accepted offer is no longer 'paid' directly: it needs an order", `select public.buyer_offer_action('${second}', 'pagar')`));
+  let paidOrder;
   await as(OTHER, async () => {
-    await db.exec(`select public.buyer_offer_action('${second}', 'pagar')`);
+    paidOrder = (await db.query(`select public.create_order('${LI}', '${second}') as id`)).rows[0].id;
   });
-  const sold = (await db.query(`select (select status from public.listings where id = '${LI}') as l, (select status from public.offers where id = '${second}') as o`)).rows[0];
+  await db.exec(`select public.transition_escrow('${paidOrder}', 'payment_approved', 'provider', 'check-sql-pay-${paidOrder}')`);
+  const sold =(await db.query(`select (select status from public.listings where id = '${LI}') as l, (select status from public.offers where id = '${second}') as o`)).rows[0];
   if (sold.l === "vendida" && sold.o === "pagada") ok("offer → accept → pay sells the listing");
   else fail(`after payment ${JSON.stringify(sold)}`);
 
