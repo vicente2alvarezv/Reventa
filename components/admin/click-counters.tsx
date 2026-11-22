@@ -19,9 +19,11 @@ export interface ClickDay {
 }
 
 /** The two buttons of the featured event, in the order they appear on the home page. */
-const BUTTONS: { key: string; label: string }[] = [
-  { key: "marejada-comprar", label: "Comprar" },
-  { key: "marejada-vender", label: "Vender" },
+const BUTTONS: { key: string; label: string; hint: string }[] = [
+  { key: "marejada-compra-segura", label: "Compra segura", hint: "con comisión" },
+  { key: "marejada-segura-si", label: "«Sí, la compraría»", hint: "después de ver el total con comisión" },
+  { key: "marejada-comprar", label: "Trato directo", hint: "sin comisión" },
+  { key: "marejada-vender", label: "Vender", hint: "publicar una entrada" },
 ];
 
 const n = (v: number) => v.toLocaleString("es-CL");
@@ -39,14 +41,16 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
         Botones de Marejada
       </h2>
       <p className="mt-1 text-sm text-tinta-suave">
-        Cuántas personas tocaron Comprar y Vender en la portada, la ficha y la lista de entradas. «Personas» cuenta cada teléfono o computador una vez; los toques seguidos del mismo botón cuentan como uno.
+        Cuántas personas eligieron pagar con comisión (Compra segura y, de ellas, cuántas confirmaron «Sí, la compraría»), cuántas prefirieron el trato directo sin comisión y cuántas quieren vender. «Personas» cuenta cada teléfono o computador una vez; los toques seguidos del mismo botón cuentan como uno.
       </p>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         {BUTTONS.map((b) => {
           const t = byKey.get(b.key);
           return (
             <div key={b.key} className="rounded-control bg-blanco p-5">
-              <dt className="text-sm font-bold uppercase tracking-[0.08em] text-tinta-suave">Botón «{b.label}»</dt>
+              <dt className="text-sm font-bold uppercase tracking-[0.08em] text-tinta-suave">
+                {b.label} <span className="font-semibold normal-case tracking-normal">· {b.hint}</span>
+              </dt>
               <dd className="mt-1 flex items-baseline gap-2">
                 <span className="display-condensada text-5xl text-ultramar">{n(t?.people ?? 0)}</span>
                 <span className="text-tinta-suave">{(t?.people ?? 0) === 1 ? "persona" : "personas"}</span>
@@ -78,7 +82,8 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
       {days.length > 0 ? (
         <div className="mt-3 rounded-control bg-blanco p-5">
           <h3 className="font-bold">Personas por día</h3>
-          <table className="mt-3 w-full text-left text-sm">
+          <div className="carril overflow-x-auto">
+          <table className="mt-3 w-full min-w-[32rem] text-left text-sm">
             <caption className="sr-only">Personas que tocaron cada botón, por día, últimos 14 días</caption>
             <thead className="text-tinta-suave">
               <tr>
@@ -101,7 +106,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
                     return (
                       <td key={b.key} className="py-2 pr-3">
                         <span className="flex items-center gap-2">
-                          <span aria-hidden="true" className={`h-2.5 rounded-full ${i === 0 ? "bg-ultramar" : "bg-rosa"}`} style={{ width: `${Math.max(4, ((c?.people ?? 0) / max) * 100)}%`, maxWidth: "8rem" }} />
+                          <span aria-hidden="true" className={`h-2.5 rounded-full ${["bg-ultramar", "bg-verde", "bg-rosa", "bg-tinta-suave"][i]}`} style={{ width: `${Math.max(4, ((c?.people ?? 0) / max) * 100)}%`, maxWidth: "8rem" }} />
                           <span className="font-bold">{n(c?.people ?? 0)}</span>
                         </span>
                       </td>
@@ -111,6 +116,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       ) : (
         <p className="mt-3 rounded-control bg-blanco p-5 text-sm">Todavía nadie toca los botones. Los números aparecen aquí apenas alguien lo haga.</p>

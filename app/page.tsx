@@ -51,6 +51,7 @@ export default async function Home() {
         description: featEvent.description ?? "",
         tags: featEvent.tags ?? [],
         officialFrom: Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice)),
+        secure: priceBreakdown(Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice))),
         listingCount: featEvent.listingCount,
         // Direct deal: the buyer pays the ticket price straight to the seller, no fee.
         direct: !!featEvent.directDeal,

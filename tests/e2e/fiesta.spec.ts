@@ -5,7 +5,9 @@ test("Marejada aparece bajo el video, abre su ficha y la Gala ya no está", asyn
   await page.goto("/");
   const fiesta = page.getByRole("region", { name: /MAREJADA/ });
   await expect(fiesta.getByText("Reventa oficial").first()).toBeVisible();
-  await expect(fiesta.getByRole("link", { name: "Comprar entrada" })).toBeVisible();
+  await expect(fiesta.getByRole("button", { name: "Comprar seguro $27.990" })).toBeVisible();
+  await expect(fiesta.getByText("Entrada $25.000 + comisión $2.990")).toBeVisible();
+  await expect(fiesta.getByRole("link", { name: "Ver entradas", exact: true })).toBeVisible();
   await expect(fiesta.getByRole("link", { name: "Vender mi entrada" })).toBeVisible();
   await expect(fiesta.getByText("La reventa de Marejada")).toBeVisible();
   await expect(page.getByText(/GALA|Gala Comercial UC/)).toHaveCount(0);
@@ -31,7 +33,7 @@ test("Comprar y Vender de la portada cuentan cada toque sin estorbar al botón",
   });
   await page.goto("/");
   const fiesta = page.getByRole("region", { name: /MAREJADA/ });
-  await fiesta.getByRole("link", { name: "Comprar entrada" }).click();
+  await fiesta.getByRole("link", { name: "Ver entradas", exact: true }).click();
   await expect(page).toHaveURL(/\/evento\/marejada-aguas-claras/);
   await page.goto("/");
   await page.getByRole("region", { name: /MAREJADA/ }).getByRole("link", { name: "Vender mi entrada" }).click();
@@ -42,6 +44,25 @@ test("Comprar y Vender de la portada cuentan cada toque sin estorbar al botón",
   expect(sent[0].visitor).toMatch(/^[0-9a-f-]{36}$/);
   expect(sent[1].visitor).toBe(sent[0].visitor);
   expect(["movil", "escritorio"]).toContain(sent[0].device);
+});
+
+test("compra segura: muestra el total con comisión, dice la verdad y cuenta a quienes la comprarían", async ({ page }) => {
+  const sent: string[] = [];
+  await page.route("**/api/clic", async (route) => {
+    sent.push(JSON.parse(route.request().postData() ?? "{}").button);
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await page.getByRole("region", { name: /MAREJADA/ }).getByRole("button", { name: "Comprar seguro $27.990" }).click();
+  const sheet = page.getByRole("dialog", { name: "La compra segura abre muy pronto" });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("hoy no se cobra nada", { exact: false })).toBeVisible();
+  await expect(sheet.getByText("$2.990")).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("dialog[open]").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  await sheet.getByRole("button", { name: "Sí, la compraría a $27.990" }).click();
+  await expect(page.getByRole("dialog", { name: "¡Gracias! Lo anotamos" })).toBeVisible();
+  await expect.poll(() => sent).toEqual(["marejada-compra-segura", "marejada-segura-si"]);
 });
 
 test("el contador acepta solo toques bien formados y siempre responde al tiro", async ({ page }) => {

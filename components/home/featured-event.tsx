@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { DirectDealSteps, DirectDealWarning } from "@/components/direct-deal";
 import { GuaranteeSteps } from "@/components/trust";
 import { formatCLP } from "@/lib/domain/pricing";
@@ -31,6 +31,8 @@ export interface FeaturedEventInfo {
   /** Direct deal: buyer pays the seller directly (no fee, no escrow). */
   direct: boolean;
   listings: { id: string; ticketType: string; detail: string | null; seller: string; total: number }[];
+  /** Protected purchase at the official price: ticket, Revent's service fee and what the buyer pays. */
+  secure: { price: number; fee: number; total: number };
 }
 
 function Wave({ className = "" }: { className?: string }) {
@@ -38,6 +40,134 @@ function Wave({ className = "" }: { className?: string }) {
     <svg aria-hidden="true" viewBox="0 0 48 12" className={className} fill="none">
       <path d="M0 6c4 0 4-4 8-4s4 4 8 4 4-4 8-4 4 4 8 4 4-4 8-4 4 4 8 4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
     </svg>
+  );
+}
+
+function Check() {
+  return (
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="mt-0.5 shrink-0">
+      <circle cx="8" cy="8" r="8" fill="#2de2d0" />
+      <path d="m4.6 8.2 2.3 2.2 4.5-4.6" fill="none" stroke="#03192a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+/**
+ * Two ways to buy, side by side, both counted: the protected purchase with Revent's fee and the
+ * direct deal without it. The point of this event is to learn whether people choose to pay the fee
+ * for the guarantee. Protected payments cannot be charged yet (PLAN R1), so that button says so
+ * honestly and records the intent ("I would buy it like this").
+ */
+function BuyOptions({ ev }: { ev: FeaturedEventInfo }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+  const [wants, setWants] = useState(false);
+  const s = ev.secure;
+  const openSecure = () => {
+    trackClick(`${ev.key}-compra-segura`, "portada");
+    setWants(false);
+    dialog.current?.showModal();
+  };
+  const close = () => dialog.current?.close();
+
+  return (
+    <>
+      <div className="mt-7 grid w-full max-w-md gap-3 text-left sm:mt-8 sm:max-w-2xl sm:grid-cols-[1.15fr_1fr]">
+        <article aria-labelledby={`${id}-segura`} className="relative flex flex-col rounded-[22px] border-2 border-[#7ff5ea] bg-[#e8fffb] p-5 text-[#03192a] shadow-[0_0_40px_rgb(45_226_208/0.35)]">
+          <p className="absolute -top-3 left-5 rounded-full bg-[#2de2d0] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#03192a]">Evento oficial · Recomendada</p>
+          <h3 id={`${id}-segura`} className="mt-1 text-lg font-extrabold">Compra segura</h3>
+          <p className="mt-1 text-[2.4rem] font-extrabold leading-none tracking-[-0.03em]">{formatCLP(s.total)}</p>
+          <p className="mt-1.5 text-sm text-[#2a4a5a]">
+            Entrada {formatCLP(s.price)} + comisión {formatCLP(s.fee)}
+          </p>
+          <ul className="mt-3 grid gap-1.5 text-sm font-semibold">
+            <li className="flex gap-2">
+              <Check /> Tu plata queda retenida hasta que entras
+            </li>
+            <li className="flex gap-2">
+              <Check /> Si la entrada no funciona, te devolvemos el 100%
+            </li>
+            <li className="flex gap-2">
+              <Check /> Entrada revisada antes de publicarse
+            </li>
+          </ul>
+          <button type="button" onClick={openSecure} aria-haspopup="dialog" className="mt-4 h-13 min-h-12 rounded-full bg-[#03192a] px-5 text-lg font-extrabold text-[#e8fffb]">
+            Comprar seguro {formatCLP(s.total)}
+          </button>
+        </article>
+
+        <article aria-labelledby={`${id}-directo`} className="flex flex-col rounded-[22px] border border-[#7ff5ea]/45 bg-[#03192a]/55 p-5 text-[#e8fffb]">
+          <h3 id={`${id}-directo`} className="mt-1 text-lg font-extrabold">Trato directo</h3>
+          <p className="mt-1 text-[2.4rem] font-extrabold leading-none tracking-[-0.03em]">{formatCLP(ev.direct && ev.fromTotal !== null ? ev.fromTotal : s.price)}</p>
+          <p className="mt-1.5 text-sm text-[#bdeee8]">Sin comisión</p>
+          <p className="mt-3 text-sm text-[#bdeee8]">Reservas, te conectamos por WhatsApp con quien vende y le pagas directo cuando te traspasa la entrada.</p>
+          <Link
+            href={`/evento/${ev.slug}#disponibles`}
+            onClick={() => trackClick(`${ev.key}-comprar`, "portada")}
+            className="mt-auto grid min-h-12 place-items-center rounded-full border-2 border-[#7ff5ea]/80 px-5 pt-0 font-bold text-[#e8fffb] hover:bg-white/5 max-sm:mt-4"
+          >
+            Ver entradas
+          </Link>
+        </article>
+      </div>
+
+      <dialog
+        ref={dialog}
+        aria-labelledby={`${id}-dialogo`}
+        className="m-0 mt-auto w-full max-w-none rounded-t-[26px] bg-transparent p-0 text-left backdrop:bg-black/70 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-lg sm:rounded-[26px]"
+        onClick={(e) => e.target === dialog.current && close()}
+      >
+        <div className="calma px-5 pb-7 pt-5 sm:px-7">
+          <div className="flex items-start justify-between gap-4">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-tinta-suave">Compra segura · {ev.title.charAt(0) + ev.title.slice(1).toLowerCase()}</p>
+            <button type="button" onClick={close} aria-label="Cerrar" className="grid size-11 shrink-0 place-items-center rounded-full border border-linea text-tinta hover:bg-hielo">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+                <path d="m3 3 10 10M13 3 3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+            </button>
+          </div>
+          {wants ? (
+            <div role="status">
+              <h2 id={`${id}-dialogo`} className="display mt-3 text-2xl text-ultramar">¡Gracias! Lo anotamos</h2>
+              <p className="mt-2 text-tinta-suave">Con tu respuesta sabemos cuánta gente quiere pagar seguro. Mientras abrimos la compra segura, puedes conseguir tu entrada por trato directo, sin comisión.</p>
+              <Link href={`/evento/${ev.slug}#disponibles`} onClick={() => trackClick(`${ev.key}-comprar`, "compra-segura")} className="mt-5 grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
+                Ver entradas por trato directo
+              </Link>
+            </div>
+          ) : (
+            <div>
+              <h2 id={`${id}-dialogo`} className="display mt-3 text-2xl text-ultramar">La compra segura abre muy pronto</h2>
+              <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1.5 rounded-control bg-blanco p-4">
+                <dt>Entrada General</dt>
+                <dd className="text-right">{formatCLP(s.price)}</dd>
+                <dt>Comisión de servicio (incluye la garantía)</dt>
+                <dd className="text-right">{formatCLP(s.fee)}</dd>
+                <dt className="border-t border-linea pt-2 font-bold">Total</dt>
+                <dd className="display-condensada border-t border-linea pt-1.5 text-right text-2xl text-ultramar">{formatCLP(s.total)}</dd>
+              </dl>
+              <p className="mt-4 text-tinta-suave">
+                Todavía no podemos cobrar con pago retenido para Marejada, así que hoy no se cobra nada. Si la abriéramos a este precio, ¿la comprarías así?
+              </p>
+              <div className="mt-5 grid gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    trackClick(`${ev.key}-segura-si`, "compra-segura");
+                    setWants(true);
+                  }}
+                  className="h-12 rounded-control bg-ultramar font-bold text-blanco"
+                >
+                  Sí, la compraría a {formatCLP(s.total)}
+                </button>
+                <button type="button" onClick={close} className="h-12 rounded-control border-2 border-ultramar font-bold text-ultramar">
+                  Ahora no
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </dialog>
+    </>
   );
 }
 
@@ -133,23 +263,14 @@ export function FeaturedEvent({ ev }: { ev: FeaturedEventInfo }) {
           {ev.venue}, {hours}
         </p>
 
-        <div className="mt-7 grid w-full max-w-md gap-3 sm:mt-8 sm:max-w-xl sm:grid-cols-2">
-          <Link
-            href={`/evento/${ev.slug}#disponibles`}
-            onClick={() => trackClick(`${ev.key}-comprar`, "portada")}
-            className="boton-marea grid h-14 place-items-center whitespace-nowrap rounded-full px-5 text-lg font-extrabold"
-          >
-            {ev.fromTotal !== null ? `Comprar desde ${formatCLP(ev.fromTotal)}` : "Comprar entrada"}
-          </Link>
-          <Link
-            href={`/vender?evento=${ev.slug}`}
-            onClick={() => trackClick(`${ev.key}-vender`, "portada")}
-            className="grid h-14 place-items-center rounded-full border-2 border-[#7ff5ea]/80 px-6 text-lg font-bold text-[#e8fffb] hover:bg-white/5"
-          >
-            Vender mi entrada
-          </Link>
-        </div>
-        <button type="button" onClick={open} aria-haspopup="dialog" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#9ffaf0] underline underline-offset-4">
+        <BuyOptions ev={ev} />
+        <Link
+          href={`/vender?evento=${ev.slug}`}
+          onClick={() => trackClick(`${ev.key}-vender`, "portada")}
+          className="mt-3 grid h-14 w-full max-w-md place-items-center rounded-full border-2 border-[#7ff5ea]/80 px-6 text-lg font-bold text-[#e8fffb] hover:bg-white/5 sm:max-w-2xl"
+        >
+          Vender mi entrada
+        </Link>        <button type="button" onClick={open} aria-haspopup="dialog" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#9ffaf0] underline underline-offset-4">
           Ver toda la información de la fiesta
         </button>
 
