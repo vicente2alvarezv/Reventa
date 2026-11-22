@@ -10,7 +10,7 @@ import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/poster
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
 import { FeaturedEvent, type FeaturedEventInfo } from "@/components/home/featured-event";
-import { getAllEvents, getCities, getEventBySlug, getListingsForEvent, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
+import { getAllEvents, getCities, getEventBySlug, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { FEATURED_SLUG } from "@/lib/data/seed";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import { shortDate } from "@/lib/format";
@@ -35,7 +35,7 @@ export default async function Home() {
     getRecentListings(),
     getEventBySlug(FEATURED_SLUG),
   ]);
-  const [featOrganizer, featListings] = featEvent ? await Promise.all([getOrganizer(featEvent.organizerId), getListingsForEvent(featEvent.id)]) : [null, []];
+  const featOrganizer = featEvent ? await getOrganizer(featEvent.organizerId) : null;
   const realEvent: FeaturedEventInfo | null = featEvent
     ? {
         slug: featEvent.slug,
@@ -50,19 +50,8 @@ export default async function Home() {
         endsAt: featEvent.endsAt ?? null,
         description: featEvent.description ?? "",
         tags: featEvent.tags ?? [],
-        officialFrom: Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice)),
+        // The secure purchase at the official price, with Revent's fee: what this event tests.
         secure: priceBreakdown(Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice))),
-        listingCount: featEvent.listingCount,
-        // Direct deal: the buyer pays the ticket price straight to the seller, no fee.
-        direct: !!featEvent.directDeal,
-        fromTotal: featEvent.fromPrice ? (featEvent.directDeal ? featEvent.fromPrice : priceBreakdown(featEvent.fromPrice).total) : null,
-        listings: featListings.slice(0, 6).map((l) => ({
-          id: l.id,
-          ticketType: l.ticketType.name,
-          detail: l.sectorDetail ?? null,
-          seller: l.seller.displayName,
-          total: featEvent.directDeal ? l.price : priceBreakdown(l.price).total,
-        })),
       }
     : null;
   const upcoming = all.slice(0, 20);

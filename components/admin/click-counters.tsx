@@ -22,7 +22,6 @@ export interface ClickDay {
 const BUTTONS: { key: string; label: string; hint: string }[] = [
   { key: "marejada-compra-segura", label: "Compra segura", hint: "con comisión" },
   { key: "marejada-segura-si", label: "«Sí, la compraría»", hint: "después de ver el total con comisión" },
-  { key: "marejada-comprar", label: "Trato directo", hint: "sin comisión" },
   { key: "marejada-vender", label: "Vender", hint: "publicar una entrada" },
 ];
 
@@ -41,7 +40,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
         Botones de Marejada
       </h2>
       <p className="mt-1 text-sm text-tinta-suave">
-        Cuántas personas eligieron pagar con comisión (Compra segura y, de ellas, cuántas confirmaron «Sí, la compraría»), cuántas prefirieron el trato directo sin comisión y cuántas quieren vender. «Personas» cuenta cada teléfono o computador una vez; los toques seguidos del mismo botón cuentan como uno.
+        Cuántas personas tocaron Compra segura (con comisión), cuántas de ellas confirmaron «Sí, la compraría» después de ver el total, y cuántas quieren vender. «Personas» cuenta cada teléfono o computador una vez; los toques seguidos del mismo botón cuentan como uno.
       </p>
       <dl className="mt-4 grid gap-3 sm:grid-cols-2">
         {BUTTONS.map((b) => {
@@ -83,7 +82,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
         <div className="mt-3 rounded-control bg-blanco p-5">
           <h3 className="font-bold">Personas por día</h3>
           <div className="carril overflow-x-auto">
-          <table className="mt-3 w-full min-w-[32rem] text-left text-sm">
+          <table className="mt-3 w-full min-w-[26rem] text-left text-sm">
             <caption className="sr-only">Personas que tocaron cada botón, por día, últimos 14 días</caption>
             <thead className="text-tinta-suave">
               <tr>
@@ -106,7 +105,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
                     return (
                       <td key={b.key} className="py-2 pr-3">
                         <span className="flex items-center gap-2">
-                          <span aria-hidden="true" className={`h-2.5 rounded-full ${["bg-ultramar", "bg-verde", "bg-rosa", "bg-tinta-suave"][i]}`} style={{ width: `${Math.max(4, ((c?.people ?? 0) / max) * 100)}%`, maxWidth: "8rem" }} />
+                          <span aria-hidden="true" className={`h-2.5 rounded-full ${["bg-ultramar", "bg-verde", "bg-rosa"][i]}`} style={{ width: `${Math.max(4, ((c?.people ?? 0) / max) * 100)}%`, maxWidth: "8rem" }} />
                           <span className="font-bold">{n(c?.people ?? 0)}</span>
                         </span>
                       </td>
