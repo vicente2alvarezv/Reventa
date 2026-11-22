@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Trato directo" UI, only for direct-deal events (the Gala): how it works, the reserve button on
+ * "Trato directo" UI, only for direct-deal events (today Marejada): how it works, the reserve button on
  * checkout, and the deals list in Mi perfil.
  */
 import Link from "next/link";
@@ -17,8 +17,8 @@ import { useClock } from "@/lib/use-clock";
 export const DIRECT_STEPS = [
   { t: "Reservas la entrada", d: "Queda apartada para ti por 12 horas y sale del sitio mientras tanto." },
   { t: "Se conectan por WhatsApp", d: "Te damos el WhatsApp de quien vende y le damos el tuyo. Nadie más los ve." },
-  { t: "Te la regala desde Early", d: "El vendedor usa la opción «Regalar» de Early y te la envía a tu correo." },
-  { t: "Confirmas que la recibiste", d: "Cuando la ves en tu cuenta de Early, tocas «Ya la recibí» en Mi perfil. Queda registrado." },
+  { t: "Te la traspasa a tu nombre", d: "Quien vende usa la opción de transferir o regalar de la plataforma donde la compró y te la envía a tu correo." },
+  { t: "Confirmas que la recibiste", d: "Cuando la tienes a tu nombre, tocas «Ya la recibí» en Mi perfil. Queda registrado." },
   { t: "Le transfieres directo", d: "Le pagas el precio publicado. Revent no cobra tarifa. Al recibir la plata, el vendedor la marca vendida y desaparece del sitio." },
 ];
 
@@ -44,7 +44,7 @@ export function DirectDealSteps({ tone = "light" }: { tone?: "light" | "dark" })
 export function DirectDealWarning() {
   return (
     <p className="rounded-control bg-rosa-suave px-4 py-3 text-sm">
-      <span className="font-bold">Nunca transfieras antes de ver la entrada en tu cuenta de Early.</span> Si algo sale mal, repórtalo desde Mi perfil y te ayudamos.
+      <span className="font-bold">Nunca transfieras antes de tener la entrada a tu nombre.</span> Si algo sale mal, repórtalo desde Mi perfil y te ayudamos.
     </p>
   );
 }
@@ -61,7 +61,7 @@ export function DirectDealCheckout({ listingId, price, ticketType, eventName, se
   const mine = deals?.find((d) => d.listing_id === listingId && d.role === "comprador" && d.status === "reservada");
 
   if (!isSupabaseConfigured()) {
-    return <p className="rounded-control bg-blanco p-5">Las compras de la Gala funcionan con cuentas reales.</p>;
+    return <p className="rounded-control bg-blanco p-5">Las reservas funcionan con cuentas reales.</p>;
   }
   if (account === undefined) return <div className="h-40 rounded-control bg-blanco" aria-busy="true" />;
   if (!account) {
@@ -97,7 +97,7 @@ export function DirectDealCheckout({ listingId, price, ticketType, eventName, se
               Escríbele a <span className="font-bold">{deal.counterpart ?? sellerName}</span> por WhatsApp ({formatChileanMobile(deal.counterpart_phone)}). También recibió tu número.
             </p>
             <a
-              href={whatsappLink(deal.counterpart_phone, `Hola ${deal.counterpart ?? ""}, te escribo por Revent: reservé tu entrada ${ticketType} para ${eventName} (${formatCLP(price)}). ¿Me la regalas por Early a mi correo para hacerte la transferencia?`)}
+              href={whatsappLink(deal.counterpart_phone, `Hola ${deal.counterpart ?? ""}, te escribo por Revent: reservé tu entrada ${ticketType} para ${eventName} (${formatCLP(price)}). ¿Me la traspasas a mi correo para hacerte la transferencia?`)}
               target="_blank"
               rel="noreferrer"
               className="mt-4 grid h-14 place-items-center rounded-control bg-[#1f8f4e] text-lg font-bold text-white"
@@ -173,9 +173,9 @@ export function DirectDealsSection() {
     <section id="tratos" className="calma scroll-mt-28" aria-labelledby="tratos-titulo">
       <div className="mx-auto max-w-3xl px-4 pt-10 sm:px-6">
         <h2 id="tratos-titulo" className="display text-2xl text-ultramar sm:text-3xl">
-          Tratos directos de la Gala
+          Tratos directos
         </h2>
-        <p className="mt-1 text-sm text-tinta-suave">En la Gala el pago es directo entre ustedes: el vendedor regala la entrada en Early y el comprador le transfiere.</p>
+        <p className="mt-1 text-sm text-tinta-suave">En las fiestas con trato directo el pago es entre ustedes: quien vende traspasa la entrada y quien compra le transfiere.</p>
         <ul className="mt-5 grid gap-3">
           {deals.map((d) => (
             <li key={d.id}>
@@ -207,8 +207,8 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
       await onChange();
     });
   const text = seller
-    ? `Hola ${d.counterpart ?? ""}, soy quien vende la entrada ${d.ticket_type} de la ${d.event_name} en Revent (${formatCLP(d.price)}). ¿A qué correo de Early te la regalo?`
-    : `Hola ${d.counterpart ?? ""}, te escribo por Revent: reservé tu entrada ${d.ticket_type} para ${d.event_name} (${formatCLP(d.price)}). ¿Me la regalas por Early para hacerte la transferencia?`;
+    ? `Hola ${d.counterpart ?? ""}, soy quien vende la entrada ${d.ticket_type} de ${d.event_name} en Revent (${formatCLP(d.price)}). ¿A qué correo te la traspaso?`
+    : `Hola ${d.counterpart ?? ""}, te escribo por Revent: reservé tu entrada ${d.ticket_type} para ${d.event_name} (${formatCLP(d.price)}). ¿Me la traspasas para hacerte la transferencia?`;
 
   return (
     <article className="rounded-control bg-blanco p-5" aria-label={`Trato por ${d.ticket_type}, ${d.event_name}`}>
@@ -232,18 +232,18 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
           </span>
           <span>
             {seller
-              ? `${d.counterpart ?? "El comprador"} confirmó que recibió la entrada en Early: ya te puede transferir ${formatCLP(d.price)}. Cuando te llegue, márcala vendida.`
-              : `Confirmaste que la recibiste en Early. Ahora transfiérele ${formatCLP(d.price)} a ${d.counterpart ?? "quien vende"}.`}
+              ? `${d.counterpart ?? "El comprador"} confirmó que recibió la entrada: ya te puede transferir ${formatCLP(d.price)}. Cuando te llegue, márcala vendida.`
+              : `Confirmaste que la recibiste. Ahora transfiérele ${formatCLP(d.price)} a ${d.counterpart ?? "quien vende"}.`}
           </span>
         </p>
       )}
       {open && !gifted && seller && (
-        <p className="mt-2 text-sm">Regálasela desde Early al correo que te dé. Cuando confirme que la recibió, te avisamos aquí que ya te puede transferir.</p>
+        <p className="mt-2 text-sm">Traspásasela al correo que te dé. Cuando confirme que la recibió, te avisamos aquí que ya te puede transferir.</p>
       )}
       {open && !gifted && !seller && (
         <div className="mt-3 grid gap-2">
           <DirectDealWarning />
-          <p className="text-sm">Cuando la veas en tu cuenta de Early, confírmalo aquí antes de transferir: así queda registrado que la recibiste.</p>
+          <p className="text-sm">Cuando la tengas a tu nombre, confírmalo aquí antes de transferir: así queda registrado que la recibiste.</p>
         </div>
       )}
       {error && (
@@ -259,7 +259,7 @@ function DealCard({ deal: d, onChange }: { deal: DirectDeal; onChange: () => Pro
         )}
         {open && !seller && !gifted && (
           <button type="button" disabled={pending} onClick={() => act(() => closeDirectDeal(d.id, "recibida"))} className="inline-flex h-11 items-center gap-2 rounded-control bg-ultramar px-4 font-bold text-blanco disabled:opacity-60">
-            <GreenCheck bright /> Ya la recibí en Early
+            <GreenCheck bright /> Ya la recibí
           </button>
         )}
         {open && seller && (

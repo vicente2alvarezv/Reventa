@@ -138,7 +138,7 @@ export function TicketStub({
   regulated?: boolean;
   /** Ticket of a demo event. */
   example?: boolean;
-  /** Direct deal (the Gala): paid straight to the seller, no Revent fee, reserved instead of bought. */
+  /** Direct deal (Marejada): paid straight to the seller, no Revent fee, reserved instead of bought. */
   direct?: boolean;
 }) {
   const b = direct ? { price: listing.price, fee: 0, total: listing.price } : priceBreakdown(listing.price);
@@ -160,7 +160,7 @@ export function TicketStub({
         </div>
         <p className="text-sm text-tinta-suave">
           {direct
-            ? `Le pagas directo al vendedor cuando te regale la entrada en Early. Sin tarifa. Precio oficial ${formatCLP(t.officialPrice)}.`
+            ? `Le pagas directo al vendedor cuando te traspase la entrada. Sin tarifa. Precio oficial ${formatCLP(t.officialPrice)}.`
             : `Entrada ${formatCLP(b.price)} más tarifa de servicio ${formatCLP(b.fee)}. Precio oficial ${formatCLP(t.officialPrice)}.`}
         </p>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">

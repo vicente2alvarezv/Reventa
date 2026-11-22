@@ -5,10 +5,10 @@ import { FAQS, type Faq } from "@/lib/domain/support";
 
 export const metadata: Metadata = {
   title: "Ayuda",
-  description: "Cómo comprar y vender entradas en Revent, qué pasa con tu plata, la tarifa, la Gala Comercial UC y qué hacer si algo falla.",
+  description: "Cómo comprar y vender entradas en Revent, qué pasa con tu plata, la tarifa, Marejada y qué hacer si algo falla.",
 };
 
-const GROUPS: Faq["group"][] = ["Comprar", "Pago y garantía", "Vender", "Gala Comercial UC", "Tu cuenta"];
+const GROUPS: Faq["group"][] = ["Comprar", "Pago y garantía", "Vender", "Marejada", "Tu cuenta"];
 
 export default function HelpPage() {
   // FAQ rich results: the same questions and answers that are visible on the page.

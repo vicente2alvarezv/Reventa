@@ -111,11 +111,11 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
 
         <aside className="calma h-fit rounded-control p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="garantia">
           <h2 id="garantia" className="display text-xl text-ultramar">
-            {event.directDeal ? "Cómo se compra en la Gala" : event.allied ? "Reemisión oficial" : "Pago protegido"}
+            {event.directDeal ? "Cómo se compra" : event.allied ? "Reemisión oficial" : "Pago protegido"}
           </h2>
           <p className="mt-2 text-sm text-tinta-suave">
             {event.directDeal
-              ? "Reventa autorizada por la organización. Early permite regalar las entradas pero no revenderlas, así que el pago es directo entre comprador y vendedor, sin tarifa."
+              ? "Reventa autorizada por la organización. El pago es directo entre quien compra y quien vende, sin tarifa: Revent los conecta y deja registro de cada paso."
               : event.allied
                 ? "Este evento trabaja con nosotros: la entrada se emite de nuevo a tu nombre y la anterior deja de servir."
                 : "La productora de este evento no está asociada. Tu pago queda retenido hasta 24 horas después del evento."}

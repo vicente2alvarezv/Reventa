@@ -1,0 +1,75 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+test("Marejada aparece bajo el video, abre su ficha y la Gala ya no está", async ({ page }) => {
+  await page.goto("/");
+  const fiesta = page.getByRole("region", { name: /MAREJADA/ });
+  await expect(fiesta.getByText("Reventa oficial").first()).toBeVisible();
+  await expect(fiesta.getByRole("link", { name: "Comprar entrada" })).toBeVisible();
+  await expect(fiesta.getByRole("link", { name: "Vender mi entrada" })).toBeVisible();
+  await expect(fiesta.getByText("La reventa de Marejada")).toBeVisible();
+  await expect(page.getByText(/GALA|Gala Comercial UC/)).toHaveCount(0);
+  await fiesta.getByRole("button", { name: "Ver toda la información de la fiesta" }).click();
+  const sheet = page.getByRole("dialog", { name: /Marejada: la fiesta de Aguas Claras/ });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("Aguas Claras 651").first()).toBeVisible();
+  await expect(sheet.getByText("Entrada general $25.000")).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("dialog[open]").withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => v.id)).toEqual([]);
+  await sheet.getByRole("button", { name: "Cerrar" }).click();
+  await expect(sheet).toBeHidden();
+  // The Gala left the catalog: its old link says so (streamed pages may answer 200 with the not-found page).
+  await page.goto("/evento/gala-comercial-uc-2026");
+  await expect(page.getByRole("heading", { name: "Esta página no existe" })).toBeVisible();
+});
+
+test("Comprar y Vender de la portada cuentan cada toque sin estorbar al botón", async ({ page }) => {
+  const sent: { button: string; place: string; device: string; visitor: string }[] = [];
+  await page.route("**/api/clic", async (route) => {
+    sent.push(JSON.parse(route.request().postData() ?? "{}"));
+    await route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  const fiesta = page.getByRole("region", { name: /MAREJADA/ });
+  await fiesta.getByRole("link", { name: "Comprar entrada" }).click();
+  await expect(page).toHaveURL(/\/evento\/marejada-aguas-claras/);
+  await page.goto("/");
+  await page.getByRole("region", { name: /MAREJADA/ }).getByRole("link", { name: "Vender mi entrada" }).click();
+  await expect(page).toHaveURL(/\/vender\?evento=marejada-aguas-claras/);
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent.map((s) => `${s.button}@${s.place}`)).toEqual(["marejada-comprar@portada", "marejada-vender@portada"]);
+  // Same browser, same anonymous id: two taps, one person.
+  expect(sent[0].visitor).toMatch(/^[0-9a-f-]{36}$/);
+  expect(sent[1].visitor).toBe(sent[0].visitor);
+  expect(["movil", "escritorio"]).toContain(sent[0].device);
+});
+
+test("el contador acepta solo toques bien formados y siempre responde al tiro", async ({ page }) => {
+  for (const data of [{ button: "marejada-comprar", place: "portada", visitor: "00000000-0000-4000-8000-000000000001", device: "movil" }, { button: "DROP TABLE", visitor: "x" }, "no es json"]) {
+    const r = await page.request.post("/api/clic", { data });
+    expect(r.status()).toBe(204);
+  }
+});
+
+test("Marejada es real: sin entradas inventadas ni etiqueta de ejemplo", async ({ page }) => {
+  await page.goto("/evento/marejada-aguas-claras");
+  await expect(page.getByText(/Reventa oficial/).first()).toBeVisible();
+  await expect(page.getByText("Evento de ejemplo: no es real")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Sin entradas por ahora" })).toBeVisible();
+});
+
+test("los eventos ficticios dicen que son de ejemplo", async ({ page }) => {
+  await page.goto("/evento/joaquina-rios-fuego-lento");
+  await expect(page.getByText("Evento de ejemplo: no es real")).toBeVisible();
+});
+
+test("vender desde la portada deja la fiesta y el tipo ya elegidos", async ({ page }) => {
+  await page.goto("/mi-perfil");
+  await page.getByLabel("Nombre").fill("Vicente");
+  await page.getByLabel("Correo").fill("demo@ejemplo.cl");
+  await page.getByLabel("Celular").fill("9 1234 5678");
+  await page.getByRole("button", { name: "Crear cuenta" }).click();
+  await page.goto("/vender?evento=marejada-aguas-claras");
+  await expect(page.getByRole("combobox", { name: /^Evento/ })).toHaveValue("marejada-aguas-claras");
+  await expect(page.getByRole("combobox", { name: /^Tipo de entrada/ })).toHaveValue("tt-marejada-general");
+});

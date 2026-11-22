@@ -31,7 +31,7 @@ describe("seed integrity", () => {
     expect(events.length).toBeGreaterThanOrEqual(30);
     expect(sellers.length).toBeGreaterThanOrEqual(20);
   });
-  it("real events (the Gala) have no invented listings", () => {
+  it("real events (Marejada) have no invented listings", () => {
     const real = new Set(events.filter((e) => e.real).map((e) => e.id));
     expect(real.size).toBeGreaterThan(0);
     expect(listings.filter((l) => real.has(l.eventId))).toEqual([]);

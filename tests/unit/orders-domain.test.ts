@@ -131,7 +131,7 @@ describe("asistente de ayuda sin IA", () => {
     expect(findFaq("cuanto cobran de comision?")?.id).toBe("tarifa");
     expect(findFaq("Quiero ofrecer menos plata por una entrada")?.id).toBe("ofertas");
     expect(findFaq("no pude entrar con mi entrada, quiero un reembolso")?.id).toBe("problema");
-    expect(findFaq("¿Cómo funciona la gala del CAAE con Early?")?.id).toBe("gala");
+    expect(findFaq("¿Cómo compro una entrada para la fiesta de Aguas Claras?")?.id).toBe("marejada");
     expect(findFaq("no me llega el código para entrar a mi cuenta")?.id).toBe("cuenta");
     expect(findFaq("soy de una productora")?.id).toBe("productoras");
   });

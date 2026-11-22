@@ -18,7 +18,7 @@ export interface SellEvent {
   name: string;
   capPct: number;
   regulated: boolean;
-  /** The Gala: buyer and seller deal directly on WhatsApp; the seller must agree to share their phone. */
+  /** Direct-deal events: buyer and seller deal directly on WhatsApp; the seller must agree to share their phone. */
   directDeal?: boolean;
   types: { id: string; name: string; officialPrice: number }[];
 }
@@ -31,7 +31,7 @@ const CHECKS = ["Leemos el código QR", "Revisamos que no esté publicada dos ve
 export function SellForm({ events }: { events: SellEvent[] }) {
   const id = useId();
   const account = useAccount();
-  // "/vender?evento=<slug>" (e.g. from the Gala) arrives with the event already chosen. The form only
+  // "/vender?evento=<slug>" (e.g. from the home feature) arrives with the event already chosen. The form only
   // renders on the client (after the account is known), so reading the URL here never mismatches SSR.
   const [preset] = useState(() => {
     const wanted = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("evento");
@@ -187,8 +187,8 @@ export function SellForm({ events }: { events: SellEvent[] }) {
       {ev?.directDeal && (
         <div className="grid gap-3 rounded-control bg-celeste-fondo p-4 text-sm">
           <p>
-            <span className="font-bold">En la Gala la venta es directa.</span> Early permite regalar las entradas pero no revenderlas. Cuando alguien la reserve, verás su nombre y su WhatsApp en Mi
-            perfil. Se la regalas desde Early, te transfiere y la marcas vendida. Revent no cobra tarifa.
+            <span className="font-bold">En este evento la venta es directa.</span> Cuando alguien la reserve, verás su nombre y su WhatsApp en Mi
+            perfil. Le traspasas la entrada, te transfiere y la marcas vendida. Revent no cobra tarifa.
           </p>
           <label htmlFor={`${id}-contacto`} className="flex items-start gap-3">
             <input id={`${id}-contacto`} type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-[var(--ultramar)]" />

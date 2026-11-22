@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ClickCounters, type ClickDay, type ClickTotal } from "@/components/admin/click-counters";
 import { FeeCalculator } from "@/components/admin/fee-calculator";
 import { ADMIN_GATE, adminSession } from "@/lib/admin-session";
 import { formatCLP } from "@/lib/domain/pricing";
@@ -14,6 +15,11 @@ export default function AdminHome() {
         <h1 className="display text-[2rem] text-ultramar sm:text-5xl">Administración</h1>
         <p className="mt-3 text-tinta-suave">Lo que está pasando en la plataforma: ventas, dinero retenido, ofertas, reclamos y verificación.</p>
         <div className="mt-8">
+          <Suspense fallback={<div className="h-48 rounded-control bg-blanco" aria-busy="true" />}>
+            <Clicks />
+          </Suspense>
+        </div>
+        <div className="mt-10">
           <Suspense fallback={<div className="h-64 rounded-control bg-blanco" aria-busy="true" />}>
             <Metrics />
           </Suspense>
@@ -23,13 +29,21 @@ export default function AdminHome() {
             Tarifa de servicio
           </h2>
           <p className="mt-1 text-sm text-tinta-suave">
-            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. En los tratos directos de la Gala no se cobra.
+            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. En los tratos directos (Marejada) no se cobra.
           </p>
           <FeeCalculator />
         </section>
       </div>
     </div>
   );
+}
+
+async function Clicks() {
+  const session = await adminSession();
+  if (session.kind !== "ok") return null;
+  const [totals, daily] = await Promise.all([session.sb.rpc("admin_clicks"), session.sb.rpc("admin_clicks_daily", { p_days: 14 })]);
+  if (totals.error || daily.error) return <p className="rounded-control bg-blanco p-5">No pudimos cargar los contadores. Recarga la página.</p>;
+  return <ClickCounters totals={(totals.data as ClickTotal[] | null) ?? []} daily={(daily.data as ClickDay[] | null) ?? []} />;
 }
 
 type Counts = Record<string, number>;
@@ -101,7 +115,7 @@ async function Metrics() {
         <Stat label="Personas con cuenta" value={num(m.users)} />
       </Group>
 
-      <Group title="Gala: tratos directos">
+      <Group title="Tratos directos (Marejada)">
         <Stat label="Reservas abiertas" value={num(m.direct_deals.reservada)} />
         <Stat label="Vendidas" value={num(m.direct_deals.vendida)} hint={formatCLP(Number(m.direct_volume))} />
         <Stat label="Vencidas o canceladas" value={num(Number(m.direct_deals.vencida ?? 0) + Number(m.direct_deals.cancelada ?? 0))} />

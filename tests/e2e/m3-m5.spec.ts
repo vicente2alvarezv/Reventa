@@ -66,7 +66,7 @@ test("chat de la compra: oculta el teléfono, explica por qué y el vendedor res
 });
 
 test("lista de espera: me anoto en un evento sin entradas y aparece en Mis alertas", async ({ page }) => {
-  await page.goto("/evento/gala-comercial-uc-2026");
+  await page.goto("/evento/marejada-aguas-claras");
   await expect(page.getByRole("heading", { name: "Sin entradas por ahora" })).toBeVisible();
   await page.getByRole("button", { name: "Avísame cuando haya entradas" }).click();
   await page.getByLabel(/¿Hasta cuánto pagarías/).fill("12");
@@ -78,7 +78,7 @@ test("lista de espera: me anoto en un evento sin entradas y aparece en Mis alert
 
   await page.goto("/mi-perfil");
   const alerts = page.getByRole("region", { name: "Mis alertas" });
-  await expect(alerts.getByRole("link", { name: "Gala Comercial UC" })).toBeVisible();
+  await expect(alerts.getByRole("link", { name: "Marejada: la fiesta de Aguas Claras" })).toBeVisible();
   await alerts.getByRole("button", { name: /Quitar la alerta/ }).click();
   await expect(page.getByRole("heading", { name: "Mis alertas" })).toHaveCount(0);
 });
@@ -119,9 +119,9 @@ test("ayuda: el asistente responde con la información del sitio y las preguntas
   await page.getByRole("button", { name: "Preguntar" }).click();
   await expect(chat.getByText(/No tengo una respuesta segura/)).toBeVisible();
 
-  const faq = page.getByText("¿Cómo funciona la reventa de la Gala Comercial UC?");
+  const faq = page.getByText("¿Cómo compro o vendo una entrada para Marejada?");
   await faq.click();
-  await expect(page.getByText(/Nunca transfieras antes de tener la entrada/).last()).toBeVisible();
+  await expect(page.getByText(/Nunca transfieras antes de tener la entrada a tu nombre/).last()).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
 
@@ -144,7 +144,7 @@ test("páginas nuevas: no se mueven hacia el lado en ningún ancho", async ({ pa
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const wide: string[] = [];
-    for (const path of ["/ayuda", "/organizador", "/admin", "/admin/disputas", "/evento/gala-comercial-uc-2026", "/mis-entradas"]) {
+    for (const path of ["/ayuda", "/organizador", "/admin", "/admin/disputas", "/evento/marejada-aguas-claras", "/mis-entradas"]) {
       await page.goto(path);
       await page.waitForLoadState("load");
       await page.waitForTimeout(400);

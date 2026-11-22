@@ -12,15 +12,14 @@ export const organizers: Organizer[] = [
   { id: "org-sideral", name: "Fundación Sideral", revenueShareOptIn: false },
   { id: "org-bosque", name: "Bosque Sonoro SpA", revenueShareOptIn: true },
   { id: "org-broadway", name: "Noches Broadway", revenueShareOptIn: true },
-  { id: "org-caae-uc", name: "CAAE UC", revenueShareOptIn: false },
 ];
 
 /**
- * The one real event: official resale agreed with CAAE UC (12-nov-2026). Ticket types, caps and
- * nomination rules still to be confirmed with the organizer (PLAN §12): until then a single
- * "General" type at the published starting price and the default cap.
+ * The one real event (22-nov-2026): a party at Aguas Claras 651 resold officially, with the same
+ * direct deal the Gala Comercial UC used (that event ended and left the catalog; its rows stay in the
+ * database as a record). Name, date and description are the team's own; one General ticket at $25.000.
  */
-export const GALA_SLUG = "gala-comercial-uc-2026";
+export const FEATURED_SLUG = "marejada-aguas-claras";
 
 type Seed = Omit<EventItem, "ticketTypes"> & {
   types: { id: string; name: string; officialPrice: number; nominated?: boolean }[];
@@ -28,17 +27,15 @@ type Seed = Omit<EventItem, "ticketTypes"> & {
 
 const seedEvents: Seed[] = [
   {
-    id: "ev-gala-uc-2026", slug: GALA_SLUG, name: "Gala Comercial UC: La última y nos vamos",
-    category: "fiesta", sub: "Universitarias", venue: "Botánico Centro de Eventos", city: "Santiago",
-    address: "Av. Diagonal Las Torres, Peñalolén",
-    startsAt: "2026-11-20T22:00:00-03:00", endsAt: "2026-11-21T04:00:00-03:00",
-    organizerId: "org-caae-uc", allied: false, real: true, directDeal: true,
+    id: "ev-marejada-2026", slug: FEATURED_SLUG, name: "Marejada: la fiesta de Aguas Claras",
+    category: "fiesta", sub: "Fiestas", venue: "Aguas Claras 651", city: "Santiago",
+    startsAt: "2026-12-05T23:00:00-03:00", endsAt: "2026-12-06T05:00:00-03:00",
+    organizerId: null, allied: false, real: true, directDeal: true,
     resaleEnabled: true, soldOut: false, trending: true, capPct: 10, nominationRule: "ninguna",
     description:
-      "La Gala de Verano del CAAE: la última noche del año. Barra libre toda la noche, la mejor música y tu generación entera en el Botánico Centro de Eventos. Puertas a las 22:00, hasta las 4:00.",
-    tags: ["Universitario", "Baile", "Fiesta"],
-    sponsor: "Itaú",
-    types: [{ id: "tt-gala-general", name: "General", officialPrice: 25500 }],
+      "La primera gran noche del verano. Pista abierta de 23:00 a 5:00, DJs que no sueltan la noche, luces y tu gente de siempre en Aguas Claras 651. Llega temprano: a medianoche sube la marea.",
+    tags: ["Fiesta", "Verano", "Hasta que salga el sol"],
+    types: [{ id: "tt-marejada-general", name: "General", officialPrice: 25000 }],
   },
   {
     id: "ev-marea", slug: "festival-marea-austral-2027", name: "Festival Marea Austral 2027",

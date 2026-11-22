@@ -2,13 +2,13 @@
  * Help centre content and the offline answer finder. The same entries feed the /ayuda page, the
  * assistant without AI (AI_MODE=mock) and, as its only source of truth, the assistant with AI.
  * Keep every answer true to what the site does today: payments are still a test and nothing is
- * charged; only the Gala Comercial UC is a real event.
+ * charged; only Marejada is a real event.
  */
 import { normalize } from "@/lib/domain/search";
 
 export interface Faq {
   id: string;
-  group: "Comprar" | "Vender" | "Pago y garantía" | "Gala Comercial UC" | "Tu cuenta";
+  group: "Comprar" | "Vender" | "Pago y garantía" | "Marejada" | "Tu cuenta";
   question: string;
   answer: string;
   /** Words (without accents) that point to this entry. */
@@ -74,7 +74,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Cuánto cobra Revent?",
     answer:
-      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. En la Gala Comercial UC no se cobra tarifa.",
+      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. En Marejada no se cobra tarifa.",
     keywords: ["tarifa", "comision", "cobran", "cobra", "cuanto cuesta", "cargo", "cargos", "fee", "costo"],
   },
   {
@@ -82,7 +82,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Ya se cobra dinero de verdad?",
     answer:
-      "Todavía no. Los pagos dentro de Revent son de prueba: no se cobra ni se transfiere dinero real, y las entradas marcadas «Ejemplo» son de demostración. El único evento real hoy es la Gala Comercial UC, donde el pago es directo entre comprador y vendedor.",
+      "Todavía no. Los pagos dentro de Revent son de prueba: no se cobra ni se transfiere dinero real, y las entradas marcadas «Ejemplo» son de demostración. El único evento real hoy es Marejada, donde el pago es directo entre comprador y vendedor.",
     keywords: ["de verdad", "real", "demo", "demostracion", "ejemplo", "prueba", "tarjeta", "mercado pago", "webpay", "medios de pago"],
   },
   {
@@ -112,13 +112,13 @@ export const FAQS: Faq[] = [
     link: { href: "/mi-perfil#billetera", label: "Ver mi billetera" },
   },
   {
-    id: "gala",
-    group: "Gala Comercial UC",
-    question: "¿Cómo funciona la reventa de la Gala Comercial UC?",
+    id: "marejada",
+    group: "Marejada",
+    question: "¿Cómo compro o vendo una entrada para Marejada?",
     answer:
-      "Es reventa oficial acordada con el CAAE UC y funciona distinto: reservas la entrada, se conectan por WhatsApp, quien vende te la regala desde su cuenta de Early, confirmas en Mi perfil que la recibiste y recién entonces le transfieres directo. No hay tarifa. Nunca transfieras antes de tener la entrada en tu cuenta de Early.",
-    keywords: ["gala", "caae", "comercial", "early", "regalar", "regalo", "whatsapp", "trato directo", "transferencia", "reservar", "reserva"],
-    link: { href: "/evento/gala-comercial-uc-2026", label: "Ver la Gala" },
+      "Marejada es la fiesta del 5 de diciembre en Aguas Claras 651, con reventa oficial y trato directo: reservas la entrada, se conectan por WhatsApp, quien vende te la traspasa a tu nombre, confirmas en Mi perfil que la recibiste y recién entonces le transfieres. No hay tarifa. Para vender, toca «Vender mi entrada» en la portada. Nunca transfieras antes de tener la entrada a tu nombre.",
+    keywords: ["marejada", "para marejada", "aguas claras", "la fiesta", "fiesta", "compro o vendo", "traspasar", "traspaso", "whatsapp", "trato directo", "transferencia", "reservar", "reserva"],
+    link: { href: "/evento/marejada-aguas-claras", label: "Ver Marejada" },
   },
   {
     id: "cuenta",
@@ -134,7 +134,7 @@ export const FAQS: Faq[] = [
     group: "Tu cuenta",
     question: "¿Quién ve mis datos?",
     answer:
-      "Otros usuarios solo ven tu nombre. Tu correo y tu teléfono nunca se muestran; en el chat de una compra ocultamos los datos de contacto. La única excepción es un trato directo de la Gala, donde tú aceptas compartir tu celular con la otra persona para coordinar por WhatsApp.",
+      "Otros usuarios solo ven tu nombre. Tu correo y tu teléfono nunca se muestran; en el chat de una compra ocultamos los datos de contacto. La única excepción es un trato directo (Marejada), donde tú aceptas compartir tu celular con la otra persona para coordinar por WhatsApp.",
     keywords: ["datos", "privacidad", "telefono", "celular", "mi numero", "quien ve", "personales"],
   },
   {

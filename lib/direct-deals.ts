@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Trato directo" (Gala only): wrappers over the SQL functions in 0009_direct_deals.sql, which hold
+ * "Trato directo" (direct-deal events only): wrappers over the SQL functions in 0009_direct_deals.sql, which hold
  * every rule. Buyer and seller get each other's WhatsApp only through these functions.
  */
 import { useCallback, useEffect, useState } from "react";
@@ -17,7 +17,7 @@ export interface DirectDeal {
   price: number;
   expires_at: string;
   created_at: string;
-  /** When the buyer confirmed the ticket arrived in their Early account. */
+  /** When the buyer confirmed the ticket is in their name. */
   gift_received_at: string | null;
   listing_id: string;
   event_slug: string;
@@ -31,7 +31,7 @@ const MESSAGES: Record<string, string> = {
   sesion: "Tu sesión expiró. Vuelve a entrar.",
   sin_celular: "Agrega tu celular en Mi perfil: es por donde te va a contactar el vendedor.",
   no_aplica: "Esta entrada se compra con el pago normal.",
-  no_disponible: "Alguien la reservó justo antes que tú. Mira las otras entradas de la Gala.",
+  no_disponible: "Alguien la reservó justo antes que tú. Mira las otras entradas del evento.",
   propia: "Es tu propia entrada.",
   limite: "Ya tienes reservas abiertas. Cierra alguna antes de reservar otra.",
   no_encontrado: "No encontramos ese trato.",

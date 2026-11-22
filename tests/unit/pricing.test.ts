@@ -18,7 +18,7 @@ describe("serviceFee", () => {
   });
   it("default: $2.990 or 8%, whichever is larger — no jump at any price", () => {
     expect(serviceFee(12000)).toBe(2990);
-    expect(serviceFee(25500)).toBe(2990); // the gala
+    expect(serviceFee(25500)).toBe(2990); // a $25.000 party ticket
     expect(serviceFee(37370)).toBe(2990);
     expect(serviceFee(37380)).toBe(3000); // 8% = 2990.4 → rounded up to $3.000
     expect(serviceFee(64000)).toBe(5120);

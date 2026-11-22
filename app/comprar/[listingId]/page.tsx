@@ -26,7 +26,7 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
   const { listing, event } = data;
   const b = priceBreakdown(listing.price);
 
-  // The Gala: no checkout, a direct deal (reserve → WhatsApp → gift in Early → transfer).
+  // Direct-deal events: no checkout (reserve → WhatsApp → ticket passed on → transfer).
   if (event.directDeal) {
     return (
       <div className="calma">
@@ -51,12 +51,12 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
             <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1 border-t border-linea pt-4">
               <dt className="font-bold">Le pagas al vendedor</dt>
               <dd className="display-condensada text-right text-3xl text-ultramar">{formatCLP(listing.price)}</dd>
-              <dt className="col-span-2 text-sm text-tinta-suave">Sin tarifa de Revent. Transferencia directa, cuando ya tengas la entrada en tu cuenta de Early.</dt>
+              <dt className="col-span-2 text-sm text-tinta-suave">Sin tarifa de Revent. Transferencia directa, cuando ya tengas la entrada a tu nombre.</dt>
             </dl>
           </section>
           <section className="mt-4 rounded-control bg-blanco p-5" aria-labelledby="como-gala">
-            <h2 id="como-gala" className="text-lg font-bold">Cómo funciona en la Gala</h2>
-            <p className="mt-1 text-sm text-tinta-suave">Early, donde se venden estas entradas, permite regalarlas pero no revenderlas. Por eso aquí el pago es directo entre ustedes.</p>
+            <h2 id="como-gala" className="text-lg font-bold">Cómo funciona en {event.name.split(":")[0]}</h2>
+            <p className="mt-1 text-sm text-tinta-suave">Reventa oficial autorizada por la organización: el pago es directo entre ustedes, sin tarifa de Revent.</p>
             <div className="mt-4">
               <DirectDealSteps />
             </div>

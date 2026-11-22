@@ -11,7 +11,7 @@ export async function SiteHeader() {
     <>
       {DEMO_MODE && (
         <p className="bg-celeste-fondo px-4 py-1.5 text-center text-xs font-semibold text-tinta max-md:bg-metal-noche max-md:text-[0.75rem] max-md:text-white/72">
-          La Gala UC es real. Lo marcado «Ejemplo» es de demostración y aún no se cobra dinero real.
+          Marejada es real. Lo marcado «Ejemplo» es de demostración y aún no se cobra dinero real.
         </p>
       )}
       {/* Phones only: the metal band behind the header pill at the top of the page. */}

@@ -48,7 +48,7 @@ export interface EventItem {
    */
   real?: boolean;
   /**
-   * "Trato directo" (only the Gala, 12-nov-2026): the ticketing company allows gifting but not resale
+   * "Trato directo" (the Gala, 12-nov-2026; Marejada since 22-nov): the ticketing company allows gifting but not resale
    * and Revent does not charge yet, so buyer and seller are put in touch on WhatsApp, the seller gifts
    * the ticket and the buyer pays them directly. No fee, no money through Revent.
    */

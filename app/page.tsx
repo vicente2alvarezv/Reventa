@@ -9,9 +9,9 @@ import { VideoHero, type HeroSlide } from "@/components/home/video-hero";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
-import { GalaFeature, type GalaInfo } from "@/components/home/gala";
+import { FeaturedEvent, type FeaturedEventInfo } from "@/components/home/featured-event";
 import { getAllEvents, getCities, getEventBySlug, getListingsForEvent, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
-import { GALA_SLUG } from "@/lib/data/seed";
+import { FEATURED_SLUG } from "@/lib/data/seed";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import { shortDate } from "@/lib/format";
 
@@ -27,38 +27,40 @@ const HERO: HeroSlide[] = [
 ];
 
 export default async function Home() {
-  const [trending, all, cities, reissues, recent, galaEvent] = await Promise.all([
+  const [trending, all, cities, reissues, recent, featEvent] = await Promise.all([
     getTrendingEvents(),
     getAllEvents(),
     getCities(),
     getReissueCount(),
     getRecentListings(),
-    getEventBySlug(GALA_SLUG),
+    getEventBySlug(FEATURED_SLUG),
   ]);
-  const [galaOrganizer, galaListings] = galaEvent ? await Promise.all([getOrganizer(galaEvent.organizerId), getListingsForEvent(galaEvent.id)]) : [null, []];
-  const gala: GalaInfo | null = galaEvent
+  const [featOrganizer, featListings] = featEvent ? await Promise.all([getOrganizer(featEvent.organizerId), getListingsForEvent(featEvent.id)]) : [null, []];
+  const realEvent: FeaturedEventInfo | null = featEvent
     ? {
-        slug: galaEvent.slug,
-        name: galaEvent.name,
-        organizer: galaOrganizer?.name ?? "",
-        venue: galaEvent.venue,
-        address: galaEvent.address ?? galaEvent.city,
-        startsAt: galaEvent.startsAt,
-        endsAt: galaEvent.endsAt ?? null,
-        description: galaEvent.description ?? "",
-        tags: galaEvent.tags ?? [],
-        sponsor: galaEvent.sponsor ?? null,
-        officialFrom: Math.min(...galaEvent.ticketTypes.map((t) => t.officialPrice)),
-        listingCount: galaEvent.listingCount,
-        // Direct deal (the Gala): the buyer pays the ticket price straight to the seller, no fee.
-        direct: !!galaEvent.directDeal,
-        fromTotal: galaEvent.fromPrice ? (galaEvent.directDeal ? galaEvent.fromPrice : priceBreakdown(galaEvent.fromPrice).total) : null,
-        listings: galaListings.slice(0, 6).map((l) => ({
+        slug: featEvent.slug,
+        key: "marejada",
+        title: "MAREJADA",
+        subtitle: "La fiesta de Aguas Claras",
+        name: featEvent.name,
+        organizer: featOrganizer?.name ?? "",
+        venue: featEvent.venue,
+        address: featEvent.address ?? featEvent.city,
+        startsAt: featEvent.startsAt,
+        endsAt: featEvent.endsAt ?? null,
+        description: featEvent.description ?? "",
+        tags: featEvent.tags ?? [],
+        officialFrom: Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice)),
+        listingCount: featEvent.listingCount,
+        // Direct deal: the buyer pays the ticket price straight to the seller, no fee.
+        direct: !!featEvent.directDeal,
+        fromTotal: featEvent.fromPrice ? (featEvent.directDeal ? featEvent.fromPrice : priceBreakdown(featEvent.fromPrice).total) : null,
+        listings: featListings.slice(0, 6).map((l) => ({
           id: l.id,
           ticketType: l.ticketType.name,
           detail: l.sectorDetail ?? null,
           seller: l.seller.displayName,
-          total: galaEvent.directDeal ? l.price : priceBreakdown(l.price).total,
+          total: featEvent.directDeal ? l.price : priceBreakdown(l.price).total,
         })),
       }
     : null;
@@ -78,8 +80,9 @@ export default async function Home() {
     <MotionProvider>
       <Splash />
       <h1 className="sr-only">{`${BRAND.name}: ${HEADLINE}`}</h1>
+      {/* The real event is the first thing anyone sees when they open the site. */}
+      {realEvent && <FeaturedEvent ev={realEvent} />}
       <VideoHero slides={HERO} />
-      {gala && <GalaFeature gala={gala} />}
 
       <section className="noche">
         <div className="pb-4 pt-12 sm:pt-16" aria-labelledby="tendencia">
