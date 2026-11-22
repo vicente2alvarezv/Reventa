@@ -53,6 +53,12 @@ export interface EventItem {
    * the ticket and the buyer pays them directly. No fee, no money through Revent.
    */
   directDeal?: boolean;
+  /**
+   * Willingness-to-pay test (Marejada, 22-nov-2026): the event shows only the secure purchase with
+   * Revent's fee. Protected payments cannot be charged yet, so nothing can be bought or reserved; the
+   * buy button records the intent (counted in /admin).
+   */
+  secureTest?: boolean;
   /** ISO 8601 with Chile offset, when known. */
   endsAt?: string;
   address?: string;

@@ -15,9 +15,9 @@ export const organizers: Organizer[] = [
 ];
 
 /**
- * The one real event (22-nov-2026): a party at Aguas Claras 651 resold officially, with the same
- * direct deal the Gala Comercial UC used (that event ended and left the catalog; its rows stay in the
- * database as a record). Name, date and description are the team's own; one General ticket at $25.000.
+ * The one real event (22-nov-2026): a party at Aguas Claras 651 that tests whether people pay the
+ * service fee for a secure purchase (secureTest). The Gala Comercial UC ended and left the catalog;
+ * its rows stay in the database as a record. Name, date and description are the team's own; one General ticket at $25.000.
  */
 export const FEATURED_SLUG = "marejada-aguas-claras";
 
@@ -30,7 +30,7 @@ const seedEvents: Seed[] = [
     id: "ev-marejada-2026", slug: FEATURED_SLUG, name: "Marejada: la fiesta de Aguas Claras",
     category: "fiesta", sub: "Fiestas", venue: "Aguas Claras 651", city: "Santiago",
     startsAt: "2026-12-05T23:00:00-03:00", endsAt: "2026-12-06T05:00:00-03:00",
-    organizerId: null, allied: false, real: true, directDeal: true,
+    organizerId: null, allied: false, real: true, secureTest: true,
     resaleEnabled: true, soldOut: false, trending: true, capPct: 10, nominationRule: "ninguna",
     description:
       "La primera gran noche del verano. Pista abierta de 23:00 a 5:00, DJs que no sueltan la noche, luces y tu gente de siempre en Aguas Claras 651. Llega temprano: a medianoche sube la marea.",

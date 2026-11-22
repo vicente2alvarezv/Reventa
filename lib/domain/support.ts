@@ -74,7 +74,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Cuánto cobra Revent?",
     answer:
-      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. En Marejada no se cobra tarifa.",
+      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. En Marejada, por ejemplo, la entrada de $25.000 queda en $27.990 con la compra segura.",
     keywords: ["tarifa", "comision", "cobran", "cobra", "cuanto cuesta", "cargo", "cargos", "fee", "costo"],
   },
   {
@@ -82,7 +82,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Ya se cobra dinero de verdad?",
     answer:
-      "Todavía no. Los pagos dentro de Revent son de prueba: no se cobra ni se transfiere dinero real, y las entradas marcadas «Ejemplo» son de demostración. El único evento real hoy es Marejada, donde el pago es directo entre comprador y vendedor.",
+      "Todavía no. Los pagos dentro de Revent son de prueba: no se cobra ni se transfiere dinero real, y las entradas marcadas «Ejemplo» son de demostración. El único evento real hoy es Marejada; su compra segura abre muy pronto y, por ahora, no se cobra nada.",
     keywords: ["de verdad", "real", "demo", "demostracion", "ejemplo", "prueba", "tarjeta", "mercado pago", "webpay", "medios de pago"],
   },
   {
@@ -116,7 +116,7 @@ export const FAQS: Faq[] = [
     group: "Marejada",
     question: "¿Cómo compro o vendo una entrada para Marejada?",
     answer:
-      "Marejada es la fiesta del 5 de diciembre en Aguas Claras 651, con reventa oficial y trato directo: reservas la entrada, se conectan por WhatsApp, quien vende te la traspasa a tu nombre, confirmas en Mi perfil que la recibiste y recién entonces le transfieres. No hay tarifa. Para vender, toca «Vender mi entrada» en la portada. Nunca transfieras antes de tener la entrada a tu nombre.",
+      "Marejada es la fiesta del 5 de diciembre en Aguas Claras 651, evento oficial con compra segura: $27.990 en total (entrada $25.000 + comisión $2.990). Te conectamos con quien vende, tu plata queda retenida hasta que entras y si la entrada no funciona te devolvemos el 100%. La compra segura abre muy pronto: hoy todavía no se cobra nada. Para vender tu entrada, toca «Vender mi entrada» en la portada.",
     keywords: ["marejada", "para marejada", "aguas claras", "la fiesta", "fiesta", "compro o vendo", "traspasar", "traspaso", "whatsapp", "trato directo", "transferencia", "reservar", "reserva"],
     link: { href: "/evento/marejada-aguas-claras", label: "Ver Marejada" },
   },
@@ -134,7 +134,7 @@ export const FAQS: Faq[] = [
     group: "Tu cuenta",
     question: "¿Quién ve mis datos?",
     answer:
-      "Otros usuarios solo ven tu nombre. Tu correo y tu teléfono nunca se muestran; en el chat de una compra ocultamos los datos de contacto. La única excepción es un trato directo (Marejada), donde tú aceptas compartir tu celular con la otra persona para coordinar por WhatsApp.",
+      "Otros usuarios solo ven tu nombre. Tu correo y tu teléfono nunca se muestran; en el chat de una compra ocultamos los datos de contacto. La única excepción es un trato directo, donde tú aceptas compartir tu celular con la otra persona para coordinar por WhatsApp.",
     keywords: ["datos", "privacidad", "telefono", "celular", "mi numero", "quien ve", "personales"],
   },
   {

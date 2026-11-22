@@ -3,6 +3,7 @@
 import { updateTag } from "next/cache";
 import { after } from "next/server";
 import { z } from "zod";
+import { getListing } from "@/lib/data/repo";
 import { adminClient, currentUser, userClient } from "@/lib/db/server";
 import type { EscrowState } from "@/lib/domain/escrow";
 import { ticketIssuer } from "@/lib/integrations/issuers";
@@ -25,6 +26,7 @@ const MESSAGES: Record<string, string> = {
   evento_pasado: "Este evento ya empezó: la entrada no se puede comprar.",
   pago_rechazado: "El pago fue rechazado. No se cobró nada y la entrada volvió a estar disponible.",
   pagos_no_disponibles: "Todavía no podemos recibir pagos. Inténtalo más tarde.",
+  compra_segura_pronto: "La compra segura de este evento abre muy pronto. Hoy no se cobra nada.",
 };
 const fail = (code: string): PayResult => ({ ok: false, code, error: MESSAGES[code] ?? "No pudimos completar la compra. No se cobró nada: inténtalo de nuevo." });
 
@@ -40,6 +42,8 @@ export async function payOrder(input: { listingId: string; offerId?: string }): 
   const parsed = Input.safeParse(input);
   if (!parsed.success) return fail("no_disponible");
   const { listingId, offerId } = parsed.data;
+  // Events in the willingness-to-pay test show the price but cannot be bought yet.
+  if ((await getListing(listingId))?.event.secureTest) return fail("compra_segura_pronto");
   const user = await currentUser();
   const sb = await userClient();
   const admin = adminClient();

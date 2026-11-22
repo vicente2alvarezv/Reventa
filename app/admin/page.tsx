@@ -29,7 +29,7 @@ export default function AdminHome() {
             Tarifa de servicio
           </h2>
           <p className="mt-1 text-sm text-tinta-suave">
-            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. En los tratos directos (Marejada) no se cobra.
+            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. En Marejada se muestra así: entrada $25.000 + comisión $2.990 = $27.990.
           </p>
           <FeeCalculator />
         </section>
@@ -115,7 +115,7 @@ async function Metrics() {
         <Stat label="Personas con cuenta" value={num(m.users)} />
       </Group>
 
-      <Group title="Tratos directos (Marejada)">
+      <Group title="Tratos directos">
         <Stat label="Reservas abiertas" value={num(m.direct_deals.reservada)} />
         <Stat label="Vendidas" value={num(m.direct_deals.vendida)} hint={formatCLP(Number(m.direct_volume))} />
         <Stat label="Vencidas o canceladas" value={num(Number(m.direct_deals.vencida ?? 0) + Number(m.direct_deals.cancelada ?? 0))} />

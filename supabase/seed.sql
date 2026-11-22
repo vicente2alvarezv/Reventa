@@ -11,7 +11,7 @@ insert into public.organizers (id, name, revenue_share_opt_in) values
 on conflict (id) do update set name = excluded.name, revenue_share_opt_in = excluded.revenue_share_opt_in;
 
 insert into public.events (id, slug, name, headliner, category, sub, regulated, venue, city, starts_at, organizer_id, allied, resale_enabled, sold_out, trending, cap_pct, nomination_rule, audience_validation, direct_deal) values
-  ('074f0273-e5a3-5832-8e75-7b7d772a0f14', 'marejada-aguas-claras', 'Marejada: la fiesta de Aguas Claras', null, 'fiesta', 'Fiestas', null, 'Aguas Claras 651', 'Santiago', '2026-12-05T23:00:00-03:00', null, false, true, false, true, 10, 'ninguna', null, true),
+  ('074f0273-e5a3-5832-8e75-7b7d772a0f14', 'marejada-aguas-claras', 'Marejada: la fiesta de Aguas Claras', null, 'fiesta', 'Fiestas', null, 'Aguas Claras 651', 'Santiago', '2026-12-05T23:00:00-03:00', null, false, true, false, true, 10, 'ninguna', null, false),
   ('01683a04-34e0-54dc-acad-bc5ffa106c76', 'festival-marea-austral-2027', 'Festival Marea Austral 2027', null, 'festival', null, null, 'Parque O''Higgins', 'Santiago', '2027-03-20T13:00:00-03:00', 'fe11ceb9-2031-5b30-9210-ea4af933c359', true, true, true, true, 10, 'nombre', null, false),
   ('7dc8b765-92f4-569a-a4a1-e9c2c432526c', 'joaquina-rios-fuego-lento', 'Joaquina Ríos: Fuego Lento', 'Joaquina Ríos', 'concierto', null, null, 'Movistar Arena', 'Santiago', '2026-12-12T21:00:00-03:00', 'c3072290-c029-5c0c-a3e2-8181ea3c0774', true, true, true, true, 10, 'ninguna', null, false),
   ('26ade5a7-1da5-5d8c-97a2-2d5fb0f5a085', 'los-condores-de-neon-caupolican', 'Los Cóndores de Neón', null, 'concierto', null, null, 'Teatro Caupolicán', 'Santiago', '2026-11-28T21:00:00-03:00', null, false, true, true, true, 10, 'ninguna', null, false),

@@ -66,7 +66,7 @@ test("chat de la compra: oculta el teléfono, explica por qué y el vendedor res
 });
 
 test("lista de espera: me anoto en un evento sin entradas y aparece en Mis alertas", async ({ page }) => {
-  await page.goto("/evento/marejada-aguas-claras");
+  await page.goto("/evento/desierto-sonoro-antofagasta");
   await expect(page.getByRole("heading", { name: "Sin entradas por ahora" })).toBeVisible();
   await page.getByRole("button", { name: "Avísame cuando haya entradas" }).click();
   await page.getByLabel(/¿Hasta cuánto pagarías/).fill("12");
@@ -78,7 +78,7 @@ test("lista de espera: me anoto en un evento sin entradas y aparece en Mis alert
 
   await page.goto("/mi-perfil");
   const alerts = page.getByRole("region", { name: "Mis alertas" });
-  await expect(alerts.getByRole("link", { name: "Marejada: la fiesta de Aguas Claras" })).toBeVisible();
+  await expect(alerts.getByRole("link", { name: "Desierto Sonoro" })).toBeVisible();
   await alerts.getByRole("button", { name: /Quitar la alerta/ }).click();
   await expect(page.getByRole("heading", { name: "Mis alertas" })).toHaveCount(0);
 });
@@ -121,7 +121,7 @@ test("ayuda: el asistente responde con la información del sitio y las preguntas
 
   const faq = page.getByText("¿Cómo compro o vendo una entrada para Marejada?");
   await faq.click();
-  await expect(page.getByText(/Nunca transfieras antes de tener la entrada a tu nombre/).last()).toBeVisible();
+  await expect(page.getByText(/te devolvemos el 100%\. La compra segura abre muy pronto/).last()).toBeVisible();
   expect(await serious(page)).toEqual([]);
 });
 

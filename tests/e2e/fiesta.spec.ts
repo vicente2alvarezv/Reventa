@@ -6,7 +6,7 @@ test("Marejada aparece bajo el video, abre su ficha y la Gala ya no está", asyn
   const fiesta = page.getByRole("region", { name: /MAREJADA/ });
   await expect(fiesta.getByText("Evento oficial").first()).toBeVisible();
   await expect(fiesta.getByRole("button", { name: "Comprar seguro $27.990" })).toBeVisible();
-  await expect(fiesta.getByText("Entrada $25.000 + comisión $2.990")).toBeVisible();
+  await expect(fiesta.getByText("Entrada $25.000 + comisión $2.990").first()).toBeVisible();
   await expect(fiesta.getByText(/Trato directo/)).toHaveCount(0);
   await expect(fiesta.getByRole("link", { name: "Vender mi entrada" })).toBeVisible();
   await expect(page.getByText(/GALA|Gala Comercial UC/)).toHaveCount(0);
@@ -71,11 +71,12 @@ test("el contador acepta solo toques bien formados y siempre responde al tiro", 
   }
 });
 
-test("Marejada es real: sin entradas inventadas ni etiqueta de ejemplo", async ({ page }) => {
+test("la página de Marejada solo ofrece la compra segura, sin trato directo ni etiqueta de ejemplo", async ({ page }) => {
   await page.goto("/evento/marejada-aguas-claras");
-  await expect(page.getByText(/Reventa oficial/).first()).toBeVisible();
+  await expect(page.getByText(/Evento oficial/).first()).toBeVisible();
   await expect(page.getByText("Evento de ejemplo: no es real")).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Sin entradas por ahora" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Comprar seguro $27.990" })).toBeVisible();
+  await expect(page.locator("main").getByText(/trato directo|WhatsApp|Reservar/i)).toHaveCount(0);
 });
 
 test("los eventos ficticios dicen que son de ejemplo", async ({ page }) => {
@@ -92,4 +93,5 @@ test("vender desde la portada deja la fiesta y el tipo ya elegidos", async ({ pa
   await page.goto("/vender?evento=marejada-aguas-claras");
   await expect(page.getByRole("combobox", { name: /^Evento/ })).toHaveValue("marejada-aguas-claras");
   await expect(page.getByRole("combobox", { name: /^Tipo de entrada/ })).toHaveValue("tt-marejada-general");
+  await expect(page.getByText(/la venta es directa/)).toHaveCount(0);
 });

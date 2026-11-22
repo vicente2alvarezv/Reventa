@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef } from "react";
+import { SecureBuy } from "@/components/secure-buy";
 import { GuaranteeSteps } from "@/components/trust";
 import { formatCLP } from "@/lib/domain/pricing";
 import { longDate, timeOf } from "@/lib/format";
@@ -34,15 +35,6 @@ function Wave({ className = "" }: { className?: string }) {
   );
 }
 
-function Check() {
-  return (
-    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" className="mt-0.5 shrink-0">
-      <circle cx="8" cy="8" r="8" fill="#2de2d0" />
-      <path d="m4.6 8.2 2.3 2.2 4.5-4.6" fill="none" stroke="#03192a" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 function CloseButton({ onClick, light = false }: { onClick: () => void; light?: boolean }) {
   return (
     <button
@@ -67,20 +59,12 @@ function CloseButton({ onClick, light = false }: { onClick: () => void; light?: 
  */
 export function FeaturedEvent({ ev }: { ev: FeaturedEventInfo }) {
   const info = useRef<HTMLDialogElement>(null);
-  const secure = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const [wants, setWants] = useState(false);
   const day = longDate(ev.startsAt);
   const hours = `${timeOf(ev.startsAt)} a ${ev.endsAt ? timeOf(ev.endsAt) : "tarde"}`;
   const s = ev.secure;
   const shortName = ev.title.charAt(0) + ev.title.slice(1).toLowerCase();
 
-  const openSecure = (place: string) => {
-    trackClick(`${ev.key}-compra-segura`, place);
-    setWants(false);
-    info.current?.close();
-    secure.current?.showModal();
-  };
   const sellLink = (place: string, className: string) => (
     <Link href={`/vender?evento=${ev.slug}`} onClick={() => trackClick(`${ev.key}-vender`, place)} className={className}>
       Vender mi entrada
@@ -111,94 +95,13 @@ export function FeaturedEvent({ ev }: { ev: FeaturedEventInfo }) {
           {ev.venue}, {hours}
         </p>
 
-        <article aria-labelledby={`${titleId}-segura`} className="relative mt-8 flex w-full max-w-md flex-col rounded-[22px] border-2 border-[#7ff5ea] bg-[#e8fffb] p-5 text-left text-[#03192a] shadow-[0_0_40px_rgb(45_226_208/0.35)] sm:p-6">
-          <p className="absolute -top-3 left-5 rounded-full bg-[#2de2d0] px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#03192a]">Compra 100% segura</p>
-          <h3 id={`${titleId}-segura`} className="mt-1 text-lg font-extrabold">
-            Compra segura
-          </h3>
-          <p className="mt-1 text-[2.6rem] font-extrabold leading-none tracking-[-0.03em]">{formatCLP(s.total)}</p>
-          <p className="mt-1.5 text-sm text-[#2a4a5a]">
-            Entrada {formatCLP(s.price)} + comisión {formatCLP(s.fee)}
-          </p>
-          <ul className="mt-3 grid gap-1.5 text-sm font-semibold">
-            <li className="flex gap-2">
-              <Check /> Te conectamos con quien vende: no tienes que buscar a nadie
-            </li>
-            <li className="flex gap-2">
-              <Check /> Tu plata queda retenida hasta que entras
-            </li>
-            <li className="flex gap-2">
-              <Check /> Si la entrada no funciona, te devolvemos el 100%
-            </li>
-          </ul>
-          <button type="button" onClick={() => openSecure("portada")} aria-haspopup="dialog" className="mt-4 min-h-13 rounded-full bg-[#03192a] px-5 py-3 text-lg font-extrabold text-[#e8fffb]">
-            Comprar seguro {formatCLP(s.total)}
-          </button>
-        </article>
+        <SecureBuy secure={s} counterKey={ev.key} eventName={shortName} place="portada" className="mt-8 w-full max-w-md" />
 
         {sellLink("portada", "mt-3 grid h-14 w-full max-w-md place-items-center rounded-full border-2 border-[#7ff5ea]/80 px-6 text-lg font-bold text-[#e8fffb] hover:bg-white/5")}
         <button type="button" onClick={() => info.current?.showModal()} aria-haspopup="dialog" className="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-[#9ffaf0] underline underline-offset-4">
           Ver toda la información de la fiesta
         </button>
       </div>
-
-      {/* Secure purchase: the breakdown, the honest "not charging yet", and the question. */}
-      <dialog
-        ref={secure}
-        aria-labelledby={`${titleId}-compra`}
-        className="m-0 mt-auto w-full max-w-none rounded-t-[26px] bg-transparent p-0 text-left backdrop:bg-black/70 backdrop:backdrop-blur-sm sm:m-auto sm:max-w-lg sm:rounded-[26px]"
-        onClick={(e) => e.target === secure.current && secure.current?.close()}
-      >
-        <div className="calma px-5 pb-7 pt-5 sm:px-7">
-          <div className="flex items-start justify-between gap-4">
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-tinta-suave">Compra segura · {shortName}</p>
-            <CloseButton onClick={() => secure.current?.close()} light />
-          </div>
-          {wants ? (
-            <div role="status">
-              <h2 id={`${titleId}-compra`} className="display mt-3 text-2xl text-ultramar">
-                ¡Gracias! Lo anotamos
-              </h2>
-              <p className="mt-2 text-tinta-suave">Estamos abriendo la compra segura de {shortName}. Con tu respuesta sabemos cuántas personas la quieren a este precio.</p>
-              <button type="button" onClick={() => secure.current?.close()} className="mt-5 h-12 w-full rounded-control bg-ultramar font-bold text-blanco">
-                Listo
-              </button>
-            </div>
-          ) : (
-            <div>
-              <h2 id={`${titleId}-compra`} className="display mt-3 text-2xl text-ultramar">
-                La compra segura abre muy pronto
-              </h2>
-              <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1.5 rounded-control bg-blanco p-4">
-                <dt>Entrada General</dt>
-                <dd className="text-right">{formatCLP(s.price)}</dd>
-                <dt>Comisión de servicio (incluye la garantía)</dt>
-                <dd className="text-right">{formatCLP(s.fee)}</dd>
-                <dt className="border-t border-linea pt-2 font-bold">Total</dt>
-                <dd className="display-condensada border-t border-linea pt-1.5 text-right text-2xl text-ultramar">{formatCLP(s.total)}</dd>
-              </dl>
-              <p className="mt-4 text-tinta-suave">
-                Todavía no podemos cobrar con pago retenido para {shortName}, así que hoy no se cobra nada. Si la abriéramos a este precio, ¿la comprarías así?
-              </p>
-              <div className="mt-5 grid gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackClick(`${ev.key}-segura-si`, "compra-segura");
-                    setWants(true);
-                  }}
-                  className="h-12 rounded-control bg-ultramar font-bold text-blanco"
-                >
-                  Sí, la compraría a {formatCLP(s.total)}
-                </button>
-                <button type="button" onClick={() => secure.current?.close()} className="h-12 rounded-control border-2 border-ultramar font-bold text-ultramar">
-                  Ahora no
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
-      </dialog>
 
       {/* Everything about the party. */}
       <dialog
@@ -260,16 +163,8 @@ export function FeaturedEvent({ ev }: { ev: FeaturedEventInfo }) {
           </dl>
           <div>
             <p>{ev.description}</p>
-            <div className="mt-5 rounded-control bg-blanco p-4">
-              <p className="font-bold">Compra segura: {formatCLP(s.total)}</p>
-              <p className="mt-1 text-sm text-tinta-suave">Te conectamos con quien vende, tu plata queda retenida hasta que entras y si algo falla te devolvemos el 100%.</p>
-              <div className="mt-4 grid gap-2">
-                <button type="button" onClick={() => openSecure("ficha")} className="h-12 rounded-control bg-ultramar font-bold text-blanco">
-                  Comprar seguro {formatCLP(s.total)}
-                </button>
-                {sellLink("ficha", "grid h-12 place-items-center rounded-control border-2 border-ultramar font-bold text-ultramar")}
-              </div>
-            </div>
+            <SecureBuy secure={s} counterKey={ev.key} eventName={shortName} place="ficha" className="mt-6" />
+            {sellLink("ficha", "mt-3 grid h-12 place-items-center rounded-control border-2 border-ultramar font-bold text-ultramar")}
           </div>
           <div className="sm:col-span-2">
             <h3 className="font-bold">Cómo te protegemos</h3>

@@ -6,6 +6,7 @@ import { DirectDealSteps, DirectDealWarning } from "@/components/direct-deal";
 import { ExampleTag } from "@/components/example-tag";
 import { ListingFilter } from "@/components/listing-filter";
 import { ShareButton } from "@/components/mobile/share-button";
+import { SecureBuy } from "@/components/secure-buy";
 import { GuaranteeSteps, Seal } from "@/components/trust";
 import { WaitlistBox } from "@/components/waitlist";
 import { getEventBySlug, getEventSlugs, getListingsForEvent } from "@/lib/data/repo";
@@ -48,7 +49,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
         </Link>
         <div className="relative mt-4">
           <p className="pr-24 text-sm font-semibold text-rosa sm:pr-0">
-            {event.real ? "Reventa oficial · " : ""}
+            {event.secureTest ? "Evento oficial · " : event.real ? "Reventa oficial · " : ""}
             {eventLabel(event)} en {event.city}
             {event.soldOut ? ", agotado en boletería" : ""}
           </p>
@@ -67,7 +68,7 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
             <ShareButton title={event.name} text={`Entradas para ${event.name} con pago protegido`} />
           </div>
           <Seal
-            label={event.directDeal ? "Reventa oficial" : event.allied ? "Reemisión oficial" : "Pago protegido"}
+            label={event.secureTest ? "Evento oficial" : event.directDeal ? "Reventa oficial" : event.allied ? "Reemisión oficial" : "Pago protegido"}
             className="absolute right-0 top-9 size-[5.5rem] text-rosa sm:right-4 sm:top-4 sm:size-36"
           />
         </div>
@@ -83,38 +84,49 @@ export default async function EventPage({ params }: PageProps<"/evento/[slug]">)
       </section>
 
       <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-16 sm:px-6 grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-12">
-        <section aria-labelledby="disponibles">
-          <h2 id="disponibles" className="display mb-4 text-2xl">
-            {listings.length > 0 ? plural(listings.length, "entrada disponible", "entradas disponibles") : "Sin entradas por ahora"}
-          </h2>
-
-          {listings.length > 0 ? (
-            <ListingFilter
-              options={options}
-              items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} example={!event.real} direct={!!event.directDeal} /> }))}
-            />
-          ) : (
-            <div className="rounded-control border border-white/25 p-5">
-              <p className="font-bold">Nadie ha publicado entradas para este evento todavía.</p>
-              <p className="mt-1 text-bruma">Anótate y te avisamos apenas alguien publique una. También puedes volver a revisar más cerca de la fecha.</p>
-              <div className="mt-4">
-                <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty />
+        {event.secureTest ? (
+          <section aria-labelledby="disponibles">
+            <h2 id="disponibles" className="display mb-6 text-2xl">
+              Compra segura
+            </h2>
+            <SecureBuy secure={priceBreakdown(Math.min(...event.ticketTypes.map((t) => t.officialPrice)))} counterKey="marejada" eventName={event.name.split(":")[0]} place="evento" className="max-w-md" />
+          </section>
+        ) : (
+          <section aria-labelledby="disponibles">
+            <h2 id="disponibles" className="display mb-4 text-2xl">
+              {listings.length > 0 ? plural(listings.length, "entrada disponible", "entradas disponibles") : "Sin entradas por ahora"}
+            </h2>
+  
+            {listings.length > 0 ? (
+              <ListingFilter
+                options={options}
+                items={listings.map((l) => ({ typeId: l.ticketTypeId, node: <TicketStub listing={l} eventSlug={event.slug} eventName={event.name} regulated={event.regulated === "ley_19327"} example={!event.real} direct={!!event.directDeal} /> }))}
+              />
+            ) : (
+              <div className="rounded-control border border-white/25 p-5">
+                <p className="font-bold">Nadie ha publicado entradas para este evento todavía.</p>
+                <p className="mt-1 text-bruma">Anótate y te avisamos apenas alguien publique una. También puedes volver a revisar más cerca de la fecha.</p>
+                <div className="mt-4">
+                  <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty />
+                </div>
               </div>
-            </div>
-          )}
-          {listings.length > 0 && (
-            <div className="mt-5">
-              <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty={false} />
-            </div>
-          )}
-        </section>
+            )}
+            {listings.length > 0 && (
+              <div className="mt-5">
+                <WaitlistBox eventSlug={event.slug} eventName={event.name} startsAt={event.startsAt} empty={false} />
+              </div>
+            )}
+          </section>
+        )}
 
         <aside className="calma h-fit rounded-control p-5 sm:p-6 lg:sticky lg:top-6" aria-labelledby="garantia">
           <h2 id="garantia" className="display text-xl text-ultramar">
-            {event.directDeal ? "Cómo se compra" : event.allied ? "Reemisión oficial" : "Pago protegido"}
+            {event.secureTest ? "Cómo te protegemos" : event.directDeal ? "Cómo se compra" : event.allied ? "Reemisión oficial" : "Pago protegido"}
           </h2>
           <p className="mt-2 text-sm text-tinta-suave">
-            {event.directDeal
+            {event.secureTest
+              ? "Evento oficial. Te conectamos con quien vende, tu plata queda retenida hasta que entras y, si la entrada no funciona, te devolvemos el 100%."
+              : event.directDeal
               ? "Reventa autorizada por la organización. El pago es directo entre quien compra y quien vende, sin tarifa: Revent los conecta y deja registro de cada paso."
               : event.allied
                 ? "Este evento trabaja con nosotros: la entrada se emite de nuevo a tu nombre y la anterior deja de servir."
