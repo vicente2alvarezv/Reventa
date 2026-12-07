@@ -35,6 +35,16 @@ test("vender sigue funcionando como demostración, con el evento ya elegido", as
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await page.goto("/vender?evento=joaquina-rios-fuego-lento");
   await expect(page.getByRole("combobox", { name: /^Evento/ })).toHaveValue("joaquina-rios-fuego-lento");
+  // A made-up ticket lets anyone try the whole verification without having one at hand.
+  await page.getByRole("combobox", { name: /^Tipo de entrada/ }).selectOption({ label: "Cancha general (oficial $64.000)" });
+  await page.getByLabel("¿Cuánto pagaste?").fill("70400");
+  await page.getByLabel("¿A cuánto la vendes?").fill("64000");
+  await page.getByRole("button", { name: "Usar una entrada de ejemplo" }).click();
+  await expect(page.getByText(/Usando una entrada de ejemplo/)).toBeVisible();
+  await page.getByRole("button", { name: "Publicar entrada" }).click();
+  await expect(page.getByRole("heading", { name: "Entrada verificada y publicada" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("list", { name: "Resultado de cada revisión" }).getByText("Código QR")).toBeVisible();
+  await page.getByRole("button", { name: "Publicar otra entrada" }).click();
   // Its ticket types are there to pick from.
   await expect(page.getByRole("combobox", { name: /^Tipo de entrada/ }).locator("option")).not.toHaveCount(0);
   await expect(page.getByRole("combobox", { name: /^Tipo de entrada/ })).toBeEnabled();

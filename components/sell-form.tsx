@@ -27,8 +27,12 @@ type Phase = { kind: "form" } | { kind: "checking" } | { kind: "done"; result: E
 
 const CHECKS = ["Leemos el código QR", "Revisamos que no esté publicada dos veces", "Comparamos evento, fecha y precio", "Buscamos señales de edición"];
 
-/** Publish flow: event and type, price within the cap, the ticket file, then verification you can watch. */
-export function SellForm({ events }: { events: SellEvent[] }) {
+/**
+ * Publish flow: event and type, price within the cap, the ticket file, then verification you can watch.
+ * `tryout`: real accounts but no real event open, so anyone can try it on the example events without an
+ * account; the ticket is verified like a real one and nothing is stored.
+ */
+export function SellForm({ events, tryout = false }: { events: SellEvent[]; tryout?: boolean }) {
   const id = useId();
   const account = useAccount();
   // "/vender?evento=<slug>" (e.g. from the home feature) arrives with the event already chosen. The form only
@@ -42,6 +46,8 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const [paidRaw, setPaidRaw] = useState("");
   const [priceRaw, setPriceRaw] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const [sample, setSample] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [shareContact, setShareContact] = useState(false);
   const [phase, setPhase] = useState<Phase>({ kind: "form" });
   const [error, setError] = useState("");
@@ -57,7 +63,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
 
   if (account === undefined) return <div className="h-40 rounded-control bg-blanco" aria-busy="true" />;
 
-  if (!account) {
+  if (!account && !tryout) {
     const real = isSupabaseConfigured();
     return (
       <div className="rounded-control bg-blanco p-5">
@@ -69,7 +75,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
     );
   }
 
-  if (account.mode === "real" && (!account.phone || !account.termsAccepted)) {
+  if (!tryout && account?.mode === "real" && (!account.phone || !account.termsAccepted)) {
     return (
       <div className="rounded-control bg-blanco p-5">
         <p className="font-bold">Te falta un paso para publicar</p>
@@ -82,7 +88,24 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   }
 
   if (phase.kind === "checking") return <Checking />;
-  if (phase.kind === "done") return <Outcome result={phase.result} onAgain={() => { setPhase({ kind: "form" }); setFile(null); setPriceRaw(""); }} />;
+  if (phase.kind === "done") return <Outcome result={phase.result} tryout={tryout} onAgain={() => { setPhase({ kind: "form" }); setFile(null); setSample(false); setPriceRaw(""); }} />;
+
+  const pickFile = (f: File | null) => {
+    setFile(f);
+    setSample(false);
+  };
+  const takeSample = async () => {
+    if (!ev || !type) return;
+    setError("");
+    try {
+      setFile(await sampleTicket(ev.name, type.name));
+      setSample(true);
+      if (fileInput.current) fileInput.current.value = "";
+    } catch {
+      setError("No pudimos crear la entrada de ejemplo. Prueba subiendo un archivo.");
+    }
+  };
+  const localOnly = tryout || account?.mode === "demo";
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,7 +122,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
       if (ev.directDeal && shareContact) fd.set("contacto", "on");
       fd.set("image", prepared.image, "entrada.jpg");
       if (prepared.original) fd.set("original", prepared.original, prepared.original.name);
-      if (account.mode === "demo") fd.set("own", JSON.stringify(ownFingerprints()));
+      if (localOnly) fd.set("own", JSON.stringify(ownFingerprints()));
       const result = await verifyAndPublish(fd);
       if (!result.ok) {
         setError(result.error);
@@ -128,9 +151,15 @@ export function SellForm({ events }: { events: SellEvent[] }) {
   const field = "mt-1 h-12 w-full rounded-control border-2 border-linea bg-blanco px-4 font-normal focus:border-ultramar focus:outline-none";
   return (
     <form onSubmit={submit} noValidate className="grid gap-5 rounded-control bg-blanco p-5 sm:p-6">
+      {tryout && (
+        <p className="rounded-control bg-celeste-fondo px-4 py-3 text-sm">
+          <span className="font-bold">Modo prueba.</span> Elige un evento de ejemplo y sube una entrada, o usa una de ejemplo, para ver cómo la
+          verificamos. No necesitas cuenta y nada se publica ni se cobra.
+        </p>
+      )}
       <label htmlFor={`${id}-ev`} className="font-bold">
         Evento
-        <select id={`${id}-ev`} value={slug} onChange={(e) => { setSlug(e.target.value); setTypeId(""); }} className={field}>
+        <select id={`${id}-ev`} value={slug} onChange={(e) => { setSlug(e.target.value); setTypeId(""); if (sample) pickFile(null); }} className={field}>
           <option value="">Elige el evento</option>
           {events.map((e) => (
             <option key={e.slug} value={e.slug}>{e.name}</option>
@@ -139,7 +168,7 @@ export function SellForm({ events }: { events: SellEvent[] }) {
       </label>
       <label htmlFor={`${id}-tt`} className="font-bold">
         Tipo de entrada
-        <select id={`${id}-tt`} value={typeId} onChange={(e) => setTypeId(e.target.value)} disabled={!ev} className={field}>
+        <select id={`${id}-tt`} value={typeId} onChange={(e) => { setTypeId(e.target.value); if (sample) pickFile(null); }} disabled={!ev} className={field}>
           <option value="">{ev ? "Elige el tipo" : "Primero elige el evento"}</option>
           {ev?.types.map((t) => (
             <option key={t.id} value={t.id}>{t.name} (oficial {formatCLP(t.officialPrice)})</option>
@@ -169,21 +198,48 @@ export function SellForm({ events }: { events: SellEvent[] }) {
                   : ""
               }`}
       </p>
-      <label htmlFor={`${id}-file`} className="font-bold">
-        Tu entrada (PDF o captura)
-        <input
-          id={`${id}-file`}
-          type="file"
-          accept="application/pdf,image/*"
-          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          className="mt-1 block w-full text-sm font-normal file:mr-3 file:h-11 file:rounded-control file:border-0 file:bg-celeste-fondo file:px-4 file:font-bold file:text-ultramar"
-        />
-        <span className="mt-1 block text-sm font-normal text-tinta-suave">
-          {account.mode === "demo"
-            ? "La revisamos para verificarla y no la guardamos: en esta demo nada se publica de verdad."
-            : "Se guarda privada: solo tú y el equipo de verificación pueden verla."}
-        </span>
-      </label>
+      <div>
+        <label htmlFor={`${id}-file`} className="font-bold">
+          Tu entrada (PDF o captura)
+          <input
+            ref={fileInput}
+            id={`${id}-file`}
+            type="file"
+            accept="application/pdf,image/*"
+            onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
+            className="mt-1 block w-full text-sm font-normal file:mr-3 file:h-11 file:rounded-control file:border-0 file:bg-celeste-fondo file:px-4 file:font-bold file:text-ultramar"
+          />
+        </label>
+        {/* Only where nothing is stored: a made-up ticket must never reach a real listing. */}
+        {localOnly && ev && type && (
+          <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm">
+            {sample ? (
+              <>
+                <span>
+                  Usando una <span className="font-bold">entrada de ejemplo</span> de {ev.name}.
+                </span>
+                <button type="button" onClick={() => pickFile(null)} className="inline-flex min-h-11 items-center font-semibold text-ultramar underline underline-offset-4">
+                  Quitarla
+                </button>
+              </>
+            ) : (
+              <>
+                <span>¿No tienes una a mano?</span>
+                <button type="button" onClick={takeSample} className="inline-flex min-h-11 items-center font-semibold text-ultramar underline underline-offset-4">
+                  Usar una entrada de ejemplo
+                </button>
+              </>
+            )}
+          </p>
+        )}
+        <p className="mt-1 text-sm text-tinta-suave">
+          {tryout
+            ? "Es una prueba: la revisamos igual que a una entrada real y no la guardamos."
+            : account?.mode === "demo"
+              ? "La revisamos para verificarla y no la guardamos: en esta demo nada se publica de verdad."
+              : "Se guarda privada: solo tú y el equipo de verificación pueden verla."}
+        </p>
+      </div>
       {ev?.directDeal && (
         <div className="grid gap-3 rounded-control bg-celeste-fondo p-4 text-sm">
           <p>
@@ -275,20 +331,26 @@ function StepIcon({ status }: { status: StepStatus }) {
 
 const statusWord: Record<StepStatus, string> = { ok: "Bien", alerta: "A revisar", error: "No pasó" };
 
-function Outcome({ result, onAgain }: { result: Extract<PublishResult, { ok: true }>; onAgain: () => void }) {
-  const next =
-    result.decision === "aprobada"
+function Outcome({ result, tryout, onAgain }: { result: Extract<PublishResult, { ok: true }>; tryout: boolean; onAgain: () => void }) {
+  const next = tryout
+    ? result.decision === "aprobada"
+      ? "Pasó todas las revisiones. Como es una prueba con un evento de ejemplo, no se publicó: con un evento real quedaría a la venta en ese momento."
+      : result.decision === "revision"
+        ? "Con un evento real, una persona del equipo la revisaría antes de publicarla. Como es una prueba, no se guardó."
+        : "Con un evento real no se publicaría. Como es una prueba, no se guardó nada."
+    : result.decision === "aprobada"
       ? result.mode === "real"
         ? "Ya está a la venta en la página del evento."
         : "En la demo queda en Mis publicaciones; en la versión real aparecería en la página del evento."
       : result.decision === "revision"
         ? "Una persona del equipo la revisa. Verás el resultado en Mis publicaciones."
         : "No se publicó y no se cobró nada. Si crees que es un error, escríbenos y lo revisamos.";
+  const headline = tryout && result.decision === "aprobada" ? "Entrada verificada" : result.headline;
   const heading = useRevealHeading();
   return (
     <div className="rounded-control bg-blanco p-5 sm:p-6" role="status">
       <h2 ref={heading} tabIndex={-1} className="display scroll-mt-28 text-2xl text-ultramar focus:outline-none">
-        {result.headline}
+        {headline}
       </h2>
       <p className="mt-2">{next}</p>
       {result.reasons.length > 0 && (
@@ -314,7 +376,11 @@ function Outcome({ result, onAgain }: { result: Extract<PublishResult, { ok: tru
       </ol>
       <p className="mt-4 text-sm text-tinta-suave">Revisión hecha en {(result.durationMs / 1000).toLocaleString("es-CL", { maximumFractionDigits: 1 })} segundos.</p>
       <div className="mt-5 grid gap-2 sm:grid-cols-2">
-        {result.decision === "aprobada" && result.mode === "real" ? (
+        {tryout ? (
+          <Link href="/buscar" className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
+            Ver eventos
+          </Link>
+        ) : result.decision === "aprobada" && result.mode === "real" ? (
           <Link href={`/evento/${result.eventSlug}`} className="grid h-12 place-items-center rounded-control bg-ultramar font-bold text-blanco">
             Ver mi entrada publicada
           </Link>
@@ -324,9 +390,64 @@ function Outcome({ result, onAgain }: { result: Extract<PublishResult, { ok: tru
           </Link>
         )}
         <button type="button" onClick={onAgain} className="h-12 rounded-control border-2 border-ultramar font-bold text-ultramar">
-          Publicar otra entrada
+          {tryout ? "Probar con otra entrada" : "Publicar otra entrada"}
         </button>
       </div>
     </div>
   );
+}
+
+/**
+ * A made-up ticket drawn in the browser for people who want to try publishing without one: a header
+ * that says it is an example, the event and type, and a QR with a fresh code each time (so two people
+ * trying at once never trip the duplicate check). Only offered where nothing is stored.
+ */
+async function sampleTicket(eventName: string, typeName: string): Promise<File> {
+  const QRCode = (await import("qrcode")).default;
+  const w = 900;
+  const h = 1440;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d");
+  if (!c) throw new Error("canvas");
+  const font = (size: number, weight = 400) => `${weight} ${size}px "Plus Jakarta Sans", system-ui, sans-serif`;
+  c.fillStyle = "#ffffff";
+  c.fillRect(0, 0, w, h);
+  c.fillStyle = "#1f3bd6";
+  c.fillRect(0, 0, w, 170);
+  c.textAlign = "center";
+  c.fillStyle = "#ffffff";
+  c.font = font(46, 800);
+  c.fillText("ENTRADA DE EJEMPLO", w / 2, 105);
+
+  // Event name, wrapped to the ticket's width.
+  c.fillStyle = "#12164f";
+  c.font = font(54, 800);
+  const lines: string[] = [];
+  for (const word of eventName.split(" ")) {
+    const last = lines[lines.length - 1];
+    if (last && c.measureText(`${last} ${word}`).width <= 780) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+  let y = 290;
+  for (const line of lines.slice(0, 3)) {
+    c.fillText(line, w / 2, y);
+    y += 66;
+  }
+  c.font = font(38, 600);
+  c.fillStyle = "#3a3f6b";
+  c.fillText(typeName, w / 2, y + 20);
+
+  const qr = document.createElement("canvas");
+  await QRCode.toCanvas(qr, `REVENT-EJEMPLO-${crypto.randomUUID()}`, { width: 520, margin: 4, errorCorrectionLevel: "M" });
+  c.drawImage(qr, (w - 520) / 2, 620);
+
+  c.font = font(30);
+  c.fillStyle = "#5a5f86";
+  c.fillText("Creada para probar Revent. No sirve para entrar.", w / 2, 1270);
+
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+  if (!blob) throw new Error("toBlob");
+  return new File([blob], "entrada-de-ejemplo.png", { type: "image/png" });
 }

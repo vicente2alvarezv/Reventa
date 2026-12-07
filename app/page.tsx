@@ -113,7 +113,7 @@ export default async function Home() {
           </p>
           <div className="mt-8">
             <HowItWorks
-              sellerNote="Publicar entradas llega en la próxima versión de esta demo."
+              sellerNote="Puedes probarlo ahora en Vender, con una entrada tuya o una de ejemplo."
               buyer={[
                 { title: "Encuentra tu entrada", body: "Todas pasan por verificación antes de publicarse, y ves el precio total desde el primer momento.", visual: <PriceVisual /> },
                 { title: "Pagas y tu plata queda retenida", body: "Pagas con tarjeta o Mercado Pago. El vendedor todavía no recibe nada.", visual: <LockVisual /> },
