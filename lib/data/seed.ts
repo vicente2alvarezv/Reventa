@@ -14,29 +14,16 @@ export const organizers: Organizer[] = [
   { id: "org-broadway", name: "Noches Broadway", revenueShareOptIn: true },
 ];
 
-/**
- * The one real event (22-nov-2026): a party at Aguas Claras 651 that tests whether people pay the
- * service fee for a secure purchase (secureTest). The Gala Comercial UC ended and left the catalog;
- * its rows stay in the database as a record. Name, date and description are the team's own; one General ticket at $25.000.
+/*
+ * No real events today (7-dic-2026): the site is a pure demo to show companies. The Gala Comercial UC
+ * (until 22-nov) and Marejada (until 7-dic) left the catalog; their rows stay in the database as a record.
  */
-export const FEATURED_SLUG = "marejada-aguas-claras";
 
 type Seed = Omit<EventItem, "ticketTypes"> & {
   types: { id: string; name: string; officialPrice: number; nominated?: boolean }[];
 };
 
 const seedEvents: Seed[] = [
-  {
-    id: "ev-marejada-2026", slug: FEATURED_SLUG, name: "Marejada: la fiesta de Aguas Claras",
-    category: "fiesta", sub: "Fiestas", venue: "Aguas Claras 651", city: "Santiago",
-    startsAt: "2026-12-05T23:00:00-03:00", endsAt: "2026-12-06T05:00:00-03:00",
-    organizerId: null, allied: false, real: true, secureTest: true,
-    resaleEnabled: true, soldOut: false, trending: true, capPct: 10, nominationRule: "ninguna",
-    description:
-      "La primera gran noche del verano. Pista abierta de 23:00 a 5:00, DJs que no sueltan la noche, luces y tu gente de siempre en Aguas Claras 651. Llega temprano: a medianoche sube la marea.",
-    tags: ["Fiesta", "Verano", "Hasta que salga el sol"],
-    types: [{ id: "tt-marejada-general", name: "General", officialPrice: 25000 }],
-  },
   {
     id: "ev-marea", slug: "festival-marea-austral-2027", name: "Festival Marea Austral 2027",
     category: "festival", venue: "Parque O'Higgins", city: "Santiago",

@@ -119,9 +119,10 @@ test("ayuda: el asistente responde con la información del sitio y las preguntas
   await page.getByRole("button", { name: "Preguntar" }).click();
   await expect(chat.getByText(/No tengo una respuesta segura/)).toBeVisible();
 
-  const faq = page.getByText("¿Cómo compro o vendo una entrada para Marejada?");
+  const faq = page.getByText("¿Ya se cobra dinero de verdad?");
   await faq.click();
-  await expect(page.getByText(/te devolvemos el 100%\. La compra segura abre muy pronto/).last()).toBeVisible();
+  await expect(page.getByText(/Este sitio es una demostración/).last()).toBeVisible();
+  await expect(page.getByText(/Marejada/)).toHaveCount(0);
   expect(await serious(page)).toEqual([]);
 });
 
@@ -144,7 +145,7 @@ test("páginas nuevas: no se mueven hacia el lado en ningún ancho", async ({ pa
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const wide: string[] = [];
-    for (const path of ["/ayuda", "/organizador", "/admin", "/admin/disputas", "/evento/marejada-aguas-claras", "/mis-entradas"]) {
+    for (const path of ["/ayuda", "/organizador", "/admin", "/admin/disputas", "/evento/joaquina-rios-fuego-lento", "/mis-entradas"]) {
       await page.goto(path);
       await page.waitForLoadState("load");
       await page.waitForTimeout(400);

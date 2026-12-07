@@ -29,7 +29,7 @@ export default function AdminHome() {
             Tarifa de servicio
           </h2>
           <p className="mt-1 text-sm text-tinta-suave">
-            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. En Marejada se muestra así: entrada $25.000 + comisión $2.990 = $27.990.
+            Hoy: $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga el comprador y siempre va dentro del total que ve. Por ejemplo: entrada $25.000 + comisión $2.990 = $27.990.
           </p>
           <FeeCalculator />
         </section>

@@ -9,9 +9,7 @@ import { VideoHero, type HeroSlide } from "@/components/home/video-hero";
 import { HeroTickets, ListingTicker, PosterTape } from "@/components/home/posters";
 import { Seal } from "@/components/trust";
 import { BRAND } from "@/lib/brand";
-import { FeaturedEvent, type FeaturedEventInfo } from "@/components/home/featured-event";
-import { getAllEvents, getCities, getEventBySlug, getOrganizer, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
-import { FEATURED_SLUG } from "@/lib/data/seed";
+import { getAllEvents, getCities, getRecentListings, getReissueCount, getTrendingEvents } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
 import { shortDate } from "@/lib/format";
 
@@ -27,33 +25,13 @@ const HERO: HeroSlide[] = [
 ];
 
 export default async function Home() {
-  const [trending, all, cities, reissues, recent, featEvent] = await Promise.all([
+  const [trending, all, cities, reissues, recent] = await Promise.all([
     getTrendingEvents(),
     getAllEvents(),
     getCities(),
     getReissueCount(),
     getRecentListings(),
-    getEventBySlug(FEATURED_SLUG),
   ]);
-  const featOrganizer = featEvent ? await getOrganizer(featEvent.organizerId) : null;
-  const realEvent: FeaturedEventInfo | null = featEvent
-    ? {
-        slug: featEvent.slug,
-        key: "marejada",
-        title: "MAREJADA",
-        subtitle: "La fiesta de Aguas Claras",
-        name: featEvent.name,
-        organizer: featOrganizer?.name ?? "",
-        venue: featEvent.venue,
-        address: featEvent.address ?? featEvent.city,
-        startsAt: featEvent.startsAt,
-        endsAt: featEvent.endsAt ?? null,
-        description: featEvent.description ?? "",
-        tags: featEvent.tags ?? [],
-        // The secure purchase at the official price, with Revent's fee: what this event tests.
-        secure: priceBreakdown(Math.min(...featEvent.ticketTypes.map((t) => t.officialPrice))),
-      }
-    : null;
   const upcoming = all.slice(0, 20);
 
   const tape = [...trending, ...all.filter((e) => !e.trending && e.listingCount > 0)];
@@ -70,8 +48,6 @@ export default async function Home() {
     <MotionProvider>
       <Splash />
       <h1 className="sr-only">{`${BRAND.name}: ${HEADLINE}`}</h1>
-      {/* The real event is the first thing anyone sees when they open the site. */}
-      {realEvent && <FeaturedEvent ev={realEvent} />}
       <VideoHero slides={HERO} />
 
       <section className="noche">

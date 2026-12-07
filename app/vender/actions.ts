@@ -93,7 +93,7 @@ export async function verifyAndPublish(formData: FormData): Promise<PublishResul
   if (!isSupabaseConfigured()) return demoPublish(buffer, declared, form, event.slug);
 
   // Real mode ---------------------------------------------------------------------------------
-  if (!event.real) return fail("Por ahora solo se publican entradas de eventos reales, como Marejada.", "evento");
+  if (!event.real) return fail("Por ahora no hay eventos abiertos para vender.", "evento");
   if (event.directDeal && formData.get("contacto") !== "on") return fail("Para vender en este evento tienes que aceptar compartir tu celular con quien reserve.", "cuenta");
   const user = await currentUser();
   if (!user) return fail("Inicia sesión para publicar.", "cuenta");

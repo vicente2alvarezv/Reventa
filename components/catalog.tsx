@@ -138,7 +138,7 @@ export function TicketStub({
   regulated?: boolean;
   /** Ticket of a demo event. */
   example?: boolean;
-  /** Direct deal (Marejada): paid straight to the seller, no Revent fee, reserved instead of bought. */
+  /** Direct deal: paid straight to the seller, no Revent fee, reserved instead of bought. */
   direct?: boolean;
 }) {
   const b = direct ? { price: listing.price, fee: 0, total: listing.price } : priceBreakdown(listing.price);

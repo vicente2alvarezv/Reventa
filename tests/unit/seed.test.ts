@@ -31,10 +31,12 @@ describe("seed integrity", () => {
     expect(events.length).toBeGreaterThanOrEqual(30);
     expect(sellers.length).toBeGreaterThanOrEqual(20);
   });
-  it("real events (Marejada) have no invented listings", () => {
+  it("real events never get invented listings", () => {
     const real = new Set(events.filter((e) => e.real).map((e) => e.id));
-    expect(real.size).toBeGreaterThan(0);
     expect(listings.filter((l) => real.has(l.eventId))).toEqual([]);
+  });
+  it("Marejada left the catalog", () => {
+    expect(events.some((e) => e.slug.includes("marejada"))).toBe(false);
   });
   it("slugs are unique", () => {
     expect(new Set(events.map((e) => e.slug)).size).toBe(events.length);

@@ -12,7 +12,7 @@ interface Turn {
   link?: SupportReply["link"];
 }
 
-const STARTERS = ["¿Qué pasa con mi plata después de pagar?", "¿Cómo compro en Marejada?", "¿Cuánto cobra Revent?"];
+const STARTERS = ["¿Qué pasa con mi plata después de pagar?", "¿Cómo vendo mi entrada?", "¿Cuánto cobra Revent?"];
 
 /** Ask-anything box of the help centre. Answers come from the help entries (worded by AI when enabled). */
 export function SupportChat() {

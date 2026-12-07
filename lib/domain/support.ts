@@ -2,13 +2,13 @@
  * Help centre content and the offline answer finder. The same entries feed the /ayuda page, the
  * assistant without AI (AI_MODE=mock) and, as its only source of truth, the assistant with AI.
  * Keep every answer true to what the site does today: payments are still a test and nothing is
- * charged; only Marejada is a real event.
+ * charged, and every event is an example.
  */
 import { normalize } from "@/lib/domain/search";
 
 export interface Faq {
   id: string;
-  group: "Comprar" | "Vender" | "Pago y garantía" | "Marejada" | "Tu cuenta";
+  group: "Comprar" | "Vender" | "Pago y garantía" | "Tu cuenta";
   question: string;
   answer: string;
   /** Words (without accents) that point to this entry. */
@@ -74,7 +74,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Cuánto cobra Revent?",
     answer:
-      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. En Marejada, por ejemplo, la entrada de $25.000 queda en $27.990 con la compra segura.",
+      "La tarifa de servicio es $2.990 o el 8% del precio de la entrada, lo que sea mayor. La paga quien compra y siempre está incluida en el total que ves desde el principio. Vender no tiene costo. Por ejemplo, una entrada de $25.000 queda en $27.990 en total.",
     keywords: ["tarifa", "comision", "cobran", "cobra", "cuanto cuesta", "cargo", "cargos", "fee", "costo"],
   },
   {
@@ -82,7 +82,7 @@ export const FAQS: Faq[] = [
     group: "Pago y garantía",
     question: "¿Ya se cobra dinero de verdad?",
     answer:
-      "Todavía no. Los pagos dentro de Revent son de prueba: no se cobra ni se transfiere dinero real, y las entradas marcadas «Ejemplo» son de demostración. El único evento real hoy es Marejada; su compra segura abre muy pronto y, por ahora, no se cobra nada.",
+      "Todavía no. Este sitio es una demostración: los eventos y las entradas marcados «Ejemplo» no son reales, y los pagos son de prueba, así que no se cobra ni se transfiere dinero real.",
     keywords: ["de verdad", "real", "demo", "demostracion", "ejemplo", "prueba", "tarjeta", "mercado pago", "webpay", "medios de pago"],
   },
   {
@@ -110,15 +110,6 @@ export const FAQS: Faq[] = [
       "El pago del comprador queda retenido y se te libera 24 horas después del evento si el comprador no reportó problemas. Lo ves en Mi perfil, en Mis ventas y en la Billetera. Mientras los pagos sean de prueba no se transfiere dinero real.",
     keywords: ["cuando cobro", "cobro", "cobrar", "me pagan", "recibo", "liberan", "billetera", "transferir a mi banco"],
     link: { href: "/mi-perfil#billetera", label: "Ver mi billetera" },
-  },
-  {
-    id: "marejada",
-    group: "Marejada",
-    question: "¿Cómo compro o vendo una entrada para Marejada?",
-    answer:
-      "Marejada es la fiesta del 5 de diciembre en Aguas Claras 651, evento oficial con compra segura: $27.990 en total (entrada $25.000 + comisión $2.990). Te conectamos con quien vende, tu plata queda retenida hasta que entras y si la entrada no funciona te devolvemos el 100%. La compra segura abre muy pronto: hoy todavía no se cobra nada. Para vender tu entrada, toca «Vender mi entrada» en la portada.",
-    keywords: ["marejada", "para marejada", "aguas claras", "la fiesta", "fiesta", "compro o vendo", "traspasar", "traspaso", "whatsapp", "trato directo", "transferencia", "reservar", "reserva"],
-    link: { href: "/evento/marejada-aguas-claras", label: "Ver Marejada" },
   },
   {
     id: "cuenta",

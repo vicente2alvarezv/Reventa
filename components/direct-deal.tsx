@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Trato directo" UI, only for direct-deal events (today Marejada): how it works, the reserve button on
+ * "Trato directo" UI, only for direct-deal events (none today): how it works, the reserve button on
  * checkout, and the deals list in Mi perfil.
  */
 import Link from "next/link";

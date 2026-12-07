@@ -48,17 +48,11 @@ export interface EventItem {
    */
   real?: boolean;
   /**
-   * "Trato directo" (the Gala, 12-nov-2026; Marejada since 22-nov): the ticketing company allows gifting but not resale
+   * "Trato directo" (used by the Gala, 12-nov-2026): the ticketing company allows gifting but not resale
    * and Revent does not charge yet, so buyer and seller are put in touch on WhatsApp, the seller gifts
    * the ticket and the buyer pays them directly. No fee, no money through Revent.
    */
   directDeal?: boolean;
-  /**
-   * Willingness-to-pay test (Marejada, 22-nov-2026): the event shows only the secure purchase with
-   * Revent's fee. Protected payments cannot be charged yet, so nothing can be bought or reserved; the
-   * buy button records the intent (counted in /admin).
-   */
-  secureTest?: boolean;
   /** ISO 8601 with Chile offset, when known. */
   endsAt?: string;
   address?: string;

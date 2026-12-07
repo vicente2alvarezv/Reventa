@@ -3,7 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DirectDealCheckout, DirectDealSteps } from "@/components/direct-deal";
 import { PayButton } from "@/components/pay-button";
-import { SecureBuy } from "@/components/secure-buy";
 import { GuaranteeSteps, SellerLine, VerifiedBadge } from "@/components/trust";
 import { getListing, getListingIds } from "@/lib/data/repo";
 import { formatCLP, priceBreakdown } from "@/lib/domain/pricing";
@@ -26,26 +25,6 @@ export default async function CheckoutPreview({ params }: PageProps<"/comprar/[l
   if (!data) notFound();
   const { listing, event } = data;
   const b = priceBreakdown(listing.price);
-
-  // Willingness-to-pay test (Marejada): the secure purchase with the fee, nothing can be bought yet.
-  if (event.secureTest) {
-    return (
-      <div className="calma">
-        <div className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-          <Link href={`/evento/${event.slug}`} className="inline-flex min-h-10 max-md:min-h-11 items-center text-sm font-semibold text-ultramar underline underline-offset-4">
-            Volver a {event.name}
-          </Link>
-          <h1 className="display mt-3 text-[2rem] text-ultramar">Compra segura</h1>
-          <p className="mt-2 text-tinta-suave">
-            {listing.ticketType.name} · <span className="inline-block first-letter:uppercase">{longDate(event.startsAt)}</span>, {timeOf(event.startsAt)} h, {event.venue}
-          </p>
-          <div className="mt-8">
-            <SecureBuy secure={priceBreakdown(listing.price)} counterKey="marejada" eventName={event.name.split(":")[0]} place="compra" />
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   // Direct-deal events: no checkout (reserve → WhatsApp → ticket passed on → transfer).
   if (event.directDeal) {

@@ -39,6 +39,7 @@ export function ClickCounters({ totals, daily }: { totals: ClickTotal[]; daily: 
       <h2 id="contadores" className="display text-2xl text-ultramar sm:text-3xl">
         Botones de Marejada
       </h2>
+      <p className="mt-1 text-sm font-semibold text-tinta">Prueba terminada: Marejada salió del sitio el 7 de diciembre. Los números quedan como registro.</p>
       <p className="mt-1 text-sm text-tinta-suave">
         Cuántas personas tocaron Compra segura (con comisión), cuántas de ellas confirmaron «Sí, la compraría» después de ver el total, y cuántas quieren vender. «Personas» cuenta cada teléfono o computador una vez; los toques seguidos del mismo botón cuentan como uno.
       </p>
